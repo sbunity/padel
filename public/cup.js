@@ -1,0 +1,27 @@
+// Правила турніру Американо й прокачки. Без графіки: цей файл згодом можна поставити на сервер.
+(function (root) {
+  // три характеристики, рівні 1..6
+  const STAT = {
+    pow: { name: 'Сила', text: 'м’яч летить швидше, його важче прийняти', v: [0.9, 1.08, 1.26, 1.44, 1.62, 1.8] },
+    acc: { name: 'Точність', text: 'вужче коло удару, менший розкид', v: [2.3, 1.8, 1.35, 1, 0.7, 0.45] },
+    spd: { name: 'Швидкість руху', text: 'швидше бігаєш і ширше коло навколо тебе', v: [1.15, 1.27, 1.39, 1.51, 1.63, 1.75] },
+  };
+  const MAX = 6, START = 4, base = () => ({ pow: 1, acc: 1, spd: 1 });
+  const KEYS = Object.keys(STAT), val = (k, l) => STAT[k].v[l - 1];
+  // гравець-людина: точні правила двох кіл
+  const human = (l) => ({ speed: 3.75 + 0.13 * (l.spd - 1), react: 0.2, reach: val('spd', l.spd), acc: val('acc', l.acc) / 0.55, pow: val('pow', l.pow), hv: Math.max(0, val('pow', l.pow) - 1) });
+  // бот має ті самі рівні, але грає через власні рішення: складність змінює реакцію й помилки у виборі
+  const SKILL = [{ name: 'Легкі', react: 0.3, noise: 1.6, sp: 0 }, { name: 'Середні', react: 0.25, noise: 1.2, sp: 0.15 }, { name: 'Сильні', react: 0.18, noise: 0.8, sp: 0.3 }];
+  const bot = (l, sk) => ({ speed: 2.95 + 0.08 * (l.spd - 1) + SKILL[sk].sp, react: SKILL[sk].react, reach: 0.92 + 0.045 * (l.spd - 1), acc: [1.4, 1.2, 1.02, 0.88, 0.76, 0.66][l.acc - 1], pow: 0.86 + 0.06 * (l.pow - 1), hv: 0.1 * (l.pow - 1), noise: SKILL[sk].noise });
+  // бот розкидає очки за своїм характером
+  function botSpend(p, n, rnd) { for (; n > 0; n--) { const ks = KEYS.filter((k) => p.lv[k] < MAX); if (!ks.length) return; const w = ks.map((k) => (k === p.like ? 2.2 : 1)); let t = rnd() * w.reduce((a, b) => a + b, 0), i = 0; while (i < ks.length - 1 && (t -= w[i]) > 0) i++; p.lv[ks[i]]++; } }
+  // Американо: з кожним у парі рівно раз
+  const rounds = (n) => n - 1;
+  function schedule(n, r) {
+    if (n === 4) return [[[0, r + 1], [1, 2, 3].filter((x) => x !== r + 1)]];
+    const f = (x) => ((x + r) % 7) + 1; return [[[0, f(0)], [f(4), f(5)]], [[f(1), f(3)], [f(2), f(6)]]];
+  }
+  const settle = (ps, c, s) => c.forEach((t, i) => t.forEach((id) => { ps[id].pts += s[i]; if (s[i] > s[1 - i]) ps[id].wins++; }));
+  const table = (ps) => [...ps].sort((a, b) => b.pts - a.pts || b.wins - a.wins || a.id - b.id);
+  root.Cup = { STAT, KEYS, MAX, START, SKILL, base, val, human, bot, botSpend, rounds, schedule, settle, table };
+})(typeof window === 'undefined' ? module.exports : window);

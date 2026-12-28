@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>Падел Американо</title>
+<meta name="description" content="Турнір з паделу на 4 або 8 гравців: бігай, бий, прокачуйся після кожного раунду.">
+<meta name="theme-color" content="#101b33">
+<meta property="og:title" content="Падел Американо">
+<meta property="og:description" content="Турнір з паделу на телефоні. Щораунду новий напарник, після кожного раунду прокачка.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&family=Unbounded:wght@600;800&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#101b33;--court:#2468d6;--paper:#f4f6fb;--ink:#101b33;--soft:#dde5f6;--me:#ff7b54;--ball:#e4f53b;--mute:#b9c6e4}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:#fff;font:16px/1.4 Rubik,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:Unbounded,Rubik,sans-serif;font-weight:800;line-height:1.1;margin:0}
+h2{font-size:20px}p{margin:0}
+button{font:inherit;color:var(--ink);border:0;border-radius:16px;cursor:pointer;min-height:44px;touch-action:manipulation}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible{outline:3px solid var(--ball);outline-offset:2px}
+.view{max-width:520px;margin:0 auto;min-height:100%;display:flex;flex-direction:column}
+.view[hidden]{display:none}
+.main{background:var(--ink);color:#fff;font-weight:700;font-size:17px;min-height:54px;width:100%}
+.lite{color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+h1{font-size:34px}h2{font-size:18px}
+.sheet{flex:1;background:var(--paper);color:var(--ink);border-radius:26px 26px 0 0;padding:18px 16px 16px;display:flex;flex-direction:column;gap:14px}
+.sheet .end{margin-top:auto;display:grid;gap:8px}
+.lime{background:var(--ball);color:var(--ink)}.quiet{background:var(--soft);color:var(--ink)}
+.opt{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;margin-top:8px}
+.opt button{background:#fff;border:3px solid var(--soft);padding:6px 4px;min-height:48px;font-weight:700;line-height:1.2}.opt button small{display:block;font-size:13px;font-weight:400}
+.opt button[aria-pressed=true]{border-color:var(--me);background:#ffe9e1}
+.head{padding:16px 16px 14px;display:flex;align-items:center;gap:12px}.head h1{font-size:23px;flex:1}
+.back{background:#24365f;color:#fff;padding:0 14px;font-weight:700;font-size:14px}
+.dim{color:#45557a;font-size:14px}
+#home .poster{position:relative;background:var(--court);padding:28px 18px 0;overflow:hidden}#home .poster svg{display:block;width:calc(100% + 36px);margin:4px -18px 0}
+#home .poster p{font-size:17px;margin-top:10px;max-width:30ch}
+#home ol{margin:0;padding-left:20px;display:grid;gap:7px;font-size:16px}
+</style>
+<main id="home" class="view">
+  <div class="poster"><h1>Падел Американо</h1><p>Щораунду новий напарник. Очки в кожного свої.</p><svg id="art" viewBox="0 0 400 210" role="img" aria-label="Четверо гравців на падел-корті"></svg></div>
+  <div class="sheet" style="border-radius:0"><h2>Як це працює</h2>
+    <ol><li>Створи лобі: 1 корт на чотирьох або 2 корти на вісьмох.</li><li>Розкидай 4 очки між силою, точністю та швидкістю.</li><li>Зіграй з кожним у парі рівно раз.</li><li>Після кожного раунду всі отримують ще 1 очко прокачки.</li></ol>
+    <div class="end"><button class="main" id="create">Створити лобі</button><button class="main quiet" id="resume" hidden>Продовжити турнір</button><p class="dim" style="text-align:center">Версія 0.1.0</p></div></div>
+</main>
+
+<style>
+.seats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.seat{background:#1b2a4e;border-radius:16px;padding:8px 4px 7px;text-align:center;font-size:14px;font-weight:700}.seat svg{display:block;width:100%;height:58px}.seat small{display:block;font-size:13px;font-weight:400;color:var(--mute)}
+.seat.you{background:var(--me);color:var(--ink)}.seat.you small{color:var(--ink)}
+#name{width:100%;height:48px;border:3px solid var(--soft);border-radius:16px;padding:0 14px;font:500 16px Rubik,sans-serif;background:#fff;color:var(--ink);margin-top:8px}#name:focus{outline:0;border-color:var(--me)}
+details{background:#fff;border:3px solid var(--soft);border-radius:16px;padding:0 12px}summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}details[open]{padding-bottom:12px}details p{margin-top:10px}
+</style>
+<main id="lobby" class="view" hidden>
+  <div class="head"><button class="back" data-go="home">Назад</button><h1>Лобі</h1></div>
+  <div style="padding:0 16px 16px"><div class="seats" id="seats"></div></div>
+  <div class="sheet">
+    <div><h2>Скільки гравців</h2><div class="opt" id="o-n"></div></div>
+    <div><h2>Очок у раунді</h2><div class="opt" id="o-pts"></div></div>
+    <div><h2>Боти</h2><div class="opt" id="o-skill"></div></div>
+    <label><b>Твоє ім’я</b><input id="name" maxlength="10" autocomplete="off" placeholder="Ти"></label>
+    <details><summary>Керування</summary><p>Грати з боку</p><div class="opt" id="o-side"></div><p>Джойстик під пальцем</p><div class="opt" id="o-joy"></div><p>Пауза перед ударом</p><div class="opt" id="o-pause"></div></details>
+    <div class="end"><p class="dim" id="len" style="text-align:center"></p><button class="main" id="toBuild">Далі: мій гравець</button></div></div>
+</main>
+
+<style>
+#field{display:block;width:100%;height:min(230px,27vh);background:var(--court)}
+.stat{display:grid;grid-template-columns:44px 1fr 44px;gap:10px;align-items:center;background:#fff;border-radius:18px;padding:10px}
+.stat button{background:var(--ink);color:#fff;font-size:24px;font-weight:700;border-radius:14px;height:48px;padding:0}.stat button.plus{background:var(--me);color:var(--ink)}
+.stat b{font-size:17px}.stat p{font-size:14px;color:#45557a;line-height:1.3}
+.bars{display:flex;gap:4px;margin-top:6px}.bars i{flex:1;height:10px;border-radius:5px;background:var(--soft)}.bars i.on{background:var(--ink)}.bars i.new{background:var(--me)}
+.left{background:var(--ball);color:var(--ink);border-radius:16px;padding:7px 14px;font-weight:700;white-space:nowrap}
+</style>
+<main id="build" class="view" hidden>
+  <div class="head"><h1 id="bT"></h1><span class="left" id="bL"></span></div>
+  <svg id="field" viewBox="0 0 390 230" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Твій гравець і два його кола"></svg>
+  <div class="sheet" style="border-radius:0;gap:10px"><div id="stats" style="display:grid;gap:10px"></div><div class="end"><button class="main" id="ready"></button></div></div>
+</main>
+
+<style>
+#game{height:100%}
+.bar{padding:10px 14px 2px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
+.bar>:last-child{text-align:right;font-size:14px}
+#sc{font-size:32px;white-space:nowrap}
+#back{background:#24365f;color:#fff;padding:0 14px;font-size:14px;font-weight:700;justify-self:start}
+#box{flex:1;min-height:0;position:relative}
+#court{display:block;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none}
+#say{position:absolute;left:50%;top:2px;transform:translateX(-50%);background:var(--ink);border-radius:18px;padding:6px 16px;font-weight:700;font-size:17px;text-align:center;width:max-content;max-width:94%;pointer-events:none}
+#say.good{background:var(--ball);color:var(--ink)}#say.bad{background:var(--me);color:var(--ink)}#say:empty{display:none}
+#game{position:relative}#game.play{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#pad{height:134px;display:grid;place-items:start center}#pad p{font-size:14px;color:var(--mute);text-align:center;max-width:13ch;line-height:1.3}
+#hit,#joy{position:absolute;left:0;top:0;border-radius:50%;pointer-events:none;display:grid;place-items:center;margin:-56px 0 0 -56px;width:112px;height:112px;z-index:2}
+#hit{background:#24365f;color:#fff;font-family:Unbounded,Rubik,sans-serif;font-weight:800;font-size:18px;border:3px solid #4a62a0}
+#joy{background:rgb(36 54 95/.7);border:3px solid #4a62a0}#joy i{width:50px;height:50px;border-radius:50%;background:#fff;opacity:.85}#joy.on{border-color:var(--ball)}#joy.on i{background:var(--ball);opacity:1}
+#hit[hidden],#joy[hidden]{display:none}
+#hit.on{background:var(--ball);color:var(--ink);border-color:#fff}#hit.wait{background:var(--me);color:var(--ink)}
+
+#hit{pointer-events:none}
+</style>
+<main id="game" class="view" hidden>
+  <div class="bar"><button id="back">Вийти</button><h1 id="sc" class="big">0 : 0</h1><span id="lvl" class="lite"></span></div>
+  <div id="box"><svg id="court" viewBox="0 0 390 500" role="img" aria-label="Падел-корт. Твоя пара помаранчева, внизу."></svg><div id="say" role="status"></div></div>
+  <div id="pad"><p id="tip"></p></div>
+  <div id="joy" aria-hidden="true"><i></i></div><div id="hit" aria-hidden="true">Удар</div>
+</main>
+
+<style>
+#res{padding:20px 16px 14px;text-align:center}#res h1{font-size:26px}#res .big{font-size:50px;margin:8px 0 6px}
+table{width:100%;border-collapse:collapse}th,td{height:38px;padding:0 8px;text-align:left;font-weight:500;border-bottom:1px solid #d3dcef}thead th{height:26px;font-size:13px;color:#45557a}
+td:nth-child(n+3),th:nth-child(n+3){text-align:right}tr.you>*{background:var(--me);font-weight:700}
+.next{background:var(--court);color:#fff;border-radius:16px;padding:11px 14px;display:grid;grid-template-columns:1fr 4px 1fr;gap:12px;align-items:center;font-weight:700}.next i{background:#fff;height:42px}.next div:last-child{text-align:right}
+</style>
+<main id="table" class="view" hidden>
+  <div id="res"><h1 id="rT"></h1><div class="big" id="rS"></div><p class="lite" id="rX"></p></div>
+  <div class="sheet"><table><thead><tr><th scope="col" style="width:16%">Місце</th><th scope="col">Гравець</th><th scope="col">Перемоги</th><th scope="col">Очки</th></tr></thead><tbody id="rows"></tbody></table><p class="dim" id="oth"></p><div id="nx"></div><div class="end"><button class="main" id="cont"></button></div></div>
+</main>
+
+<script src="engine.js"></script>
+<script src="cup.js"></script>
+<script>
+{
+const C = Court, U = Cup, $ = (i) => document.getElementById(i), R = Math.random, clamp = C.clamp;
+const NAMES = ['Ти', 'Оля', 'Макс', 'Ігор', 'Катя', 'Діма', 'Лєна', 'Юра'];
+// skin, hair, довге волосся
+const LOOK = [['#f2c9a5','#7a4a22'],['#d9a06b','#b5782e',1],['#c98f63','#16100c'],['#f2c9a5','#4a4f5c'],['#f7d7ba','#c4432b',1],['#d9a06b','#2b1b12'],['#e8b88f','#5a3520',1],['#f2c9a5','#d9b44a']];
+let S = null, m = null, m2 = null, scale = 1, hold = 0, armed = false, lastD = 9, wasNear = false, sent = null, drag = null, cross = null, shake = 0, aimAt = null, joy = null, hitId = null, aimId = null, keys = {}, actx, tags = [], hot = null, joyR = 1, pause = 0;
+const set = { n: 4, pts: 8, skill: 1, side: 1, joy: 1, pause: 0, name: '' };
+const mem = { get: (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, put: (k, v) => { try { v ? localStorage.setItem(k, JSON.stringify(v)) : localStorage.removeItem(k); } catch {} } };
+Object.assign(set, mem.get('padel-cup-set') || {});
+const esc = (t) => String(t).replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';');
+
+// ---------- персонажі ----------
+function body(i, shirt, front, big = 1, shoe = '#fff') {
+  const [skin, hair, long] = LOOK[i];
+  return `<g class="l1"><path d="M-6 -16V0" stroke="${skin}" stroke-width="6"/><path d="M-6 -3V1" stroke="${shoe}" stroke-width="8"/></g><g class="l2"><path d="M6 -16V0" stroke="${skin}" stroke-width="6"/><path d="M6 -3V1" stroke="${shoe}" stroke-width="8"/></g>
+  <rect x="-13" y="-25" width="26" height="13" rx="4" fill="#16264a"/><rect x="-13" y="-45" width="26" height="26" rx="9" fill="${shirt}"/><path d="M7 -44q6 1 6 8v9q0 7 -7 8q4 -12 1 -25z" fill="#101b33" opacity=".16"/><path d="M-12 -38L-19 -24" stroke="${skin}" stroke-width="5" stroke-linecap="round"/>
+  ${long ? `<path d="M-12 -58Q-17 -40 -9 -40H9Q17 -40 12 -58z" fill="${hair}"/>` : ''}<circle cy="-56" r="12" fill="${front ? skin : hair}"/>${front ? `<path d="M-12 -57a12 12 0 0 1 24 0q-12 -6 -24 0z" fill="${hair}"/><circle cx="-4" cy="-53" r="1.7" fill="#101b33"/><circle cx="5" cy="-53" r="1.7" fill="#101b33"/>` : ''}<path d="M-12 -59H12" stroke="${i % 2 ? '#e4f53b' : '#fff'}" stroke-width="4"/>
+  <g class="arm"><path d="M11 -37L22 -44" stroke="${skin}" stroke-width="5" stroke-linecap="round"/><path d="M22 -44L26 -52" stroke="#fff" stroke-width="3"/><circle cx="${29 + big}" cy="${-59 - big * 2}" r="${9 * big}" fill="#16264a" stroke="#fff" stroke-width="2.5"/></g>`;
+}
+// ---------- перспектива ----------
+const K0 = 0.72, Y0 = 78, YH = 390, HW = 186;
+const pr = (x, y, z = 0) => { const v = y / 20, k = 1 / ((1 - v) / K0 + v); return { x: 195 + x / 5 * HW * k, y: Y0 + YH * (k - K0) / (1 - K0) - z * k * 36, k }; };
+const inv = (sx, sy) => { const k = clamp(K0 + (sy - Y0) * (1 - K0) / YH, 0.5, 1.1), v = (1 / K0 - 1 / k) / (1 / K0 - 1); return { x: (sx - 195) / (HW * k) * 5, y: v * 20 }; };
+const s2 = (x, y, z) => { const q = pr(x, y, z); return q.x.toFixed(1) + ' ' + q.y.toFixed(1); };
+const poly = (...a) => a.map((q) => s2(...q)).join(' '), line = (a, b) => `M${s2(...a)}L${s2(...b)}`;
+function drawCourt() {
+  $('court').innerHTML = `<path d="M-200 70Q60 38 150 62T330 50T600 72V130H-200z" fill="#1a2a4f"/><polygon points="${poly([-5, 0], [5, 0], [5, 20], [-5, 20])}" fill="#2468d6"/><polygon points="${poly([-5, 10], [5, 10], [5, 20], [-5, 20])}" fill="#2b72e4"/>
+  <g fill="#7fb0ff" stroke="#bfd6ff" stroke-width="2"><polygon points="${poly([-5, 0], [5, 0], [5, 0, 1.8], [-5, 0, 1.8])}" fill-opacity=".26"/>${[-1, 1].map((s) => `<polygon points="${poly([5 * s, 0], [5 * s, 4], [5 * s, 4, 1.5], [5 * s, 0, 1.8])}" fill-opacity=".16"/>`).join('')}</g>
+  <path d="${line([-5, 3], [5, 3]) + line([-5, 17], [5, 17]) + line([0, 3], [0, 17])}" stroke="#fff" stroke-width="3"/><g id="free"></g><g id="marks"></g><g id="shG"></g><g id="world"><g id="netG"><polygon points="${poly([-5.1, 10], [5.1, 10], [5.1, 10, .95], [-5.1, 10, .95])}" fill="#0b1428" fill-opacity=".45"/><path d="${line([-5.1, 10, .95], [5.1, 10, .95])}" stroke="#fff" stroke-width="4"/><path d="${line([-5.1, 10], [-5.1, 10, 1.1]) + line([5.1, 10], [5.1, 10, 1.1])}" stroke="#e4f53b" stroke-width="5"/></g><g id="ballG"><path id="tail" fill="none" stroke="#e4f53b" stroke-linecap="round" opacity=".5"/><circle id="ball" fill="#e4f53b" stroke="#101b33" stroke-width="2"/></g></g><g id="names"></g><g id="aimG"></g><g id="tags"></g>`; order = '';
+  hot = m.ps.map((p) => { const id = m.who[p.id], g = document.createElementNS('http://www.w3.org/2000/svg', 'g'), n = g.cloneNode(), t = S.ps[id].name, w = t.length * 7.6 + 14, me = p === m.pilot; g.innerHTML = `<ellipse rx="19" ry="5" fill="#0b1428" opacity=".4"/>${body(id, p.team ? '#f4f6fb' : '#ff7b54', !!p.team)}`; n.innerHTML = `<rect x="${-w / 2}" y="-9" width="${w}" height="18" rx="9" fill="${me ? '#e4f53b' : '#101b33'}" fill-opacity="${me ? 1 : .75}"/><text y="4.5" text-anchor="middle" font-family="Rubik,sans-serif" font-weight="700" font-size="13" fill="${me ? '#101b33' : '#fff'}">${esc(t)}</text>`; $('world').append(g); $('names').append(n); return { g, n, l1: g.querySelector('.l1'), l2: g.querySelector('.l2'), arm: g.querySelector('.arm'), ph: 0 }; });
+}
+const trail = []; let order = '';
+function draw(dt) {
+  m.ps.forEach((p, i) => { const h = hot[i], q = pr(p.x, p.y); h.ph += dt * (p.v || 0) * 3.4; const a = p.v > .4 ? Math.sin(h.ph) * 32 : 0; p.swing = Math.max(0, (p.swing || 0) - dt * 3.2);
+    h.n.setAttribute('transform', `translate(${q.x.toFixed(1)} ${(q.y + 13 * q.k).toFixed(1)}) scale(${q.k.toFixed(3)})`); h.g.setAttribute('transform', `translate(${q.x.toFixed(1)} ${q.y.toFixed(1)}) scale(${(q.k * (p.flip ? -1.02 : 1.02)).toFixed(3)} ${(q.k * 1.02).toFixed(3)})`); h.l1.setAttribute('transform', `rotate(${a.toFixed(1)} -6 -16)`); h.l2.setAttribute('transform', `rotate(${(-a).toFixed(1)} 6 -16)`); h.arm.setAttribute('transform', `rotate(${(-110 * Math.sin(p.swing * Math.PI)).toFixed(1)} 11 -37)`); });
+  const b = m.ball(), q = pr(b.x, b.y, b.z), g = pr(b.x, b.y), B = $('ball'); B.setAttribute('cx', q.x); B.setAttribute('cy', q.y); B.setAttribute('r', (7 + b.z * 1.1) * q.k);
+  // тінь на підлозі показує, де м'яч насправді; бліда, коли він зависоко
+  $('shG').innerHTML = `<ellipse cx="${g.x}" cy="${g.y}" rx="${14 * g.k}" ry="${6.5 * g.k}" fill="#0b1428" opacity="${b.z > 2.7 ? .3 : .85}"/>`;
+  if (m.phase === 'fly' && draw.y !== undefined && (draw.y - 10) * (b.y - 10) < 0) cross = { x: b.x, a: 1 }; draw.y = b.y;
+  if (cross && (cross.a -= dt * 3) <= 0) cross = null; shake = Math.max(0, shake - dt * 2); $('netG').setAttribute('transform', `translate(0 ${(Math.sin(shake * 40) * shake * 5).toFixed(1)})`);
+  // хто ближче до нас, той малюється зверху: гравці, сітка й м'яч разом
+  const items = [...m.ps.map((p, i) => [p.y, hot[i].g, i]), [10, $('netG'), 'n'], [b.y, $('ballG'), 'b']].sort((a, c) => a[0] - c[0]), key = items.map((i) => i[2]).join(''); if (key !== order) { order = key; for (const i of items) $('world').append(i[1]); }
+  trail.push([q.x, q.y]); if (trail.length > 9) trail.shift(); $('tail').setAttribute('d', m.phase === 'fly' ? 'M' + trail.map((t) => t[0].toFixed(1) + ' ' + t[1].toFixed(1)).join('L') : ''); $('tail').setAttribute('stroke-width', m.type === 'smash' ? 9 : 5); $('tail').setAttribute('stroke', m.type === 'smash' ? '#ff7b54' : '#e4f53b');
+  tags = tags.filter((t) => (t.life -= dt) > 0); $('tags').innerHTML = tags.map((t) => { const w = t.text.length * 8.4 + 18, P = pr(t.p.x, t.p.y, 2.5), x = clamp(P.x, w / 2 + 4, 386 - w / 2); return `<g transform="translate(${x} ${P.y})"><rect x="${-w / 2}" y="-15" width="${w}" height="24" rx="12" fill="${t.p.team ? '#fff' : '#e4f53b'}"/><text y="2" text-anchor="middle" font-family="Rubik,sans-serif" font-weight="700" font-size="14" fill="#101b33">${t.text}</text></g>`; }).join('');
+}
+// усе про твого гравця: де він дістає, куди біжить, де чекати на м'яч
+const oval = (x, y, R, at) => { const c = pr(x, y), ry = (pr(x, y + R).y - pr(x, y - R).y) / 2; return `<ellipse cx="${c.x}" cy="${c.y}" rx="${R / 5 * HW * c.k}" ry="${ry}" ${at}/>`; };
+const aimR = () => .55 * m.pilot.acc; // радіус кола точності в метрах: м'яч падає в будь-яку його точку
+const stand = () => m.mine && m.guide && m.phase === 'fly' && m.last.team ? m.guide : null;
+const inRing = () => { const c = stand(); return !!c && Math.hypot(m.pilot.x - c.x, m.pilot.y - c.y) <= m.pilot.reach - .08; };
+function drawPilot() {
+  const me = m.pilot, c = !hold && stand(), ok = inRing(), got = hold || !!m.reachable();
+  let h = oval(me.x, me.y, me.reach, `fill="#e4f53b" fill-opacity="${got ? .6 : ok ? .3 : .12}" stroke="#e4f53b" stroke-width="${got ? 5 : 3}"`);
+  if (c) { const k = pr(c.x, c.y), w = 9 * k.k; h += `<path d="M${k.x - w} ${k.y - w * .6}L${k.x + w} ${k.y + w * .6}M${k.x + w} ${k.y - w * .6}L${k.x - w} ${k.y + w * .6}" stroke="#101b33" stroke-width="7" stroke-linecap="round"/><path d="M${k.x - w} ${k.y - w * .6}L${k.x + w} ${k.y + w * .6}M${k.x + w} ${k.y - w * .6}L${k.x - w} ${k.y + w * .6}" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>`; }
+  const T = hold || armed ? aimAt : m.phase !== 'ready' && sent; if (T) { h += oval(T.x, T.y, aimR(), 'fill="#ff7b54" fill-opacity=".55" stroke="#fff" stroke-width="3"') + oval(T.x, T.y, .12, 'fill="#fff"'); }
+  $('marks').innerHTML = h; let a = '';
+  const tg = pr(me.x, me.y, 2.25); if (m.phase !== 'over') a += `<g transform="translate(${tg.x} ${tg.y})"><path d="M-8 -6H8L0 5z" fill="#e4f53b" stroke="#101b33" stroke-width="2"/></g>`;
+    if (hold && aimAt) { const c = m.pilotContact(); if (c) { const sh = C.shot(c.p, c.from, aimAt, 1, m.team(1)), tr = C.path(c.from, aimAt, sh.T), t = pr(aimAt.x, aimAt.y); a += `<path d="M${tr.pts.filter((o) => !o.b).map((o) => s2(o.x, o.y, o.z)).join('L')}" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="3 9" stroke-linecap="round"/>`; } }
+  if (cross) { const k = pr(cross.x, 10, .95); a += `<path d="M${k.x - 26} ${k.y}H${k.x + 26}" stroke="#e4f53b" stroke-width="7" stroke-linecap="round" opacity="${cross.a}"/>`; }
+  $('aimG').innerHTML = a;
+}
+function beep(f, d = .07, v = .16, type = 'triangle') { try { actx ||= new AudioContext(); const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime; o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * .55, t + d); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g).connect(actx.destination); o.start(); o.stop(t + d); } catch {} }
+const say = (t = '', c = '') => { if ($('say').textContent !== t) $('say').textContent = t; $('say').className = c; };
+
+
+// ---------- екрани ----------
+const show = (id) => { for (const v of ['home', 'lobby', 'build', 'game', 'table']) $(v).hidden = v !== id; scrollTo(0, 0); };
+const save = () => mem.put('padel-cup-1', S);
+const face = (i, c) => `<svg viewBox="-34 -80 84 62" aria-hidden="true">${body(i, c, true)}</svg>`;
+function home() { m = m2 = null; const old = mem.get('padel-cup-1'); $('resume').hidden = !old; $('resume').onclick = () => { S = old; S.phase === 'build' ? build() : table(); }; show('home'); }
+const OPT = {
+  n: [[4, '4 гравці<small>1 корт, 3 раунди</small>'], [8, '8 гравців<small>2 корти, 7 раундів</small>']], pts: [[8, '8'], [12, '12'], [16, '16']], skill: U.SKILL.map((s, i) => [i, s.name]),
+  side: [[0, 'Зліва'], [1, 'Справа']], joy: [[0, 'Лівим'], [1, 'Правим']], pause: [[0, 'Без паузи'], [.5, '½ с у всіх'], [1, '1 с у всіх']],
+};
+function lobby() {
+  for (const k in OPT) { $('o-' + k).innerHTML = OPT[k].map(([v, t], i) => `<button id="${k}-${i}" aria-pressed="${set[k] === v}">${t}</button>`).join(''); [...$('o-' + k).children].forEach((b, i) => (b.onclick = () => { set[k] = OPT[k][i][0]; lobby(); $(k + '-' + i).focus({ preventScroll: true }); })); }
+  $('seats').innerHTML = NAMES.slice(0, set.n).map((n, i) => `<div class="seat ${i ? '' : 'you'}">${face(i, i ? '#f4f6fb' : '#fff')}${esc(i ? n : set.name || n)}<small>${i ? 'бот' : 'готовий'}</small></div>`).join('');
+  $('len').textContent = `Приблизно ${Math.round(U.rounds(set.n) * set.pts * 18 / 60 + U.rounds(set.n) * .4)} хв. Кожен зіграє з кожним у парі.`;
+  if (document.activeElement !== $('name')) $('name').value = set.name; mem.put('padel-cup-set', set);
+}
+$('name').oninput = () => { set.name = $('name').value.trim(); lobby(); };
+$('create').onclick = () => { lobby(); show('lobby'); };
+document.querySelectorAll('[data-go]').forEach((b) => (b.onclick = home));
+$('toBuild').onclick = () => {
+  S = { n: set.n, pts: set.pts, skill: set.skill, round: 0, phase: 'build', free: U.START, ps: NAMES.slice(0, set.n).map((name, id) => ({ id, name: id ? name : set.name || name, pts: 0, wins: 0, lv: U.base(), like: U.KEYS[Math.floor(R() * 3)] })) };
+  S.ps.slice(1).forEach((p) => U.botSpend(p, U.START, R)); S.floor = { ...S.ps[0].lv }; save(); build();
+};
+
+// ---------- прокачка: обидва кола видно наживо ----------
+let ballT = 0;
+function build() {
+  const lv = S.ps[0].lv, first = !S.round, room = U.KEYS.some((k) => lv[k] < U.MAX);
+  $('bT').textContent = first ? 'Твій гравець' : `Перед раундом ${S.round + 1}`; $('bL').textContent = S.free ? `Очок: ${S.free}` : 'Усе роздано';
+  $('stats').innerHTML = U.KEYS.map((k) => { const o = U.STAT[k]; return `<div class="stat"><button id="m-${k}" data-k="${k}" data-d="-1" aria-label="Забрати очко: ${o.name}" ${lv[k] > S.floor[k] ? '' : 'disabled'}>−</button><div><b>${o.name}: ${lv[k]}</b><p>${o.text}</p><div class="bars">${[1, 2, 3, 4, 5, 6].map((i) => `<i class="${i > lv[k] ? '' : i > S.floor[k] ? 'new' : 'on'}"></i>`).join('')}</div></div><button class="plus" id="p-${k}" data-k="${k}" data-d="1" aria-label="Додати очко: ${o.name}" ${S.free && lv[k] < U.MAX ? '' : 'disabled'}>+</button></div>`; }).join('');
+  const wait = S.free && room; $('ready').disabled = !!wait; $('ready').textContent = wait ? 'Розкидай усі очки' : `На корт, раунд ${S.round + 1} з ${U.rounds(S.n)}`;
+  const f = 27, a = U.val('spd', lv.spd) * f, b = U.val('acc', lv.acc) * f;
+  $('field').innerHTML = `<rect width="390" height="230" fill="#2468d6"/><path d="M0 28H390M0 206H390M195 0V230" stroke="#fff" stroke-width="3" opacity=".55"/><ellipse cx="98" cy="164" rx="${a * 1.35}" ry="${a * .95}" fill="#e4f53b" fill-opacity=".35" stroke="#e4f53b" stroke-width="4"/><g transform="translate(98 172) scale(1.5)">${body(0, '#ff7b54', true)}</g><ellipse cx="300" cy="104" rx="${b * 1.35}" ry="${b * .95}" fill="#ff7b54" fill-opacity=".6" stroke="#fff" stroke-width="3"/><circle cx="300" cy="104" r="3" fill="#fff"/><circle id="demo" r="8" fill="#e4f53b" stroke="#101b33" stroke-width="2"/><text x="98" y="221" text-anchor="middle" font-family="Rubik,sans-serif" font-weight="700" font-size="14" fill="#fff">дістанеш м’яч</text><text x="300" y="221" text-anchor="middle" font-family="Rubik,sans-serif" font-weight="700" font-size="14" fill="#fff">сюди впаде удар</text>`;
+  build.r = b; show('build');
+}
+let demo = null;
+function demoBall(dt) { const lv = S.ps[0].lv; if (!demo || demo.t > 1.35) { const a = R() * 6.283, k = Math.sqrt(R()) * build.r; demo = { t: 0, x: 300 + Math.cos(a) * k * 1.35, y: 104 + Math.sin(a) * k * .95 }; } demo.t += dt * (.55 + .4 * U.val('pow', lv.pow)); const u = Math.min(1, demo.t), b = $('demo'); b.setAttribute('cx', 142 + (demo.x - 142) * u); b.setAttribute('cy', 100 + (demo.y - 100) * u - 4 * 55 * u * (1 - u)); }
+$('stats').onclick = (e) => { const b = e.target.closest('button'); if (!b || b.disabled) return; const d = +b.dataset.d; S.ps[0].lv[b.dataset.k] += d; S.free -= d; beep(d > 0 ? 700 : 300, .1); save(); const id = b.id; build(); if (!$(id).disabled) $(id).focus({ preventScroll: true }); };
+$('ready').onclick = () => begin();
+
+// ---------- матч ----------
+function begin() {
+  const cs = U.schedule(S.n, S.round), mine = cs[0], oth = cs[1], mate = mine[0].find((i) => i), side = set.side; joyR = set.joy; pause = set.pause;
+  const who = [...(side ? [mate, 0] : [0, mate]), ...mine[1]], sk = S.skill, lv = (i) => S.ps[i].lv;
+  m = new C.Match({ sum: S.pts, each: who.map((i) => U.bot(lv(i), sk)), pilot: side, pilotStats: U.human(lv(0)) }); m.who = who; m.top = m.pilot.speed; m.beat = pause * .8;
+  m2 = oth ? new C.Match({ sum: S.pts, each: oth.flat().map((i) => U.bot(lv(i), sk)) }) : null; if (m2) { m2.beat = m.beat; m2.c = oth; }
+  aimAt = joy = hitId = sent = aimId = drag = cross = null; armed = wasNear = false; hold = 0; tags = []; trail.length = 0; keys = {}; draw.y = undefined;
+  drawCourt(); score(); show('game'); $('game').classList.add('play'); rest(); say(`Ти + ${S.ps[mate].name}`);
+}
+const score = () => { $('sc').textContent = m.score.join(' : '); $('lvl').innerHTML = `Раунд ${S.round + 1} з ${U.rounds(S.n)}<br>${m2 ? `Корт 2: ${m2.score.join(':')}` : `До ${S.pts} очок`}`; };
+$('back').onclick = () => { S.phase = 'build'; save(); home(); };
+// «Удар» можна натиснути, щойно м'яч летить до тебе
+const canArm = () => m && m.phase === 'fly' && !hold && !armed && m.last.team && !m.tr.fault && (m.mine || m.reachable());
+function press() { if (!canArm()) return; armed = true; lastD = 9; aimAt = { x: 0, y: 4.5 }; if (drag) { drag.x0 = drag.x; drag.y0 = drag.y; } beep(420, .05); }
+// тягнеш палець від «Удару», і коло їде по їхній половині
+function pull() { if (!drag || !(armed || hold)) return; const dx = drag.x - drag.x0, dy = drag.y - drag.y0; if (Math.hypot(dx, dy) > 6) aimAt = target({ x: dx / 62 * 4.7, y: 4.5 + dy / 55 * 4.4 }); }
+// ракетка заведена: ловимо м'яч у найзручнішу мить
+function catchBall() {
+  const n = m.reachable(); if (!n) return; if (n.d > .65 && n.d < lastD - .001) { lastD = n.d; return; }
+  armed = false; m.pilot.swing = 1; beep(520, .06); if (pause) hold = .001; else shoot(aimAt);
+}
+function shoot(to) { const c = m.pilotContact(); hold = 0; armed = false; aimAt = aimId = null; if (!m.pilotHit(to)) return; sent = to; }
+
+function finish() {
+  if (m2) { let k = 0; m2.beat = 0; while (m2.phase !== 'over' && k++ < 200000) m2.step(1 / 60); U.settle(S.ps, m2.c, m2.score); }
+  const cs = U.schedule(S.n, S.round), nm = (t) => t.map((i) => S.ps[i].name).join(' + '); U.settle(S.ps, cs[0], m.score);
+  S.res = { s: m.score, o: m2 ? `Корт 2: ${nm(m2.c[0])} ${m2.score[0]} : ${m2.score[1]} ${nm(m2.c[1])}` : '' }; S.round++; S.phase = 'table'; m = m2 = null; save(); table();
+}
+function table() {
+  const t = U.table(S.ps), me = S.ps[0], place = t.indexOf(me) + 1, end = S.round >= U.rounds(S.n), [a, b] = S.res.s, nm = (x) => x.map((i) => esc(S.ps[i].name)).join('<br>');
+  $('rT').textContent = end ? (place === 1 ? 'Ти виграв турнір!' : `Турнір завершено: ${place} місце`) : a > b ? 'Раунд за вами!' : a === b ? 'Нічия' : 'Раунд програно'; $('rS').textContent = `${a} : ${b}`; $('rX').textContent = end ? `Усього очок: ${me.pts}` : `Тобі +${a} очок у таблицю`;
+  $('rows').innerHTML = t.map((p, i) => `<tr class="${p.id ? '' : 'you'}"><td>${i + 1}</td><th scope="row">${esc(p.name)}</th><td>${p.wins}</td><td>${p.pts}</td></tr>`).join(''); $('oth').textContent = S.res.o; $('oth').hidden = !S.res.o;
+  const c = end ? null : U.schedule(S.n, S.round)[0]; $('nx').innerHTML = c ? `<h2 style="margin-bottom:8px">Далі: раунд ${S.round + 1}</h2><div class="next"><div>${nm(c[0])}</div><i></i><div>${nm(c[1])}</div></div>` : '';
+  $('cont').textContent = end ? 'Нове лобі' : 'Прокачати гравця: +1 очко';
+  $('cont').onclick = () => { if (end) { S = null; save(); lobby(); return show('lobby'); } S.ps.slice(1).forEach((p) => U.botSpend(p, 1, R)); S.floor = { ...me.lv }; S.free = U.KEYS.some((k) => me.lv[k] < U.MAX) ? 1 : 0; S.phase = 'build'; save(); build(); };
+  show('table');
+}
+
+// ---------- події ----------
+function events() {
+  for (const e of m.ev.splice(0)) {
+    if (e.e === 'hit') { if (e.p !== m.pilot) sent = null; e.p.swing = 1; armed = wasNear = false; beep({ smash: 640, lob: 330, soft: 380 }[e.type] || 450, .08); if (e.type === 'smash') tags.push({ p: e.p, text: 'Смеш!', life: .7 }); if (e.type === 'lob') tags.push({ p: e.p, text: 'Лоб', life: .6 });
+      if (e.team) say(m.tr.fault ? 'Це аут, не чіпай' : m.mine ? '' : `Бере ${S.ps[m.who[1 - m.pilot.id]].name}`); else say(e.danger ? 'Не дістануть!' : '', 'good'); }
+    if (e.e === 'stop') tags.push({ p: e.p, text: '…', life: pause });
+    if (e.e === 'point') { if (e.why === 'net') shake = 1; const ok = !e.w, they = e.p.team; score(); beep(ok ? 660 : 200, .22, .2, 'sine');
+      say(e.why === 'glass' ? (they ? 'Вони одразу в скло' : 'Наш м’яч одразу в скло') : e.why === 'net' ? (they ? 'Вони в сітку' : 'Наш м’яч у сітку') : e.why === 'out' ? (they ? 'Вони в аут' : 'Наш м’яч в аут') : ok ? 'Очко! Не добігли' : m.mine ? (wasNear ? 'Ти був поруч, але не натиснув «Удар»' : 'Не дотягнувся: тінь пройшла повз коло') : 'Напарник не дістав', ok ? 'good' : 'bad'); }
+    if (e.e === 'over') return finish();
+  }
+}
+const spot = (e) => { const M = $('court').getScreenCTM().inverse(), q = new DOMPoint(e.clientX, e.clientY).matrixTransform(M); return inv(q.x, q.y); };
+// джойстик і «Удар» плавають: стають там, де торкнувся палець. Кожен має свою половину екрана
+const put = (id, x, y) => { $(id).style.left = x + 'px'; $(id).style.top = y + 'px'; };
+const rest = (w) => { const g = $('game'), W2 = g.clientWidth, y = g.clientHeight - 76; if (w !== 'hit') { put('joy', joyR ? W2 - 78 : 78, y); $('joy').className = ''; $('joy').firstChild.style.transform = ''; } if (w !== 'joy') put('hit', joyR ? 78 : W2 - 78, y); };
+const JR = 46;
+function steer(e) { let dx = e.x - joy.x, dy = e.y - joy.y; const d = Math.hypot(dx, dy); if (d > JR * 1.5) { joy.x = e.x - dx / d * JR * 1.5; joy.y = e.y - dy / d * JR * 1.5; dx = e.x - joy.x; dy = e.y - joy.y; put('joy', joy.x, joy.y); } const c = Math.min(d, JR) / (d || 1); joy.dx = dx * c / JR; joy.dy = dy * c / JR; $('joy').firstChild.style.transform = `translate(${dx * c}px,${dy * c}px)`; }
+const local = (e) => { const b = $('game').getBoundingClientRect(); return { x: e.clientX - b.left, y: e.clientY - b.top, w: b.width }; };
+$('game').addEventListener('pointerdown', (e) => {
+  if (!m || m.phase === 'over' || e.target.closest('button')) return; e.preventDefault(); const q = local(e);
+  if (e.target.closest('#box')) { const p = spot(e); if (p.y < 9.8 && (armed || hold || canArm())) { press(); aimId = e.pointerId; aimAt = target(p); return; } }
+  if ((q.x > q.w / 2) === !!joyR) { if (joy) return; joy = { id: e.pointerId, x: q.x, y: q.y, dx: 0, dy: 0 }; put('joy', q.x, q.y); $('joy').className = 'on'; }
+  else if (hitId === null) { hitId = e.pointerId; drag = { x: q.x, y: q.y, x0: q.x, y0: q.y }; put('hit', q.x, q.y); press(); }
+});
+const target = (p) => ({ x: clamp(p.x, -4.7, 4.7), y: clamp(p.y, .4, 9.2) });
+addEventListener('pointermove', (e) => { if ((hold || armed) && e.pointerId === aimId) aimAt = target(spot(e)); if (drag && e.pointerId === hitId) { const q = local(e); drag.x = q.x; drag.y = q.y; pull(); } if (joy && e.pointerId === joy.id) steer(local(e)); });
+const halt = () => { if (m && m.pilot && m.phase !== 'ready') { m.pilot.tx = m.pilot.x; m.pilot.ty = m.pilot.y; } };
+for (const t of ['pointerup', 'pointercancel']) addEventListener(t, (e) => { if (e.pointerId === aimId) aimId = null; if (joy && e.pointerId === joy.id) { joy = null; rest('joy'); halt(); } if (e.pointerId === hitId) { hitId = drag = null; rest('hit'); } });
+addEventListener('resize', () => m && rest());
+const KEY = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd' };
+addEventListener('keydown', (e) => { if (!m) return; if (KEY[e.code]) { keys[KEY[e.code]] = 1; e.preventDefault(); } if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) press(); } });
+addEventListener('keyup', (e) => { if (KEY[e.code]) { delete keys[KEY[e.code]]; if (!Object.keys(keys).length) halt(); } });
+// куди зараз тягне джойстик (або стрілки)
+function drive() {
+  let dx = joy ? joy.dx : (keys.r || 0) - (keys.l || 0), dy = joy ? joy.dy : (keys.d || 0) - (keys.u || 0); const d = Math.hypot(dx, dy); if (!d) return false; const me = m.pilot, top = m.top;
+  if (d < .18) { me.tx = me.x; me.ty = me.y; return false; } me.speed = top * clamp(.35 + d * .75, 0, 1); me.tx = clamp(me.x + dx / d, -4.7, 4.7); me.ty = clamp(me.y + dy / d, 10.8, 19.5); return true;
+}
+
+// ---------- цикл ----------
+let last = 0;
+function frame(t) {
+  const dt = Math.min(.05, (t - last) / 1000 || .016); last = t; requestAnimationFrame(frame);
+  if (!$('build').hidden) demoBall(dt); if (!m || $('game').hidden) return;
+  let sp = .8; drive();
+  if (m.phase === 'fly') {
+    const near = m.mine && m.last.team && m.reachable(); if (near) wasNear = true; if (hitId !== null && canArm()) press(); pull();
+    if (hold) { hold += dt; sp = 0; say('Куди б’ємо?', 'good'); if (hold > pause) shoot(aimAt); }
+    else if (m.mine && m.last.team) { const ok = inRing() || near; say(armed ? 'Тягни палець, куди бити' : ok ? 'Дістанеш! Тисни «Удар»' : 'Твій м’яч! Накрий колом хрестик', armed ? '' : ok ? 'good' : 'bad'); }
+  }
+  if (!sp) scale = 0; else scale += (sp - scale) * .3;
+  let k = dt * scale; while (k > 0) { const s = Math.min(k, 1 / 90); m.step(s); if (m2 && m2.phase !== 'over') { m2.step(s); if (m2.ev.some((e) => e.e === 'point')) score(); m2.ev.length = 0; } k -= 1 / 90; if (armed) { catchBall(); if (hold) break; } }
+  const b = $('hit'), c = hold || armed ? 'wait' : m.phase === 'fly' && m.last.team && (inRing() || m.reachable()) ? 'on' : ''; if (b.className !== c) b.className = c;
+  const tip = hold || armed ? 'Тягни, куди бити' : joyR ? 'Справа бігаєш, зліва б’єш' : 'Зліва бігаєш, справа б’єш'; if ($('tip').textContent !== tip) $('tip').textContent = tip;
+  events(); if (!m) return; draw(dt * Math.max(scale, .2)); drawPilot();
+}
+const who = (i, x, y, s, c, f) => `<g transform="translate(${x} ${y}) scale(${s})">${body(i, c, f)}</g>`;
+$('art').innerHTML = `<path d="M70 26H330L400 210H0z" fill="#2b72e4"/><path d="M70 26H330V0H70z" fill="#7fb0ff" opacity=".35"/><path d="M135 0V26M200 0V26M265 0V26M70 26H330L400 210H0z" stroke="#bfd6ff" stroke-width="2.5" fill="none"/><path d="M200 26V210" stroke="#fff" stroke-width="3"/>${who(2, 130, 74, .85, '#f4f6fb', true)}${who(4, 262, 78, .85, '#f4f6fb', true)}<path d="M36 92H364V112H36z" fill="#0b1428" opacity=".45"/><path d="M36 92H364" stroke="#fff" stroke-width="4"/><path d="M36 88V116M364 88V116" stroke="#e4f53b" stroke-width="5"/><ellipse cx="96" cy="192" rx="56" ry="17" fill="#e4f53b" opacity=".45"/>${who(0, 96, 194, 1.45, '#ff7b54', false)}${who(1, 288, 194, 1.45, '#ff7b54', false)}<path d="M150 118Q200 20 256 60" stroke="#e4f53b" stroke-width="4" stroke-dasharray="2 10" stroke-linecap="round" fill="none"/><circle cx="150" cy="118" r="9" fill="#e4f53b" stroke="#101b33" stroke-width="2"/>`;
+requestAnimationFrame(frame); home();
+}
+</script>
+</body>
+</html>
