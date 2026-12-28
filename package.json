@@ -1,0 +1,6 @@
+{
+  "name": "padel",
+  "private": true,
+  "scripts": { "test": "node test/schedule.js && node test/room.js", "dev": "wrangler dev" },
+  "devDependencies": { "wrangler": "^4" }
+}

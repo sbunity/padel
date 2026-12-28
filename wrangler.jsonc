@@ -1,6 +1,10 @@
 {
-  // Падел Американо: поки що статичний сайт, сервер для гри з друзями додамо сюди ж
+  // Падел Американо: сайт у public, кожне лобі для друзів у своєму Durable Object
   "name": "padel",
+  "main": "src/worker.js",
   "compatibility_date": "2026-12-01",
-  "assets": { "directory": "./public" }
+  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/ws"] },
+  "durable_objects": { "bindings": [{ "name": "ROOMS", "class_name": "Lobby" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Lobby"] }],
+  "observability": { "enabled": true }
 }
