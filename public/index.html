@@ -48,7 +48,7 @@ h1{font-size:34px}h2{font-size:18px}
   <div class="poster"><h1>Падел Американо</h1><p>Щораунду новий напарник. Очки в кожного свої.</p><svg id="art" viewBox="0 0 400 210" role="img" aria-label="Четверо гравців на падел-корті"></svg></div>
   <div class="sheet" style="border-radius:0"><h2>Як це працює</h2>
     <ol><li>Створи лобі й скинь друзям посилання. Порожні місця займуть боти.</li><li>Розкидай 4 очки між силою, точністю та швидкістю.</li><li>Зіграй з кожним у парі рівно раз.</li><li>Після кожного раунду всі отримують ще 1 очко прокачки.</li></ol>
-    <div class="end"><button class="main" id="friends">Грати з друзями</button><button class="main quiet" id="create">Грати з ботами</button><button class="main quiet" id="resume" hidden>Продовжити турнір</button><p class="dim" style="text-align:center">Версія 0.4.2</p></div></div>
+    <div class="end"><button class="main" id="friends">Грати з друзями</button><button class="main quiet" id="create">Грати з ботами</button><button class="main quiet" id="resume" hidden>Продовжити турнір</button><p class="dim" style="text-align:center">Версія 0.4.3</p></div></div>
 </main>
 
 <style>
@@ -342,7 +342,7 @@ function swipeDraw() {
 // палець відпустили (або м'яч уже тікає з кола): удар прийнято
 function swipeDone(forced) {
   const tap = !forced && Math.hypot(sw.x - sw.x0, sw.y - sw.y0) < 14 && performance.now() - sw.at < 400, a = tap ? tapAim() : swipeAim(); if (!a) { if (!forced && m.phase === 'fly' && Math.hypot(sw.x - sw.x0, sw.y - sw.y0) > 20) tags.push({ p: m.pilot, text: 'Свайпай угору', life: .8 }); return; }
-  if (a.glass && (m.mine && m.guide ? m.guide.y : m.pilot.y) < 14.2) { if (!forced && m.phase === 'fly') tags.push({ p: m.pilot, text: 'Скло задалеко', life: .8 }); return; }
+  if (a.glass && (m.mine && m.guide ? m.guide.y : m.pilot.y) < 13.1) { if (!forced && m.phase === 'fly') tags.push({ p: m.pilot, text: 'Скло задалеко', life: .8 }); return; }
   if (armed) { aimAt = a; return; } if (!canArm()) { if (!forced && m.phase === 'fly' && m.last && !m.last.team) tags.push({ p: m.pilot, text: 'Ще рано', life: .6 }); return; } press(); aimAt = a;
 }
 const target = (p) => ({ x: clamp(p.x, -4.7, 4.7), y: clamp(p.y, .4, 9.2) });

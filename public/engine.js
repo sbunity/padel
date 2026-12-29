@@ -118,7 +118,7 @@
     left() { return this.plan && this.phase === 'fly' ? this.plan.t - this.t : Infinity; }
     contact() { const pl = this.plan, q = pl.q ?? Math.max(0.3, quality(pl) * (1 - this.heavy * 0.7)); /* сильний удар важче прийняти */ return { p: pl.p, from: { x: pl.pos.x, y: pl.pos.y, z: pl.pos.z }, q, r: spread(pl.p, q) }; }
     strike() {
-      const c = this.contact(), p = c.p, f = this.fx[p.team], foes = this.team(1 - p.team), rnd = this.rnd; let { q, r } = c; const viaGlass = this.aimed && this.aimed.glass && L / 2 - Math.abs(c.from.y - N) < 6; if (viaGlass) r *= 1.35;
+      const c = this.contact(), p = c.p, f = this.fx[p.team], foes = this.team(1 - p.team), rnd = this.rnd; let { q, r } = c; const viaGlass = this.aimed && this.aimed.glass && L / 2 - Math.abs(c.from.y - N) < 7.1; if (viaGlass) r *= 1.35;
       if (f.sniper) { q = 1; r = 0.12; } 
       const to0 = this.aimed || aim(p, c.from, q, foes, rnd, f.sniper ? 0 : p.noise), s = this.aimed && this.aimed.lob ? { type: 'lob', T: LOB } : viaGlass ? { type: 'glass', T: GLASS_T } : shot(p, c.from, to0, q, this.aimed && this.aimed.flat ? [] : foes); // короткий і середній летять низько, довгий свайп завжди перекидає
       if (f.sniper && s.type !== 'lob') s.T = clear(c.from, to0, s.T * 0.72); 
