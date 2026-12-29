@@ -37,3 +37,4 @@
 - 0.10.1: нова музика й живі оплески (`public/snd/*.mp3`), синтетичні музика, оплески й гомін прибрані. Музика `art/sound/music.py` (варіант m4), оплески `art/sound/crowd.py` із записів CC0 на freesound.org: cheer = 221567 (AlaskaRobotics), clap = 138114 (snakebarney), crowd = 25292 (freesound).
 - 0.11.0: кільце сили навколо гравця під час свайпу (`power()` в index.html; 3D: `powT/powF/powK` у view.js). Межі ударів `SOFT` і `HIGH` мають збігатися з `swipeAim()`.
 - 0.11.1: якість 3D (`art/3d/quality.js`) не падає від разових заминок, сама повертається вгору й не опускається нижче 1.25. Перевірка: `node test/quality.mjs`.
+- 0.12.0: параметри турніру `gift` (очок на старті: 0, 4, 5, 10, 15) і `gain` (після раунду: 0, 1, 2, 3, 5), списки в `public/cup.js`.

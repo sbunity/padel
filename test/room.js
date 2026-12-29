@@ -1,10 +1,10 @@
 // Повний турнір із живими гравцями й ботами на прискореному годиннику. Запуск: node test/room.js
 const { Room } = require('../src/room.js'); const { Court: C } = require('../public/engine.js');
-function run(n, people, drop) {
+function run(n, people, drop, gift = 4, gain = 1) {
   let t = 1e6; const box = new Map(), last = {}, count = {}; const room = new Room({ now: () => t, send: (c, m) => { count[m.k] = (count[m.k] || 0) + 1; c.on(m); } }); room.create();
   const cl = [...Array(people)].map((_, i) => ({ token: 'token-' + i + '-xxxxxxxxxx', on(m) { if (m.k === 'room') this.room = m; if (m.k === 'match') { this.m = m; this.pos = [...m.pos[m.me]]; this.go(m.ev); } if (m.k === 's') { (m.ev || []).forEach((e) => this.go(e)); } }, go(e) { if (!e) return; if (e.e === 'next') this.tg = e.tx[this.m.me]; if (e.e === 'hit') { this.armed = 0; if (e.o === this.m.me && e.g) { this.tg = e.g; this.hot = t + 300; hits.mine++; } else this.hot = 0; if (e.i === this.m.me) hits.made++; } } }));
   const hits = { mine: 0, made: 0 }; cl.forEach((c, i) => { const e = room.join(c.token, 'Г' + i, c, i % 2); if (e) throw e; });
-  room.on(cl[0].token, { k: 'set', n, pts: 8, skill: 1 }); room.on(cl[0].token, { k: 'start' }); let steps = 0, off = false;
+  room.on(cl[0].token, { k: 'set', n, pts: 8, skill: 1, gift, gain }); room.on(cl[0].token, { k: 'start' }); let steps = 0, off = false;
   while (room.d.phase !== 'final' && steps++ < 4e6) {
     t += 33;
     if (room.d.phase === 'build') cl.forEach((c, i) => { const r = c.room; if (!room.conn.has(c.token) || r.ps[r.me].ready) return; const lv = { ...r.floor }; for (let k = 0; k < r.free; k++) { const q = ['pow', 'acc', 'spd'][(k + i) % 3]; lv[q]++; } room.on(c.token, { k: 'lv', lv: { ...lv, pow: lv.pow + 9 } }); room.on(c.token, { k: 'lv', lv }); room.on(c.token, { k: 'ready' }); });
@@ -14,7 +14,7 @@ function run(n, people, drop) {
     room.tick();
   }
   const d = room.d, sum = d.ps.reduce((a, p) => a + p.pts, 0), want = d.n === 4 ? 3 * 8 * 2 : 7 * 2 * 8 * 2, lvl = d.ps.map((p) => p.lv.pow + p.lv.acc + p.lv.spd);
-  const good = d.phase === 'final' && sum === want && lvl.every((v) => v === 3 + 4 + d.round - 1);
-  console.log(`${n} місць, людей ${people}${drop ? ', один зникав' : ''}: ${good ? 'гаразд' : 'ПОМИЛКА'}; очок ${sum}/${want}, рівні ${lvl}, раунд ~${Math.round((t - 1e6) / d.round / 1000)}с, люди відбили ${hits.made} з ${hits.mine}`); if (!good) process.exitCode = 1;
+  const good = d.phase === 'final' && sum === want && lvl.every((v) => v === Math.min(18, 3 + gift + gain * (d.round - 1)));
+  console.log(`старт ${gift}, +${gain}: ${n} місць, людей ${people}${drop ? ', один зникав' : ''}: ${good ? 'гаразд' : 'ПОМИЛКА'}; очок ${sum}/${want}, рівні ${lvl}, раунд ~${Math.round((t - 1e6) / d.round / 1000)}с, люди відбили ${hits.made} з ${hits.mine}`); if (!good) process.exitCode = 1;
 }
-run(4, 1); run(4, 2); run(4, 4); run(4, 2, true); run(8, 3); run(8, 8);
+run(4, 1); run(4, 2); run(4, 4); run(4, 2, true); run(8, 3); run(8, 8); run(4, 2, false, 0, 0); run(8, 3, false, 10, 3); run(4, 4, false, 15, 5); run(4, 2, true, 5, 2);

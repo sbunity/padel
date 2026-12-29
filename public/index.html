@@ -50,8 +50,8 @@ h1{font-size:34px}h2{font-size:18px}
 <main id="home" class="view">
   <div class="poster"><button id="mute"></button><h1>Капучино Падел</h1><p>Американо, але смачніше: щораунду новий напарник, очки в кожного свої.</p><svg id="art" viewBox="17 122 356 316" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Четверо гравців на падел-корті, навколо глядачі"></svg></div>
   <div class="sheet" style="border-radius:0"><h2>Як це працює</h2>
-    <ol><li>Створи лобі й скинь друзям посилання. Порожні місця займуть боти.</li><li>Розкидай 4 очки між силою, точністю та швидкістю.</li><li>Зіграй з кожним у парі рівно раз.</li><li>Після кожного раунду всі отримують ще 1 очко прокачки.</li></ol>
-    <div class="end"><button class="main" id="friends">Грати з друзями</button><button class="main quiet" id="create">Грати з ботами</button><button class="main quiet" id="train">Тренування</button><div id="resume" hidden><button class="main quiet" id="rGo">Продовжити турнір</button><button class="main quiet" id="rDel" aria-label="Видалити збережений турнір">✕</button></div><p class="dim" style="text-align:center">Версія 0.11.1</p></div></div>
+    <ol><li>Створи лобі й скинь друзям посилання. Порожні місця займуть боти.</li><li>Розкидай очки між силою, точністю та швидкістю.</li><li>Зіграй з кожним у парі рівно раз.</li><li>Після раунду отримуй нові очки прокачки. Скільки їх, вирішує той, хто створює турнір.</li></ol>
+    <div class="end"><button class="main" id="friends">Грати з друзями</button><button class="main quiet" id="create">Грати з ботами</button><button class="main quiet" id="train">Тренування</button><div id="resume" hidden><button class="main quiet" id="rGo">Продовжити турнір</button><button class="main quiet" id="rDel" aria-label="Видалити збережений турнір">✕</button></div><p class="dim" style="text-align:center">Версія 0.12.0</p></div></div>
 </main>
 
 <style>
@@ -68,6 +68,8 @@ details{background:#fff;border:3px solid var(--soft);border-radius:16px;padding:
     <div id="cupSet" class="cup"><label><b>Назва турніру</b><input id="cTitle" class="txt" maxlength="24" autocomplete="off" placeholder="Кубок капучино"></label><div><h2>Корт</h2><button class="pickBtn" id="cPick"><i></i><span></span><b>Змінити</b></button></div></div>
     <div><h2>Скільки гравців</h2><div class="opt" id="o-n"></div></div>
     <div><h2>Очок у раунді</h2><div class="opt" id="o-pts"></div></div>
+    <div><h2>Очок прокачки на старті</h2><div class="opt" id="o-gift"></div><p class="dim" style="margin-top:8px">Сила, точність і швидкість у всіх починаються з 1. «Усі» одразу піднімає їх до максимуму.</p></div>
+    <div><h2>Очок прокачки після раунду</h2><div class="opt" id="o-gain"></div></div>
     <div><h2>Боти</h2><div class="opt" id="o-skill"></div></div>
     <label><b>Твоє ім’я</b><input id="name" maxlength="10" autocomplete="off" placeholder="Ти"></label>
     <div><h2>Як бити</h2><div class="opt" id="o-hit"></div><p class="dim" id="hitTip" style="margin-top:8px"></p></div>
@@ -85,7 +87,7 @@ details{background:#fff;border:3px solid var(--soft);border-radius:16px;padding:
   <div style="padding:0 16px 16px"><div class="seats" id="rSeats"></div></div>
   <div class="sheet">
     <div><h2 style="margin-bottom:8px">Поклич друзів</h2><div class="share"><output id="link"></output><button id="copy">Надіслати</button></div></div>
-    <div id="hostSet" style="display:grid;gap:14px"><div id="qSet" class="cup"><label><b>Назва турніру</b><input id="qTitle" class="txt" maxlength="24" autocomplete="off" placeholder="Кубок капучино"></label><div><h2>Корт</h2><button class="pickBtn" id="qPick"><i></i><span></span><b>Змінити</b></button></div></div><div><h2>Скільки місць</h2><div class="opt" id="q-n"></div></div><div><h2>Очок у раунді</h2><div class="opt" id="q-pts"></div></div><div><h2>Боти на порожніх місцях</h2><div class="opt" id="q-skill"></div></div></div>
+    <div id="hostSet" style="display:grid;gap:14px"><div id="qSet" class="cup"><label><b>Назва турніру</b><input id="qTitle" class="txt" maxlength="24" autocomplete="off" placeholder="Кубок капучино"></label><div><h2>Корт</h2><button class="pickBtn" id="qPick"><i></i><span></span><b>Змінити</b></button></div></div><div><h2>Скільки місць</h2><div class="opt" id="q-n"></div></div><div><h2>Очок у раунді</h2><div class="opt" id="q-pts"></div></div><div><h2>Очок прокачки на старті</h2><div class="opt" id="q-gift"></div><p class="dim" style="margin-top:8px">Сила, точність і швидкість у всіх починаються з 1. «Усі» одразу піднімає їх до максимуму.</p></div><div><h2>Очок прокачки після раунду</h2><div class="opt" id="q-gain"></div></div><div><h2>Боти на порожніх місцях</h2><div class="opt" id="q-skill"></div></div></div>
     <p class="dim" id="rInfo" style="text-align:center;font-size:16px"></p>
     <div class="end"><button class="main" id="rStart">Почати</button></div></div>
 </main>
@@ -196,7 +198,7 @@ function view() { v3 = !!V && set.v3 === 1; $('game').classList.toggle('v3', v3)
 function flat2(why) { set.v3 = 2; mem.put('padel-cup-set', set); view(); toast(why); }
 function load3() { if (V || load3.on || set.v3 !== 1) return; load3.on = 1; const e = document.createElement('script'); e.src = '3d.js'; e.onload = () => setTimeout(() => { try { V = View3D.create($('gl'), { level: mem.get('padel-q2') || 0, quality: (l) => mem.put('padel-q2', l), slow: () => { if (!window.__keep3d) flat2('Телефону важко з 3D, увімкнув 2D'); } }); view(); } catch { V = null; load3.bad = 1; if (m) toast('3D тут не працює, граємо у 2D'); } }, 30); e.onerror = () => { load3.on = 0; }; document.head.append(e); }
 let doorGo = null, sw = null, ME = 0, link = null, code = '', T = null, aimSent = 0, S = null, m = null, m2 = null, scale = 1, hold = 0, armed = false, lastD = 9, wasNear = false, sent = null, drag = null, shake = 0, aimAt = null, joy = null, hitId = null, aimId = null, keys = {}, tags = [], hot = null, joyR = 1, pause = 0;
-const set = { n: 4, pts: 8, skill: 1, side: 1, joy: 1, pause: 0, hit: 0, swS: 3, joyS: 3, v3: 1, mus: 3, snd: 3, cam: 43, court: '', name: '' };
+const set = { n: 4, pts: 8, skill: 1, gift: 4, gain: 1, side: 1, joy: 1, pause: 0, hit: 0, swS: 3, joyS: 3, v3: 1, mus: 3, snd: 3, cam: 43, court: '', name: '' };
 const mem = { get: (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, put: (k, v) => { try { v ? localStorage.setItem(k, JSON.stringify(v)) : localStorage.removeItem(k); } catch {} } };
 Object.assign(set, mem.get('padel-cup-set') || {});
 const esc = (t) => String(t).replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';');
@@ -284,7 +286,9 @@ function sens() { document.querySelectorAll('.sens').forEach((el) => { el.innerH
   const c = $('cam'); if (c) { let off; c.oninput = () => { set.cam = +c.value; V.tilt(phi()); $('sens').classList.add('see'); clearTimeout(off); off = setTimeout(() => $('sens').classList.remove('see'), 900); mem.put('padel-cup-set', set); }; } }
 $('tune').onclick = () => { sens(); $('sensP').textContent = m && m.net ? 'Гра з друзями не зупиняється' : 'Гра на паузі'; $('sens').hidden = false; };
 $('tuned').onclick = () => ($('sens').hidden = true);
+const CUP = ['n', 'pts', 'gift', 'gain', 'skill'], points = (n) => `${n} ${n % 10 === 1 && n !== 11 ? 'очко' : n % 10 > 1 && n % 10 < 5 && (n < 12 || n > 14) ? 'очки' : 'очок'}`;
 const OPT = {
+  gift: U.GIFT.map((n) => [n, n === 15 ? 'Усі' : String(n)]), gain: U.GAIN.map((n) => [n, n ? '+' + n : '0']),
   n: [[4, '4 гравці<small>1 корт, 3 раунди</small>'], [8, '8 гравців<small>2 корти, 7 раундів</small>']], pts: [[8, '8'], [12, '12'], [16, '16']], skill: U.SKILL.map((s, i) => [i, s.name]),
   hit: [[0, 'Кнопка<small>затисни й тягни</small>'], [1, 'Свайп<small>один рух</small>']],
   side: [[0, 'Зліва'], [1, 'Справа']], joy: [[0, 'Лівим'], [1, 'Правим']], pause: [[0, 'Без паузи'], [.5, '½ с у всіх'], [1, '1 с у всіх']],
@@ -323,16 +327,16 @@ function lobby() {
 $('name').oninput = () => { set.name = $('name').value.trim(); lobby(); };
 document.querySelectorAll('[data-go]').forEach((b) => (b.onclick = home));
 $('toBuild').onclick = () => {
-  S = { court: set.court, title: cupTitle, n: set.n, pts: set.pts, skill: set.skill, round: 0, phase: 'build', free: U.START, ps: NAMES.slice(0, set.n).map((name, id) => ({ id, name: id ? name : set.name || name, pts: 0, wins: 0, lv: U.base(), like: U.KEYS[Math.floor(R() * 3)] })) };
-  S.ps.slice(1).forEach((p) => U.botSpend(p, U.START, R)); S.floor = { ...S.ps[0].lv }; save(); build();
+  S = { court: set.court, title: cupTitle, n: set.n, pts: set.pts, skill: set.skill, gift: set.gift, gain: set.gain, round: 0, phase: 'build', free: 0, ps: NAMES.slice(0, set.n).map((name, id) => ({ id, name: id ? name : set.name || name, pts: 0, wins: 0, lv: U.base(), like: U.KEYS[Math.floor(R() * 3)] })) };
+  S.ps.slice(1).forEach((p) => U.botSpend(p, S.gift, R)); S.floor = { ...S.ps[0].lv }; S.free = U.give(S.ps[0].lv, S.gift); save(); build();
 };
 
 // ---------- прокачка: обидва кола видно наживо ----------
 let ballT = 0;
 function build() {
   const lv = S.ps[ME].lv, first = !S.round, room = U.KEYS.some((k) => lv[k] < U.MAX);
-  $('bT').textContent = first ? 'Твій гравець' : `Перед раундом ${S.round + 1}`; $('bL').textContent = S.free ? `Очок: ${S.free}` : 'Усе роздано';
-  $('stats').innerHTML = U.KEYS.map((k) => { const o = U.STAT[k]; return `<div class="stat"><button id="m-${k}" data-k="${k}" data-d="-1" aria-label="Забрати очко: ${o.name}" ${lv[k] > S.floor[k] ? '' : 'disabled'}>−</button><div><b>${o.name}: ${lv[k]}</b><p>${o.text}</p><div class="bars">${[1, 2, 3, 4, 5, 6].map((i) => `<i class="${i > lv[k] ? '' : i > S.floor[k] ? 'new' : 'on'}"></i>`).join('')}</div></div><button class="plus" id="p-${k}" data-k="${k}" data-d="1" aria-label="Додати очко: ${o.name}" ${S.free && lv[k] < U.MAX ? '' : 'disabled'}>+</button></div>`; }).join('');
+  $('bT').textContent = first ? 'Твій гравець' : `Перед раундом ${S.round + 1}`; $('bL').textContent = S.free ? `Очок: ${S.free}` : !room ? 'Усе на максимумі' : U.KEYS.some((k) => lv[k] > S.floor[k]) ? 'Усе роздано' : 'Без очок';
+  $('stats').innerHTML = U.KEYS.map((k) => { const o = U.STAT[k]; return `<div class="stat"><button id="m-${k}" data-k="${k}" data-d="-1" aria-label="Забрати очко: ${o.name}" ${room && lv[k] > S.floor[k] ? '' : 'disabled'}>−</button><div><b>${o.name}: ${lv[k]}</b><p>${o.text}</p><div class="bars">${[1, 2, 3, 4, 5, 6].map((i) => `<i class="${i > lv[k] ? '' : i > S.floor[k] ? 'new' : 'on'}"></i>`).join('')}</div></div><button class="plus" id="p-${k}" data-k="${k}" data-d="1" aria-label="Додати очко: ${o.name}" ${S.free && lv[k] < U.MAX ? '' : 'disabled'}>+</button></div>`; }).join('');
   const wait = S.free && room; $('ready').disabled = !!wait; $('ready').textContent = wait ? 'Розкидай усі очки' : `На корт, раунд ${S.round + 1} з ${U.rounds(S.n)}`;
   const f = 27, a = U.val('spd', lv.spd) * f, b = U.val('acc', lv.acc) * f;
   $('field').innerHTML = `<rect width="390" height="230" fill="#566f80"/><path d="M0 28H390M0 206H390M195 0V230" stroke="#fff" stroke-width="3" opacity=".55"/><ellipse cx="98" cy="164" rx="${a * 1.35}" ry="${a * .95}" fill="#d9f24b" fill-opacity=".35" stroke="#d9f24b" stroke-width="4"/><g transform="translate(98 178) scale(1.45)">${body(ME, 'us', 44)}</g><ellipse cx="300" cy="104" rx="${b * 1.35}" ry="${b * .95}" fill="#ea7352" fill-opacity=".6" stroke="#fff" stroke-width="3"/><circle cx="300" cy="104" r="3" fill="#fff"/><circle id="demo" r="8" fill="#d9f24b" stroke="#10181b" stroke-width="2"/><text x="98" y="221" text-anchor="middle" font-family="Rubik,sans-serif" font-weight="700" font-size="14" fill="#fff">дістанеш м’яч</text><text x="300" y="221" text-anchor="middle" font-family="Rubik,sans-serif" font-weight="700" font-size="14" fill="#fff">сюди впаде удар</text>`;
@@ -384,10 +388,11 @@ function table() {
   $('rT').textContent = end ? (place === 1 ? 'Ти виграв турнір!' : `Турнір завершено: ${place} місце`) : a > b ? 'Раунд за вами!' : a === b ? 'Нічия' : 'Раунд програно'; $('rN').textContent = S.title || ''; $('rS').textContent = `${a} : ${b}`; $('rX').textContent = end ? `Усього очок: ${me.pts}` : `Тобі +${a} очок у таблицю`;
   $('rows').innerHTML = t.map((p, i) => `<tr class="${p.id === ME ? 'you' : ''}"><td>${i + 1}</td><th scope="row">${esc(p.name)}</th><td>${p.wins}</td><td>${p.pts}</td></tr>`).join(''); $('oth').textContent = S.res.o; $('oth').hidden = !S.res.o;
   const c = end ? null : ours(U.schedule(S.n, S.round)); $('nx').innerHTML = c ? `<h2 style="margin-bottom:8px">Далі: раунд ${S.round + 1}</h2><div class="next"><div>${nm(c[0])}</div><i></i><div>${nm(c[1])}</div></div>` : '';
-  $('cont').textContent = end ? 'Нове лобі' : 'Прокачати гравця: +1 очко';
-  if (link) $('cont').textContent = !end ? 'Прокачати гравця: +1 очко' : host() ? 'Ще один турнір' : 'Чекаємо на господаря лобі';
+  const plus = end ? 0 : link ? S.free || U.KEYS.reduce((a, k) => a + me.lv[k] - S.floor[k], 0) : Math.min(S.gain ?? 1, U.space(me.lv)), go = plus ? `Прокачати гравця: +${points(plus)}` : `Далі, раунд ${S.round + 1} з ${U.rounds(S.n)}`;
+  $('cont').textContent = end ? 'Нове лобі' : go;
+  if (link) $('cont').textContent = !end ? go : host() ? 'Ще один турнір' : 'Чекаємо на господаря лобі';
   $('cont').disabled = !!link && end && !host();
-  $('cont').onclick = () => { if (link) { if (!end) { seenRes = S.round; return sync(); } return link.send({ k: 'again' }); } if (end) { S = null; save(); lobby(); return show('lobby'); } S.ps.slice(1).forEach((p) => U.botSpend(p, 1, R)); S.floor = { ...me.lv }; S.free = U.KEYS.some((k) => me.lv[k] < U.MAX) ? 1 : 0; S.phase = 'build'; save(); build(); };
+  $('cont').onclick = () => { if (link) { if (!end) { seenRes = S.round; sync(); if (!plus && !$('build').hidden && !$('ready').disabled) $('ready').click(); return; } return link.send({ k: 'again' }); } if (end) { S = null; save(); lobby(); return show('lobby'); } S.ps.slice(1).forEach((p) => U.botSpend(p, S.gain ?? 1, R)); S.floor = { ...me.lv }; S.free = U.give(me.lv, S.gain ?? 1); S.phase = 'build'; save(); plus ? build() : begin(); };
   show('table');
 }
 
@@ -516,7 +521,7 @@ function got(d) {
 function sync() {
   const d = room, keep = S && link && S.round === d.round && S.phase === 'build' && d.phase === 'build' && S.ps[ME] && !d.ps[d.me].ready; ME = d.me;
   const said = keep && S.ps[ME].ready, mineLv = keep ? S.ps[ME].lv : null, free = keep ? S.free : d.free;
-  S = { court: d.court, title: d.title, n: d.n, pts: d.pts, skill: d.skill, round: d.round, phase: d.phase, free, floor: d.floor, ps: d.ps.map((p) => ({ ...p, lv: { ...p.lv } })) }; if (mineLv) S.ps[ME].lv = mineLv; if (said) S.ps[ME].ready = true; S.until = performance.now() + d.left;
+  S = { court: d.court, title: d.title, n: d.n, pts: d.pts, skill: d.skill, gift: d.gift, gain: d.gain, round: d.round, phase: d.phase, free, floor: d.floor, ps: d.ps.map((p) => ({ ...p, lv: { ...p.lv } })) }; if (mineLv) S.ps[ME].lv = mineLv; if (said) S.ps[ME].ready = true; S.until = performance.now() + d.left;
   if (d.res) { const c = d.res.find((x) => x.c.flat().includes(ME)), a = c.c[0].includes(ME), nm = (t) => t.map((i) => S.ps[i].name).join(' + '), o = d.res.find((x) => x !== c); S.res = { s: a ? c.s : [c.s[1], c.s[0]], o: o ? `Інший корт: ${nm(o.c[0])} ${o.s[0]} : ${o.s[1]} ${nm(o.c[1])}` : '' }; }
   if (d.phase === 'lobby') { m = null; seenRes = 0; return lounge(); }
   if (d.phase === 'play') return; if (m && d.res) { const c = d.res.find((x) => x.c.flat().includes(ME)), a = c && c.c[0].includes(ME) ? 0 : 1; if (c) { const won = c.s[a] > c.s[1 - a]; Sound.end(won); } } m = null;
@@ -526,18 +531,18 @@ function lounge() {
   const d = room, boss = host(), n = Math.max(d.n, d.ps.length);
   $('rSeats').innerHTML = [...Array(n)].map((_, i) => { const p = d.ps[i]; return p ? `<div class="seat ${p.id === d.me ? 'you' : p.on ? '' : 'off'}">${face(i, p.id === d.me ? '#fff' : '#eef1f0')}${esc(p.name)}<small>${!p.on ? 'не в мережі' : p.id === d.host ? 'господар' : 'у лобі'}</small></div>` : `<div class="seat" style="opacity:.55"><div style="height:58px;display:grid;place-items:center;font-size:26px">+</div>Вільно<small>буде бот</small></div>`; }).join('');
   $('link').textContent = url().replace(/^https?:\/\//, ''); $('hostSet').hidden = !boss; $('hostSet').style.display = boss ? 'grid' : 'none';
-  if (boss) for (const k of ['n', 'pts', 'skill']) { $('q-' + k).innerHTML = OPT[k].map(([v, t], i) => `<button id="q${k}-${i}" aria-pressed="${d[k] === v}" ${k === 'n' && v < d.ps.length ? 'disabled' : ''}>${t}</button>`).join(''); [...$('q-' + k).children].forEach((b, i) => (b.onclick = () => link.send({ k: 'set', n: d.n, pts: d.pts, skill: d.skill, [k]: OPT[k][i][0] }))); }
-  const on = d.ps.filter((p) => p.on).length; $('rInfo').textContent = boss ? (on > 1 ? `Живих гравців: ${on}` : 'Поки ти сам. Можна почати й з ботами.') : `Місць: ${d.n}, очок у раунді: ${d.pts}. Почне ${d.ps[d.host] ? d.ps[d.host].name : 'господар'}.`;
+  if (boss) for (const k of CUP) { $('q-' + k).innerHTML = OPT[k].map(([v, t], i) => `<button id="q${k}-${i}" aria-pressed="${d[k] === v}" ${k === 'n' && v < d.ps.length ? 'disabled' : ''}>${t}</button>`).join(''); [...$('q-' + k).children].forEach((b, i) => (b.onclick = () => link.send({ k: 'set', [k]: OPT[k][i][0] }))); }
+  const on = d.ps.filter((p) => p.on).length; $('rInfo').textContent = boss ? (on > 1 ? `Живих гравців: ${on}` : 'Поки ти сам. Можна почати й з ботами.') : `Місць: ${d.n}, очок у раунді: ${d.pts}. Прокачка: ${points(d.gift)} на старті, ${d.gain ? `+${d.gain} після раунду` : "після раунду нічого"}. Почне ${d.ps[d.host] ? d.ps[d.host].name : 'господар'}.`;
   if (boss) { pickLabel($('qPick'), d.court); if (document.activeElement !== $('qTitle')) $('qTitle').value = d.title; } $('room').querySelector('h1').textContent = d.title || 'Лобі друзів'; if (!boss) $('rInfo').textContent += ` Корт: ${Courts.name(d.court).toLowerCase()}.`;
   $('rStart').hidden = !boss; if (pk && pk.back === 'room') return; if ($('room').hidden) show('room');
 }
 $('rStart').onclick = () => link && link.send({ k: 'start' }); $('leave').onclick = quit;
 $('copy').onclick = async () => { const t = 'Граємо в падел! Заходь у лобі:'; if (navigator.share && matchMedia('(pointer:coarse)').matches) { try { await navigator.share({ text: t, url: url() }); return; } catch (e) { if (e.name === 'AbortError') return; } } try { await navigator.clipboard.writeText(url()); toast('Посилання скопійовано'); } catch { const g = getSelection(); g.selectAllChildren($('link')); toast('Скопіюй виділене посилання'); } };
 // перед входом питаємо ім'я й керування: той самий екран, що й для ботів, але без вибору лобі
-function door(go, title) { doorGo = go; lobby(); show('lobby'); $('lobby').querySelector('h1').textContent = title; for (const k of ['n', 'pts', 'skill']) $('o-' + k).parentElement.hidden = true; $('cupSet').hidden = true; $('seats').parentElement.hidden = true; $('len').textContent = 'Так тебе побачать друзі'; $('toBuild').textContent = 'Увійти в лобі'; doorGo = go; $('name').placeholder = 'Як тебе звати'; $('name').focus({ preventScroll: true }); }
+function door(go, title) { doorGo = go; lobby(); show('lobby'); $('lobby').querySelector('h1').textContent = title; for (const k of CUP) $('o-' + k).parentElement.hidden = true; $('cupSet').hidden = true; $('seats').parentElement.hidden = true; $('len').textContent = 'Так тебе побачать друзі'; $('toBuild').textContent = 'Увійти в лобі'; doorGo = go; $('name').placeholder = 'Як тебе звати'; $('name').focus({ preventScroll: true }); }
 const solo = $('toBuild').onclick;
 $('toBuild').onclick = () => { if (!doorGo) return solo(); if (!set.name) { toast('Напиши ім’я, щоб друзі тебе впізнали'); return $('name').focus(); } const g = doorGo; doorGo = null; g(); };
-$('create').onclick = () => { if (!mem.get('padel-tut')) return tutorShow(false, true); doorGo = null; $('lobby').querySelector('h1').textContent = 'Гра з ботами'; for (const k of ['n', 'pts', 'skill']) $('o-' + k).parentElement.hidden = false; $('cupSet').hidden = false; $('seats').parentElement.hidden = false; $('toBuild').textContent = 'Далі: мій гравець'; lobby(); show('lobby'); };
+$('create').onclick = () => { if (!mem.get('padel-tut')) return tutorShow(false, true); doorGo = null; $('lobby').querySelector('h1').textContent = 'Гра з ботами'; for (const k of CUP) $('o-' + k).parentElement.hidden = false; $('cupSet').hidden = false; $('seats').parentElement.hidden = false; $('toBuild').textContent = 'Далі: мій гравець'; lobby(); show('lobby'); };
 $('friends').onclick = () => door(create, 'Нове лобі');
 // ---------- тренування: вправи, потім тай-брейк з 5:5 ----------
 const ALL = [

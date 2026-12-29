@@ -8,8 +8,8 @@ const cleanTitle = (s) => String(s || '').replace(/[\u0000-\u001f\u007f-\u009f\u
 
 class Room {
   constructor({ send, save, now, rnd }) { this.send = send; this.save = save || (() => {}); this.now = now || Date.now; this.rnd = rnd || Math.random; this.conn = new Map(); this.ms = []; this.d = null; this.seen = 0; }
-  create() { this.d = { n: 4, pts: 8, skill: 1, court: '', title: '', phase: 'lobby', round: 0, ps: [], res: null, until: 0 }; this.touch(); this.save(this.d); }
-  restore(d) { this.d = d; if (d.phase === 'play') this.begin(); } // після перезапуску сервера раунд починається заново
+  create() { this.d = { n: 4, pts: 8, skill: 1, gift: U.START, gain: 1, court: '', title: '', phase: 'lobby', round: 0, ps: [], res: null, until: 0 }; this.touch(); this.save(this.d); }
+  restore(d) { this.d = d; d.gift ??= U.START; d.gain ??= 1; if (d.phase === 'play') this.begin(); } // після перезапуску сервера раунд починається заново
   touch() { this.seen = this.now(); }
   live() { return this.conn.size > 0; }
   online(p) { return !p.bot && this.conn.has(p.token); }
@@ -40,9 +40,9 @@ class Room {
     const d = this.d, p = d.ps.find((q) => q.token === token); if (!p) return; const boss = p.id === this.host();
     if (m.k === 'mv' || m.k === 'arm' || m.k === 'srv') { const g = this.ms.find((x) => x.who.includes(p.id)); if (!g || d.phase !== 'play') return; const i = g.who.indexOf(p.id); if (m.k === 'srv') { if (g.server === g.ps[i]) g.serveTo(+m.x, +m.y, !!m.g); } else if (m.k === 'arm') g.arm(i, +m.x, +m.y, m.l); else { const t = this.now(); g.move(i, +m.x, +m.y, (t - (p.mt || t - 70)) / 1000); p.mt = t; } return; }
     this.touch();
-    if (m.k === 'set' && boss && d.phase === 'lobby') { if ([4, 8].includes(m.n) && m.n >= d.ps.length) d.n = m.n; if ([8, 12, 16].includes(m.pts)) d.pts = m.pts; if ([0, 1, 2].includes(m.skill)) d.skill = m.skill; if (m.court === '' || Courts.valid(m.court)) d.court = m.court; if (typeof m.title === 'string') d.title = cleanTitle(m.title); }
+    if (m.k === 'set' && boss && d.phase === 'lobby') { if ([4, 8].includes(m.n) && m.n >= d.ps.length) d.n = m.n; if ([8, 12, 16].includes(m.pts)) d.pts = m.pts; if ([0, 1, 2].includes(m.skill)) d.skill = m.skill; if (U.GIFT.includes(m.gift)) d.gift = m.gift; if (U.GAIN.includes(m.gain)) d.gain = m.gain; if (m.court === '' || Courts.valid(m.court)) d.court = m.court; if (typeof m.title === 'string') d.title = cleanTitle(m.title); }
     else if (m.k === 'start' && boss && d.phase === 'lobby') this.start();
-    else if (m.k === 'lv' && d.phase === 'build' && !p.ready && m.lv) { // перевіряємо, що очок рівно стільки, скільки дали
+    else if (m.k === 'lv' && d.phase === 'build' && !p.ready && p.gift && m.lv) { // перевіряємо, що очок рівно стільки, скільки дали
       const lv = {}; let used = 0; for (const k of U.KEYS) { const v = Math.floor(+m.lv[k]); if (!(v >= p.floor[k] && v <= U.MAX)) return; lv[k] = v; used += v - p.floor[k]; } if (used > p.gift) return; p.lv = lv; p.free = p.gift - used;
     } else if (m.k === 'ready' && d.phase === 'build') p.ready = true;
     else if (m.k === 'again' && boss && d.phase === 'final') { d.ps = d.ps.filter((q) => this.online(q)); d.ps.forEach((q, i) => Object.assign(q, { id: i, pts: 0, wins: 0, lv: U.base(), free: 0, ready: false })); Object.assign(d, { phase: 'lobby', round: 0, res: null }); }
@@ -52,11 +52,11 @@ class Room {
   start() {
     const d = this.d; d.ps = d.ps.filter((q) => this.online(q)); d.ps.forEach((q, i) => (q.id = i)); if (d.ps.length > d.n) d.n = 8;
     const free = BOTS.filter((b) => !d.ps.some((p) => p.name === b)); while (d.ps.length < d.n) d.ps.push({ id: d.ps.length, name: free.shift(), bot: true, token: null, pts: 0, wins: 0, side: 1, like: U.KEYS[Math.floor(this.rnd() * 3)] });
-    d.ps.forEach((p) => Object.assign(p, { pts: 0, wins: 0, lv: U.base() })); d.round = 0; d.res = null; this.build(U.START);
+    d.ps.forEach((p) => Object.assign(p, { pts: 0, wins: 0, lv: U.base() })); d.round = 0; d.res = null; this.build(d.gift);
   }
   build(gift) {
     const d = this.d; d.phase = 'build'; d.until = this.now() + BUILD;
-    d.ps.forEach((p) => { p.floor = { ...p.lv }; const room = U.KEYS.reduce((a, k) => a + U.MAX - p.lv[k], 0); p.gift = p.free = Math.min(gift, room); p.ready = false; if (p.bot) { U.botSpend(p, p.gift, this.rnd); p.free = 0; p.ready = true; } });
+    d.ps.forEach((p) => { p.floor = { ...p.lv }; p.gift = p.free = U.give(p.lv, gift); p.ready = false; if (p.bot) { U.botSpend(p, p.gift, this.rnd); p.free = 0; p.ready = true; } });
   }
   tryBegin() { const d = this.d, late = this.now() > d.until; if (!late && !d.ps.every((p) => p.ready || !this.online(p))) return false; d.ps.forEach((p) => { if (p.free) { U.botSpend(p, p.free, this.rnd); p.free = 0; } }); this.begin(); return true; }
   begin() {
@@ -86,12 +86,12 @@ class Room {
   }
   finish() {
     const d = this.d; d.res = this.ms.map((m) => ({ c: m.c, s: [...m.score] })); for (const r of d.res) U.settle(d.ps, r.c, r.s); this.ms = []; d.round++;
-    if (d.round >= U.rounds(d.n)) d.phase = 'final'; else this.build(1); this.touch(); this.state(); this.save(d);
+    if (d.round >= U.rounds(d.n)) d.phase = 'final'; else this.build(d.gain); this.touch(); this.state(); this.save(d);
   }
   state() {
     const d = this.d; if (!d) return; const host = this.host(), left = Math.max(0, d.until - this.now());
     const ps = d.ps.map((p) => ({ id: p.id, name: p.name, bot: !!p.bot, on: this.online(p), pts: p.pts, wins: p.wins, ready: p.ready, lv: p.lv }));
-    for (const p of d.ps) if (this.online(p)) this.send(this.conn.get(p.token), { k: 'room', n: d.n, pts: d.pts, skill: d.skill, court: d.court || '', title: d.title || '', phase: d.phase, round: d.round, res: d.res, left, host, me: p.id, free: p.free || 0, floor: p.floor || p.lv, ps });
+    for (const p of d.ps) if (this.online(p)) this.send(this.conn.get(p.token), { k: 'room', n: d.n, pts: d.pts, skill: d.skill, gift: d.gift, gain: d.gain, court: d.court || '', title: d.title || '', phase: d.phase, round: d.round, res: d.res, left, host, me: p.id, free: p.free || 0, floor: p.floor || p.lv, ps });
   }
 }
 module.exports = { Room, clean };
