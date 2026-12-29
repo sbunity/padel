@@ -120,7 +120,8 @@
     strike() {
       const c = this.contact(), p = c.p, f = this.fx[p.team], foes = this.team(1 - p.team), rnd = this.rnd; let { q, r } = c; const viaGlass = this.aimed && this.aimed.glass && L / 2 - Math.abs(c.from.y - N) < 7.1; if (viaGlass) r *= 1.35;
       if (f.sniper) { q = 1; r = 0.12; } 
-      const to0 = this.aimed || aim(p, c.from, q, foes, rnd, f.sniper ? 0 : p.noise), s = this.aimed && this.aimed.lob ? { type: 'lob', T: LOB } : viaGlass ? { type: 'glass', T: GLASS_T } : shot(p, c.from, to0, q, this.aimed && this.aimed.flat ? [] : foes); // короткий і середній летять низько, довгий свайп завжди перекидає
+      let to0 = this.aimed || aim(p, c.from, q, foes, rnd, f.sniper ? 0 : p.noise), s = this.aimed && this.aimed.lob ? { type: 'lob', T: LOB } : viaGlass ? { type: 'glass', T: GLASS_T } : shot(p, c.from, to0, q, this.aimed && this.aimed.flat ? [] : foes); // короткий і середній летять низько, довгий свайп завжди перекидає
+      if (!this.aimed && s.type === 'lob' && rnd() < clamp((p.noise - 0.3) * 0.65, 0.2, 0.8)) to0 = { x: to0.x * 0.8, y: side(1 - p.team, 3.2 + rnd() * 1.8) }; // бот не завжди докидає лоб до скла: такий можна забити смешем
       if (f.sniper && s.type !== 'lob') s.T = clear(c.from, to0, s.T * 0.72); 
       const a = rnd() * 6.283, k = Math.sqrt(rnd()) * r, to = { x: to0.x + Math.cos(a) * k, y: to0.y + Math.sin(a) * k };
       if (f.jam) { to.x = clamp(to0.x, -3, 3); to.y = side(1 - p.team, 15); s.T = 1.15; s.type = 'jam'; }
