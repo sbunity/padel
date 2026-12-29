@@ -51,7 +51,7 @@ h1{font-size:34px}h2{font-size:18px}
   <div class="poster"><button id="mute"></button><h1>Капучино Падел</h1><p>Американо, але смачніше: щораунду новий напарник, очки в кожного свої.</p><svg id="art" viewBox="17 122 356 316" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Четверо гравців на падел-корті, навколо глядачі"></svg></div>
   <div class="sheet" style="border-radius:0"><h2>Як це працює</h2>
     <ol><li>Створи лобі й скинь друзям посилання. Порожні місця займуть боти.</li><li>Розкидай 4 очки між силою, точністю та швидкістю.</li><li>Зіграй з кожним у парі рівно раз.</li><li>Після кожного раунду всі отримують ще 1 очко прокачки.</li></ol>
-    <div class="end"><button class="main" id="friends">Грати з друзями</button><button class="main quiet" id="create">Грати з ботами</button><button class="main quiet" id="train">Тренування</button><div id="resume" hidden><button class="main quiet" id="rGo">Продовжити турнір</button><button class="main quiet" id="rDel" aria-label="Видалити збережений турнір">✕</button></div><p class="dim" style="text-align:center">Версія 0.10.1</p></div></div>
+    <div class="end"><button class="main" id="friends">Грати з друзями</button><button class="main quiet" id="create">Грати з ботами</button><button class="main quiet" id="train">Тренування</button><div id="resume" hidden><button class="main quiet" id="rGo">Продовжити турнір</button><button class="main quiet" id="rDel" aria-label="Видалити збережений турнір">✕</button></div><p class="dim" style="text-align:center">Версія 0.11.0</p></div></div>
 </main>
 
 <style>
@@ -251,10 +251,12 @@ const inRing = () => { const c = stand(); return !!c && Math.hypot(m.pilot.x - c
 function drawPilot() {
   const me = m.pilot, c = !hold && stand(), ok = inRing(), got = hold || !!m.reachable();
   if (!serving()) srv = null; const T = serving() ? srv || C.box(-m.sSide, 1, -m.sSide * 2.2, 5) : hold || armed ? aimAt : (sw && m.mine && swipeAim()) || (m.phase !== 'ready' && sent);
-  if (v3) V.marks({ ring: { x: me.x, y: me.y, r: me.reach + (me.extra || 0), got, ok }, cross: c, serve: serving() ? -m.sSide : 0, aim: T && { x: T.x, y: T.y, r: aimR(T) } });
+  const pow = power(); if (v3) V.marks({ ring: { x: me.x, y: me.y, r: me.reach + (me.extra || 0), got, ok }, cross: c, pow, serve: serving() ? -m.sSide : 0, aim: T && { x: T.x, y: T.y, r: aimR(T) } });
   let h = v3 ? '' : oval(me.x, me.y, me.reach + (me.extra || 0), `fill="#d9f24b" fill-opacity="${got ? .6 : ok ? .3 : .12}" stroke="#d9f24b" stroke-width="${got ? 5 : 3}"`);
   if (c && !v3) { const k = pr(c.x, c.y), w = 9 * k.k; h += `<path d="M${k.x - w} ${k.y - w * .6}L${k.x + w} ${k.y + w * .6}M${k.x + w} ${k.y - w * .6}L${k.x - w} ${k.y + w * .6}" stroke="#10181b" stroke-width="7" stroke-linecap="round"/><path d="M${k.x - w} ${k.y - w * .6}L${k.x + w} ${k.y + w * .6}M${k.x + w} ${k.y - w * .6}L${k.x - w} ${k.y + w * .6}" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>`; }
-  if (serving() && !v3) h += `<polygon points="${poly([0, 3], [-m.sSide * 5, 3], [-m.sSide * 5, 10], [0, 10])}" fill="#d9f24b" fill-opacity=".22"/>`; if (T && !v3) { h += oval(T.x, T.y, aimR(T), `fill="${m.skin.warm ? '#8fd6f2' : '#ea7352'}" fill-opacity=".55" stroke="#fff" stroke-width="3"`) + oval(T.x, T.y, .12, 'fill="#fff"'); }
+  if (serving() && !v3) h += `<polygon points="${poly([0, 3], [-m.sSide * 5, 3], [-m.sSide * 5, 10], [0, 10])}" fill="#d9f24b" fill-opacity=".22"/>`; if (T && !v3) { h += oval(T.x, T.y, aimR(T), `fill="${pow && pow.near ? pow.c : m.skin.warm ? '#8fd6f2' : '#ea7352'}" fill-opacity=".55" stroke="#fff" stroke-width="3"`) + oval(T.x, T.y, .12, 'fill="#fff"'); }
+  if (pow && !v3) { const R = me.reach + (me.extra || 0), at = (u, r) => { const q = u * Math.PI * 2, P = pr(me.x - Math.sin(q) * r * R, me.y + Math.cos(q) * r * R); return `${P.x.toFixed(1)} ${P.y.toFixed(1)}`; }, arc = (u) => 'M' + Array.from({ length: Math.max(2, Math.ceil(u * 60)) + 1 }, (_, i, n = Math.max(2, Math.ceil(u * 60))) => at(u * i / n, 1.195)).join('L');
+    h += `<g fill="none"><path d="${arc(1)}" stroke="#10181b" stroke-opacity=".85" stroke-width="8"/><path d="${arc(Math.max(.02, pow.f))}" stroke="${pow.c}" stroke-width="5"/>${pow.at ? `<path d="${[0, ...pow.at].map((u) => `M${at(u, 1.07)}L${at(u, 1.32)}`).join('')}" stroke="#fff" stroke-width="2.5"/>` : ''}</g>`; }
   if (!v3) $('marks').innerHTML = h; let a = '';
   const tg = pr(me.x, me.y); tg.y -= 80 * tg.k; if (m.phase !== 'over') a += `<g transform="translate(${tg.x} ${tg.y})"><path d="M-8 -6H8L0 5z" fill="#d9f24b" stroke="#10181b" stroke-width="2"/></g>`;
     if (sw && T) a += label(pr(T.x, T.y).x, pr(T.x, T.y).y - 22, T.name || '');
@@ -434,11 +436,17 @@ function swipeAim() {
   if (dy > -4) return null;
   const f = Math.min(1, (len - 14) / (full() - 14)), lob = f > .78, d = lob ? 7.4 + (f - .78) / .22 * 1.2 : 1.6 + f / .78 * 6.4; // метрів за сітку
   const g = m.mine && m.guide ? m.guide : m.pilot, from = pr(g.x, g.y), y = 10 - d, ty = pr(0, y).y, k = Math.min(3, Math.abs(dx / dy)) * Math.sign(dx) * .8, x = inv(from.x + (from.y - ty) * k, ty).x;
-  return { x: clamp(x, -4.1, 4.1), y, lob, flat: !lob, name: above() ? 'Смеш' : lob ? 'Лоб' : d < 3.6 ? 'Коротко' : 'Сильно' };
+  return { x: clamp(x, -4.1, 4.1), y, f, lob, flat: !lob, name: above() ? 'Смеш' : lob ? 'Лоб' : d < 3.6 ? 'Коротко' : 'Сильно' };
+}
+// що показує кільце сили: частка довжини свайпу, колір удару й межі між ударами (для смешу й свайпу назад їх немає)
+const SOFT = .78 * 2 / 6.4, HIGH = .78;
+function power() {
+  if (!set.hit || !m || serving() || m.phase === 'over') return null; const a = armed ? aimAt : sw ? swipeAim() : early && performance.now() - early.t < 500 ? early.a : null; if (!a || a.f == null) return null;
+  return a.back ? { f: a.f, c: '#ffffff', near: m.mine } : a.name === 'Смеш' ? { f: a.f, c: '#ff8a63', near: m.mine } : { f: a.f, c: a.f < SOFT ? '#8fd6f2' : a.f <= HIGH ? '#d9f24b' : '#ff8a63', at: [SOFT, HIGH], near: m.mine };
 }
 function swipeDraw() {
   const t = $('trace'); if (!sw) { t.hidden = true; return; } const dx = sw.x - sw.x0, dy = sw.y - sw.y0, len = Math.min(Math.hypot(dx, dy), full() / gain('swS') * 1.15), a = swipeAim();
-  t.hidden = len < 8; t.style.width = len + 'px'; t.style.transform = `translate(${sw.x0}px,${sw.y0}px) rotate(${Math.atan2(dy, dx)}rad)`; t.style.background = a && (a.lob || a.name === 'Смеш') ? '#ea7352' : a && a.back ? '#fff' : '#d9f24b';
+  t.hidden = len < 8; t.style.width = len + 'px'; t.style.transform = `translate(${sw.x0}px,${sw.y0}px) rotate(${Math.atan2(dy, dx)}rad)`; const w = power(); t.style.background = w ? w.c : '#d9f24b';
 }
 // палець відпустили (або м'яч уже тікає з кола): удар прийнято
 function swipeDone(forced) {
