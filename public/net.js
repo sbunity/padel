@@ -16,7 +16,7 @@
       if (e.e === 'next') { this.phase = 'ready'; this.tr = null; this.mine = false; this.guide = null; this.server = this.ps[this.ix(e.s)]; e.tx.forEach((q, i) => { const p = this.ps[this.ix(i)]; [p.tx, p.ty] = this.xy(q); }); return; }
       if (e.e === 'hit') {
         const old = this.tr && this.phase === 'fly' ? this.ball() : null, p = this.ps[this.ix(e.i)], [fx, fy] = this.xy(e.f), [tx, ty] = this.xy(e.to);
-        this.tr = C.path({ x: fx, y: fy, z: e.f[2] }, { x: tx, y: ty }, e.T, !!e.n); this.t0 = e.at; this.type = e.type; this.last = p; this.phase = 'fly'; this.hits = e.h; this.freeze = null; this.t = this.since(); this.blend = null;
+        this.tr = C.path({ x: fx, y: fy, z: e.f[2] }, { x: tx, y: ty }, e.T, !!e.n, e.w ? { x: this.flip ? -e.w[0] : e.w[0], z: e.w[1], t: e.w[2] } : null); this.t0 = e.at; this.type = e.type; this.last = p; this.phase = 'fly'; this.hits = e.h; this.freeze = null; this.t = this.since(); this.blend = null;
         if (old) { const n = this.ball(); this.blend = { x: old.x - n.x, y: old.y - n.y, z: old.z - n.z, a: 1 }; }
         const o = e.o < 0 ? null : this.ps[this.ix(e.o)]; this.mine = o === this.pilot; this.taker = o; this.guide = this.mine && e.g ? (([x, y]) => ({ x, y, t: e.g[2] }))(this.xy(e.g)) : null;
         if (p === this.pilot || p.team === 0) this.home(e, p); if (!late) this.ev.push({ e: 'hit', p, type: e.type, team: p.team, danger: !!e.d }); return;
@@ -30,7 +30,7 @@
       if (!this.tr || this.phase === 'ready') return { x: this.server.x + 0.5, y: this.server.y, z: 1 };
       const q = { ...C.at(this.tr, Math.min(this.t, this.tr.end)) }; if (this.blend) for (const k of ['x', 'y', 'z']) q[k] = q[k] + this.blend[k] * this.blend.a; q.z = Math.max(0, q.z); return q;
     }
-    reachable() { const p = this.pilot; if (this.phase !== 'fly' || !this.last || !this.last.team || this.tr.fault) return null; const q = C.at(this.tr, this.t), d = Math.hypot(q.x - p.x, q.y - p.y); return q.y > C.N + 0.2 && q.z < 2.7 && d <= p.reach ? { d, q } : null; }
+    reachable() { const p = this.pilot; if (this.phase !== 'fly' || !this.last || !this.last.team || this.tr.fault) return null; const q = C.at(this.tr, this.t), d = Math.hypot(q.x - p.x, q.y - p.y); return q.y > C.N + 0.2 && q.z < 2.7 && d <= p.reach + (p.extra || 0) ? { d, q } : null; }
     pilotContact() { const r = this.reachable(); return r && { p: this.pilot, from: { ...r.q }, q: 1, r: 0.55 * this.pilot.acc }; }
     // удар спрацював у нас раніше, ніж дійшла відповідь: тримаємо м'яч на ракетці мить
     hitNow() { this.pilot.flip = this.ball().x < this.pilot.x - 0.2; this.freeze = { t: this.t, until: performance.now() + 350 }; }

@@ -1,13 +1,19 @@
 // Фізика паделу в метрах: x -5..5, y 0 (далеке скло) .. 20 (ближнє), сітка y=10. Без графіки.
 (function (root) {
   const W = 5, L = 20, N = 10, g = 9.8, DT = 0.03, NETH = 0.95;
+  const LOB = 1.95, GLASS_T = 1.9; // секунд у польоті: лоб злітає метрів на п'ять
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const near = (t) => t === 0;                       // команда 0 внизу
   const depth = (p) => Math.abs(p.y - N);            // відстань до сітки
   const side = (t, d) => (near(t) ? N + d : N - d);  // y для команди t на відстані d від сітки
 
   // Політ від from до точки приземлення за T секунд, далі відскоки до другого торкання підлоги
-  function path(from, to, T, net) {
+  // w: спершу м'яч іде у своє скло (точка x, z за t секунд), а від нього вже через сітку
+  function path(from, to, T, net, w) {
+    if (w) {
+      const wy = from.y > N ? L - 0.1 : 0.1, n = Math.max(1, Math.round(w.t / DT)), a = []; for (let i = 0; i < n; i++) { const u = i / n; a.push({ t: i * DT, x: from.x + (w.x - from.x) * u, y: from.y + (wy - from.y) * u, z: from.z + (w.z - from.z) * u, b: 0 }); }
+      const r = path({ x: w.x, y: wy, z: w.z }, to, T, false), k = n * DT; return { ...r, wall: k, pts: a.concat(r.pts.map((q) => ({ ...q, t: q.t + k }))), end: r.end + k, land: r.land && { ...r.land, t: r.land.t + k }, glass: r.glass && r.glass + k };
+    }
     const pts = []; let x = from.x, y = from.y, z = from.z, vx = (to.x - x) / T, vy = (to.y - y) / T, vz = (g * T * T / 2 - z) / T, t = 0, b = 0, land = null, glass = null;
     for (; t < 6; t += DT) {
       pts.push({ t, x, y, z, b });
@@ -31,18 +37,18 @@
 
   // Хто й де встигне до м'яча. t0: скільки м'яч уже летить
   function plan(tr, ps, t0 = 0, mul = 1) {
-    let best = null;
+    let best = null; const deep = tr.high && tr.land && Math.abs(tr.land.y - N) > 6; // глибокий лоб з льоту не дістати: треба бігти до скла
     for (const p of ps) for (let i = Math.ceil(t0 / DT); i < tr.pts.length - 1; i += 2) {
-      const q = tr.pts[i]; if ((q.y - N) * (p.team ? -1 : 1) < 0.35 || q.z > 2.55 || q.z < 0.12) continue;
+      const q = tr.pts[i]; if (deep && !q.b) continue; if ((q.y - N) * (p.team ? -1 : 1) < 0.35 || q.z > 2.55 || q.z < 0.12) continue;
       const d = Math.hypot(q.x - p.x, q.y - p.y), need = (t0 ? 0 : p.react) + Math.max(0, d - p.reach) / (p.speed * mul), slack = q.t - t0 - need;
       if (slack < 0) continue;
       const high = q.z > 0.55 && q.z < 1.5 ? 0.25 : q.z >= 1.5 ? 0.35 : -0.1;
       const score = Math.min(slack, 0.45) * 2 + high + (q.b ? 0 : 0.35) - q.t * 0.12;
-      if (!best || score > best.score) best = { p, t: q.t, slack, score, pos: q };
+      if (!best || score > best.score) best = { p, t: q.t, slack, score, pos: q, deep };
     }
     return best;
   }
-  const quality = (pl) => clamp(0.3 + pl.slack / 0.5, 0.3, 1) * (pl.pos.z < 0.4 ? 0.75 : 1);
+  const quality = (pl) => clamp(0.3 + pl.slack / 0.5, 0.3, 1) * (pl.pos.z < 0.4 ? 0.75 : 1) * (pl.deep ? 0.8 : 1); // з-під скла після лоба бити незручно
   const spread = (p, q) => (0.55 + (1 - q) * 1.7) * p.acc;
 
   // Який саме удар вийде, якщо бити з from у to: сильний повз, перекинути, смеш чи м'який
@@ -50,7 +56,7 @@
     const d = Math.hypot(to.x - from.x, to.y - from.y);
     const wall = foes.some((f) => { if (depth(f) > 5.2 || Math.abs(to.y - N) < depth(f) + 1.8) return false; const u = (f.y - from.y) / (to.y - from.y), lx = from.x + (to.x - from.x) * u; return Math.abs(lx - f.x) < 1.15; });
     if (from.z > 1.75 && q > 0.5) return { type: 'smash', T: clear(from, to, d / (19 * p.pow)) };
-    if (wall) return { type: 'lob', T: 1.62 };
+    if (wall) return { type: 'lob', T: LOB };
     return { type: Math.abs(to.y - N) < 3.6 ? 'soft' : 'drive', T: clear(from, to, d / ((10.5 + 3 * q) * p.pow)) };
   }
   function clear(from, to, T) { while (netZ(from, to, T) < NETH + 0.22 && T < 2.4) T += 0.03; return T; }
@@ -58,7 +64,7 @@
   function aim(p, from, q, foes, rnd, noise) {
     let best = null; const r = spread(p, q);
     for (const x of [-4.3, -2.6, 0, 2.6, 4.3]) for (const d of [2.6, 5.6, 8.6]) {
-      const to = { x, y: side(1 - p.team, d) }, s = shot(p, from, to, q, foes), tr = path(from, to, s.T), pl = plan(tr, foes);
+      const to = { x, y: side(1 - p.team, d) }, s = shot(p, from, to, q, foes), tr = path(from, to, s.T); tr.high = s.type === 'lob'; const pl = plan(tr, foes);
       const risk = Math.max(0, (r - (W - Math.abs(x))) / r) * 0.5 + Math.max(0, (r - (N - d)) / r) * 0.5;
       const v = (pl ? -Math.min(pl.slack, 0.9) - quality(pl) * 0.35 : 0.9) - risk * 1.1 + (s.type === 'lob' && depth(p) > 5 ? 0.15 : 0) + (rnd() - 0.5) * noise;
       if (!best || v > best.v) best = { v, to };
@@ -83,7 +89,7 @@
     }
     begin() { const p = this.server; this.last = p; const f = { x: p.x, y: p.y, z: 1 }; this.launch(p, f, this.sTo, { type: 'serve', T: clear(f, this.sTo, 1.05) }); }
     launch(p, from, to, s, net) {
-      this.tr = path(from, to, s.T, net); this.t = 0; this.type = s.type; this.last = p; this.heavy = p.hv ?? (p === this.pilot ? Math.max(0, p.pow - 1) : 0); this.phase = 'fly'; this.hits++; this.aimed = null; this.missed = false; this.long = Math.max(this.long, this.hits);
+      this.tr = path(from, to, s.T, net, s.w); this.tr.high = s.type === 'lob' || s.type === 'glass'; this.t = 0; this.type = s.type; this.last = p; this.heavy = p.hv ?? (p === this.pilot ? Math.max(0, p.pow - 1) : 0); this.phase = 'fly'; this.hits++; this.aimed = null; this.missed = false; this.long = Math.max(this.long, this.hits);
       const mine = this.team(p.team), foes = this.team(1 - p.team), up = s.type === 'lob' || s.type === 'serve' || depth(p) < 5.6;
       const sh = clamp(to.x * 0.3, -1.2, 1.2), d = up ? 3 : 7; const own = this.pilot && !p.team; if (!own) mine.sort((a, b) => a.x - b.x); mine.forEach((m, i) => { if (m === this.pilot) return; m.tx = (i ? 2.4 : -2.4) + sh; m.ty = side(p.team, d); });
       this.guide = null; this.mine = false; this.replan(0); this.ev.push({ e: 'hit', p, type: s.type, mine: this.mine, danger: !this.mine && !this.plan && !this.tr.fault, team: p.team });
@@ -97,7 +103,7 @@
       else { this.plan = b; const q = b ? b.pos : at(tr, tr.end * 0.9); mate.flip = q.x < -3.4; mate.tx = clamp(q.x + (mate.flip ? 0.75 : -0.75), -W + 0.3, W - 0.3); mate.ty = q.y + 0.12; }
     }
     // чи дістає зараз ракетка людини до м'яча
-    reachable() { const p = this.pilot; if (!p || this.phase !== 'fly' || !this.last.team || this.tr.fault) return null; const q = at(this.tr, this.t), d = Math.hypot(q.x - p.x, q.y - p.y); return q.y > N + 0.2 && q.z < 2.7 && d <= p.reach ? { d, q } : null; }
+    reachable() { const p = this.pilot; if (!p || this.phase !== 'fly' || !this.last.team || this.tr.fault) return null; const q = at(this.tr, this.t), d = Math.hypot(q.x - p.x, q.y - p.y); return q.y > N + 0.2 && q.z < 2.7 && d <= p.reach + (p.extra || 0) ? { d, q } : null; }
     pilotContact() { const r = this.reachable(); if (!r) return null; const p = this.pilot, q = 1; return { p, from: { x: r.q.x, y: r.q.y, z: Math.max(0.15, r.q.z) }, q, r: spread(p, q) }; }
     pilotHit(to) { const c = this.pilotContact(); if (!c) return false; c.p.flip = c.from.x < c.p.x - 0.2; this.plan = { p: c.p, t: this.t, slack: 1, pos: { ...c.from, t: this.t }, q: c.q }; this.aimed = to; this.strike(); return true; }
     replan(t0) {
@@ -112,16 +118,17 @@
     left() { return this.plan && this.phase === 'fly' ? this.plan.t - this.t : Infinity; }
     contact() { const pl = this.plan, q = pl.q ?? Math.max(0.3, quality(pl) * (1 - this.heavy * 0.7)); /* сильний удар важче прийняти */ return { p: pl.p, from: { x: pl.pos.x, y: pl.pos.y, z: pl.pos.z }, q, r: spread(pl.p, q) }; }
     strike() {
-      const c = this.contact(), p = c.p, f = this.fx[p.team], foes = this.team(1 - p.team), rnd = this.rnd; let { q, r } = c;
+      const c = this.contact(), p = c.p, f = this.fx[p.team], foes = this.team(1 - p.team), rnd = this.rnd; let { q, r } = c; const viaGlass = this.aimed && this.aimed.glass && L / 2 - Math.abs(c.from.y - N) < 6; if (viaGlass) r *= 1.35;
       if (f.sniper) { q = 1; r = 0.12; } 
-      const to0 = this.aimed || aim(p, c.from, q, foes, rnd, f.sniper ? 0 : p.noise), s = this.aimed && this.aimed.lob ? { type: 'lob', T: 1.62 } : shot(p, c.from, to0, q, this.aimed && this.aimed.flat ? [] : foes); // короткий і середній летять низько, довгий свайп завжди перекидає
+      const to0 = this.aimed || aim(p, c.from, q, foes, rnd, f.sniper ? 0 : p.noise), s = this.aimed && this.aimed.lob ? { type: 'lob', T: LOB } : viaGlass ? { type: 'glass', T: GLASS_T } : shot(p, c.from, to0, q, this.aimed && this.aimed.flat ? [] : foes); // короткий і середній летять низько, довгий свайп завжди перекидає
       if (f.sniper && s.type !== 'lob') s.T = clear(c.from, to0, s.T * 0.72); 
       const a = rnd() * 6.283, k = Math.sqrt(rnd()) * r, to = { x: to0.x + Math.cos(a) * k, y: to0.y + Math.sin(a) * k };
       if (f.jam) { to.x = clamp(to0.x, -3, 3); to.y = side(1 - p.team, 15); s.T = 1.15; s.type = 'jam'; }
-      const net = !f.jam && q < 0.55 && s.type !== 'lob' && rnd() < 0.14;
+      const net = !f.jam && q < 0.55 && s.type !== 'lob' && !viaGlass && rnd() < 0.14;
       if (Math.sign(to.y - N) !== Math.sign(to0.y - N)) to.y = N + Math.sign(to0.y - N) * 0.5;
       if (f.sniper || f.jam) this.ev.push({ e: 'used', p, what: f.sniper ? 'sniper' : 'jam' }); const f0 = f.jam; f.sniper = f.jam = false;
-if (!net && !f0) s.T = clear(c.from, to, s.T); /* розкид змінив точку, тож висоту над сіткою рахуємо ще раз */
+      if (viaGlass) { const wy = p.team ? 0.1 : L - 0.1, a = Math.abs(wy - c.from.y), b = Math.abs(wy - to.y); s.w = { x: clamp(c.from.x + (to.x - c.from.x) * a / (a + b), -4.8, 4.8), z: 1.7, t: Math.max(0.12, a / 13) }; s.T = clear({ x: s.w.x, y: wy, z: s.w.z }, to, s.T); }
+      else if (!net && !f0) s.T = clear(c.from, to, s.T); /* розкид змінив точку, тож висоту над сіткою рахуємо ще раз */
       p.swing = 1; this.launch(p, c.from, to, s, net);
     }
     step(dt) {

@@ -48,7 +48,7 @@ h1{font-size:34px}h2{font-size:18px}
   <div class="poster"><h1>Падел Американо</h1><p>Щораунду новий напарник. Очки в кожного свої.</p><svg id="art" viewBox="0 0 400 210" role="img" aria-label="Четверо гравців на падел-корті"></svg></div>
   <div class="sheet" style="border-radius:0"><h2>Як це працює</h2>
     <ol><li>Створи лобі й скинь друзям посилання. Порожні місця займуть боти.</li><li>Розкидай 4 очки між силою, точністю та швидкістю.</li><li>Зіграй з кожним у парі рівно раз.</li><li>Після кожного раунду всі отримують ще 1 очко прокачки.</li></ol>
-    <div class="end"><button class="main" id="friends">Грати з друзями</button><button class="main quiet" id="create">Грати з ботами</button><button class="main quiet" id="resume" hidden>Продовжити турнір</button><p class="dim" style="text-align:center">Версія 0.3.1</p></div></div>
+    <div class="end"><button class="main" id="friends">Грати з друзями</button><button class="main quiet" id="create">Грати з ботами</button><button class="main quiet" id="resume" hidden>Продовжити турнір</button><p class="dim" style="text-align:center">Версія 0.4.0</p></div></div>
 </main>
 
 <style>
@@ -192,14 +192,14 @@ function draw(dt) {
 const label = (x, y, t) => `<text x="${clamp(x, 60, 330)}" y="${y}" text-anchor="middle" font-family="Rubik,sans-serif" font-weight="700" font-size="18" fill="#fff" stroke="#101b33" stroke-width="6" paint-order="stroke">${t}</text>`;
 // усе про твого гравця: де він дістає, куди біжить, де чекати на м'яч
 const oval = (x, y, R, at) => { const c = pr(x, y), ry = (pr(x, y + R).y - pr(x, y - R).y) / 2; return `<ellipse cx="${c.x}" cy="${c.y}" rx="${R / 5 * HW * c.k}" ry="${ry}" ${at}/>`; };
-const aimR = () => .55 * m.pilot.acc; // радіус кола точності в метрах: м'яч падає в будь-яку його точку
+const aimR = (T) => .55 * m.pilot.acc * (T && T.glass ? 1.35 : 1); // радіус кола точності в метрах: м'яч падає в будь-яку його точку
 const stand = () => m.mine && m.guide && m.phase === 'fly' && m.last.team ? m.guide : null;
 const inRing = () => { const c = stand(); return !!c && Math.hypot(m.pilot.x - c.x, m.pilot.y - c.y) <= m.pilot.reach - .08; };
 function drawPilot() {
   const me = m.pilot, c = !hold && stand(), ok = inRing(), got = hold || !!m.reachable();
-  let h = oval(me.x, me.y, me.reach, `fill="#e4f53b" fill-opacity="${got ? .6 : ok ? .3 : .12}" stroke="#e4f53b" stroke-width="${got ? 5 : 3}"`);
+  let h = oval(me.x, me.y, me.reach + (me.extra || 0), `fill="#e4f53b" fill-opacity="${got ? .6 : ok ? .3 : .12}" stroke="#e4f53b" stroke-width="${got ? 5 : 3}"`);
   if (c) { const k = pr(c.x, c.y), w = 9 * k.k; h += `<path d="M${k.x - w} ${k.y - w * .6}L${k.x + w} ${k.y + w * .6}M${k.x + w} ${k.y - w * .6}L${k.x - w} ${k.y + w * .6}" stroke="#101b33" stroke-width="7" stroke-linecap="round"/><path d="M${k.x - w} ${k.y - w * .6}L${k.x + w} ${k.y + w * .6}M${k.x + w} ${k.y - w * .6}L${k.x - w} ${k.y + w * .6}" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>`; }
-  const T = hold || armed ? aimAt : (sw && m.mine && swipeAim()) || (m.phase !== 'ready' && sent); if (T) { h += oval(T.x, T.y, aimR(), 'fill="#ff7b54" fill-opacity=".55" stroke="#fff" stroke-width="3"') + oval(T.x, T.y, .12, 'fill="#fff"'); }
+  const T = hold || armed ? aimAt : (sw && m.mine && swipeAim()) || (m.phase !== 'ready' && sent); if (T) { h += oval(T.x, T.y, aimR(T), 'fill="#ff7b54" fill-opacity=".55" stroke="#fff" stroke-width="3"') + oval(T.x, T.y, .12, 'fill="#fff"'); }
   $('marks').innerHTML = h; let a = '';
   const tg = pr(me.x, me.y, 2.25); if (m.phase !== 'over') a += `<g transform="translate(${tg.x} ${tg.y})"><path d="M-8 -6H8L0 5z" fill="#e4f53b" stroke="#101b33" stroke-width="2"/></g>`;
     if (sw && T) a += label(pr(T.x, T.y).x, pr(T.x, T.y).y - 22, T.name || '');
@@ -225,7 +225,7 @@ const OPT = {
 function lobby() {
   for (const k in OPT) { $('o-' + k).innerHTML = OPT[k].map(([v, t], i) => `<button id="${k}-${i}" aria-pressed="${set[k] === v}">${t}</button>`).join(''); [...$('o-' + k).children].forEach((b, i) => (b.onclick = () => { set[k] = OPT[k][i][0]; lobby(); $(k + '-' + i).focus({ preventScroll: true }); })); }
   $('seats').innerHTML = NAMES.slice(0, set.n).map((n, i) => `<div class="seat ${i ? '' : 'you'}">${face(i, i ? '#f4f6fb' : '#fff')}${esc(i ? n : set.name || n)}<small>${i ? 'бот' : 'готовий'}</small></div>`).join('');
-  $('hitTip').textContent = set.hit ? 'Куди свайпнув, туди й летить. Короткий: одразу за сітку. Середній: сильний удар. Довгий: лоб до заднього скла.' : 'Затисни «Удар» і тягни палець: коло на їхній половині їде за ним.';
+  $('hitTip').textContent = set.hit ? 'Куди свайпнув, туди й летить. Короткий: одразу за сітку. Середній: сильний удар. Довгий: лоб до заднього скла. Свайп униз: удар через своє скло.' : 'Затисни «Удар» і тягни палець: коло на їхній половині їде за ним.';
   $('o-pause').hidden = $('o-pause').previousElementSibling.hidden = !!set.hit || !!doorGo;
   if (!doorGo) $('len').textContent = `Приблизно ${Math.round(U.rounds(set.n) * set.pts * 18 / 60 + U.rounds(set.n) * .4)} хв. Кожен зіграє з кожним у парі.`;
   if (document.activeElement !== $('name')) $('name').value = set.name; mem.put('padel-cup-set', set);
@@ -298,7 +298,7 @@ function table() {
 // ---------- події ----------
 function events() {
   for (const e of m.ev.splice(0)) {
-    if (e.e === 'hit') { if (e.p !== m.pilot) sent = null; e.p.swing = 1; armed = wasNear = false; beep({ smash: 640, lob: 330, soft: 380 }[e.type] || 450, .08); if (e.type === 'smash') tags.push({ p: e.p, text: 'Смеш!', life: .7 }); if (e.type === 'lob') tags.push({ p: e.p, text: 'Лоб', life: .6 });
+    if (e.e === 'hit') { if (e.p !== m.pilot) sent = null; e.p.swing = 1; armed = wasNear = false; beep({ smash: 640, lob: 330, soft: 380 }[e.type] || 450, .08); if (e.type === 'smash') tags.push({ p: e.p, text: 'Смеш!', life: .7 }); if (e.type === 'lob') tags.push({ p: e.p, text: 'Лоб', life: .6 }); if (e.type === 'glass') { tags.push({ p: e.p, text: 'Через скло!', life: .9 }); setTimeout(() => beep(980, .09, .16, 'sine'), (m.tr.wall || 0) * 1250); }
       if (e.team) say(m.tr.fault ? 'Це аут, не чіпай' : m.mine ? '' : `Бере ${S.ps[m.who[m.taker ? m.taker.id : 1 - m.pilot.id]].name}`); else say(e.danger ? 'Не дістануть!' : '', 'good'); }
     if (e.e === 'stop') tags.push({ p: e.p, text: '…', life: pause });
     if (e.e === 'point') { if (e.why === 'net') shake = 1; const ok = !e.w, they = e.p.team; score(); beep(ok ? 660 : 200, .22, .2, 'sine');
@@ -323,7 +323,9 @@ $('game').addEventListener('pointerdown', (e) => {
 // ---------- свайп: напрямок на екрані = напрямок польоту, довжина = глибина ----------
 const full = () => Math.min(135, $('game').clientWidth * .34);
 function swipeAim() {
-  const dx = sw.x - sw.x0, dy = sw.y - sw.y0, len = Math.hypot(dx, dy); if (len < 14 || dy > -4) return null;
+  const dx = sw.x - sw.x0, dy = sw.y - sw.y0, len = Math.hypot(dx, dy); if (len < 14) return null;
+  if (dy > len * .5) { const f = Math.min(1, (len - 14) / (full() - 14)); return { x: clamp(m.pilot.x * .4 + dx / dy * 4, -4.1, 4.1), y: 10 - (5 + f * 3), glass: true, name: 'Через скло' }; } // вниз: у своє скло
+  if (dy > -4) return null;
   const f = Math.min(1, (len - 14) / (full() - 14)), lob = f > .78, d = lob ? 7.4 + (f - .78) / .22 * 1.2 : 1.6 + f / .78 * 6.4; // метрів за сітку
   const g = m.mine && m.guide ? m.guide : m.pilot, from = pr(g.x, g.y), y = 10 - d, ty = pr(0, y).y, k = Math.min(3, Math.abs(dx / dy)) * Math.sign(dx) * .8, x = inv(from.x + (from.y - ty) * k, ty).x;
   return { x: clamp(x, -4.1, 4.1), y, lob, flat: !lob, name: lob ? 'Лоб' : d < 3.6 ? 'Коротко' : 'Сильно' };
@@ -334,7 +336,8 @@ function swipeDraw() {
 }
 // палець відпустили (або м'яч уже тікає з кола): удар прийнято
 function swipeDone(forced) {
-  const a = swipeAim(); if (!a) { if (!forced && m.phase === 'fly' && Math.hypot(sw.x - sw.x0, sw.y - sw.y0) > 20) tags.push({ p: m.pilot, text: 'Свайпай угору', life: .8 }); return; }
+  const a = swipeAim(); if (!a) { if (!forced && m.phase === 'fly' && Math.hypot(sw.x - sw.x0, sw.y - sw.y0) > 20) tags.push({ p: m.pilot, text: 'Свайпай угору або вниз', life: .8 }); return; }
+  if (a.glass && (m.mine && m.guide ? m.guide.y : m.pilot.y) < 14.2) { if (!forced && m.phase === 'fly') tags.push({ p: m.pilot, text: 'Скло задалеко', life: .8 }); return; }
   if (armed) { aimAt = a; return; } if (!canArm()) { if (!forced && m.phase === 'fly' && m.last && !m.last.team) tags.push({ p: m.pilot, text: 'Ще рано', life: .6 }); return; } press(); aimAt = a;
 }
 const target = (p) => ({ x: clamp(p.x, -4.7, 4.7), y: clamp(p.y, .4, 9.2) });
@@ -356,7 +359,7 @@ let last = 0;
 function frame(t) {
   const dt = Math.min(.05, (t - last) / 1000 || .016); last = t; requestAnimationFrame(frame);
   if (!$('build').hidden) demoBall(dt); if (!m || $('game').hidden) return;
-  let sp = .8; drive();
+  let sp = .8; drive(); { const a = armed ? aimAt : sw && swipeAim(); m.pilot.extra = a && a.glass ? .6 : 0; } // через скло дістаєш і м'яч, що вже за спиною
   if (m.phase === 'fly') {
     const near = m.mine && m.last.team && m.reachable(); if (near) wasNear = true; if (hitId !== null && canArm()) press(); pull();
     if (hold) { hold += dt; sp = 0; say('Куди б’ємо?', 'good'); if (hold > pause) shoot(aimAt); }
@@ -367,7 +370,7 @@ function frame(t) {
   if (m.net) { m.step(dt); online(dt); if (armed) catchBall(); }
   let k = m.net ? 0 : dt * scale; while (k > 0) { const s = Math.min(k, 1 / 90); m.step(s); if (m2 && m2.phase !== 'over') { m2.step(s); if (m2.ev.some((e) => e.e === 'point')) score(); m2.ev.length = 0; } k -= 1 / 90; if (armed) { catchBall(); if (hold) break; } }
   const b = $('hit'), c = hold || armed ? 'wait' : m.phase === 'fly' && m.last.team && (inRing() || m.reachable()) ? 'on' : ''; if (b.className !== c) b.className = c;
-  const tip = set.hit ? (armed ? 'Можна свайпнути ще раз' : 'Довший свайп: далі удар') : hold || armed ? 'Тягни, куди бити' : joyR ? 'Справа бігаєш, зліва б’єш' : 'Зліва бігаєш, справа б’єш'; if ($('tip').textContent !== tip) $('tip').textContent = tip;
+  const tip = set.hit ? (armed ? 'Можна свайпнути ще раз' : 'Вгору: удар. Вниз: через скло') : hold || armed ? 'Тягни, куди бити' : joyR ? 'Справа бігаєш, зліва б’єш' : 'Зліва бігаєш, справа б’єш'; if ($('tip').textContent !== tip) $('tip').textContent = tip;
   events(); if (!m) return; draw(dt * Math.max(scale, .2)); drawPilot();
 }
 // ---------- гра з друзями ----------
@@ -416,7 +419,7 @@ let mvT = 0, cd = 0;
 function online(dt) {
   const t = performance.now(), me = m.pilot; mvT += dt;
   if (mvT > .066 && (Math.hypot(me.x - (T.x || 0), me.y - (T.y || 0)) > .01 || mvT > .5)) { mvT = 0; T.x = me.x; T.y = me.y; const q = m.out(me.x, me.y); link && link.send({ k: 'mv', x: +q.x.toFixed(2), y: +q.y.toFixed(2) }); }
-  if (armed && aimAt) { const q = m.out(aimAt.x, aimAt.y), key = q.x.toFixed(1) + q.y.toFixed(1) + (aimAt.lob ? 'l' : ''); if (!aimSent || (key !== T.key && t - T.aim > 50)) { aimSent = 1; T.key = key; T.aim = t; link && link.send({ k: 'arm', x: +q.x.toFixed(2), y: +q.y.toFixed(2), l: aimAt.lob ? 1 : aimAt.flat ? 2 : 0 }); } }
+  if (armed && aimAt) { const q = m.out(aimAt.x, aimAt.y), key = q.x.toFixed(1) + q.y.toFixed(1) + (aimAt.lob ? 'l' : aimAt.glass ? 'g' : ''); if (!aimSent || (key !== T.key && t - T.aim > 50)) { aimSent = 1; T.key = key; T.aim = t; link && link.send({ k: 'arm', x: +q.x.toFixed(2), y: +q.y.toFixed(2), l: aimAt.lob ? 1 : aimAt.flat ? 2 : aimAt.glass ? 3 : 0 }); } }
   const left = Math.ceil((m.go - link.now()) / 1000); if (left > 0 && left !== cd) { cd = left; say(`Ти + ${S.ps[m.who[1 - me.id]].name}. Старт: ${left}`); } else if (left <= 0) cd = 0;
 }
 setInterval(() => { if (link && S && S.phase === 'build' && !$('build').hidden) { const l = Math.max(0, Math.ceil((S.until - performance.now()) / 1000)); if (l <= 20) $('bL').textContent = `Залишилось ${l} с`; } }, 500);

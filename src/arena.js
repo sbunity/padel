@@ -12,12 +12,12 @@ class Arena extends C.Match {
   hasHuman(t) { return this.ps.some((p) => p.team === t && p.human); }
   launch(p, from, to, s, net) {
     from = { x: r3(from.x), y: r3(from.y), z: r3(from.z) }; to = { x: r3(to.x), y: r3(to.y) }; const T = r3(s.T); // клієнт відтворює політ із цих самих чисел
-    this.tr = path(from, to, T, net); this.t = 0; this.type = s.type; this.last = p; this.heavy = p.hv || 0; this.phase = 'fly'; this.hits++; this.aimed = null; this.long = Math.max(this.long, this.hits); this.ps.forEach((q) => { q.armed = null; q.lastD = 9; });
+    const w = s.w && { x: r3(s.w.x), z: r3(s.w.z), t: r3(s.w.t) }; this.tr = path(from, to, T, net, w); this.tr.high = s.type === 'lob' || s.type === 'glass'; this.t = 0; this.type = s.type; this.last = p; this.heavy = p.hv || 0; this.phase = 'fly'; this.hits++; this.aimed = null; this.long = Math.max(this.long, this.hits); this.ps.forEach((q) => { q.armed = null; q.lastD = 9; });
     const mine = this.team(p.team), up = s.type === 'lob' || s.type === 'serve' || depth(p) < 5.6, sh = clamp(to.x * 0.3, -1.2, 1.2), d = up ? 3 : 7;
     if (!this.hasHuman(p.team)) mine.sort((a, b) => a.x - b.x);
     mine.forEach((m, i) => { if (m.human) return; m.tx = (i ? 2.4 : -2.4) + sh; m.ty = side(p.team, d); });
     this.owner = null; this.guide = null; this.replan(0);
-    this.hit = { e: 'hit', i: p.id, type: s.type, f: [from.x, from.y, from.z], to: [to.x, to.y], T, n: net ? 1 : 0, at: this.nowMs || 0, o: this.owner ? this.owner.id : -1, g: this.guide, d: !this.tr.fault && !this.plan && !(this.owner && this.owner.human) ? 1 : 0, h: this.hits };
+    this.hit = { e: 'hit', i: p.id, type: s.type, f: [from.x, from.y, from.z], to: [to.x, to.y], T, n: net ? 1 : 0, w: w ? [w.x, w.z, w.t] : 0, at: this.nowMs || 0, o: this.owner ? this.owner.id : -1, g: this.guide, d: !this.tr.fault && !this.plan && !(this.owner && this.owner.human) ? 1 : 0, h: this.hits };
     this.ev.push(this.hit);
   }
   replan(t0) {
@@ -30,12 +30,12 @@ class Arena extends C.Match {
     if (p.human) { this.guide = [r3(g.x), r3(g.y), r3(g.t || tr.end * 0.85)]; if (!mate.human) { mate.tx = k ? -1.7 : 1.7; mate.ty = side(t, clamp(Math.abs(g.y - N), 3, 7.5)); } }
     else { this.plan = pl[k]; p.flip = g.x < -3.4; p.tx = clamp(g.x + (p.flip ? 0.75 : -0.75), -W + 0.3, W - 0.3); p.ty = g.y + 0.12; if (!mate.human) { mate.tx = k ? -1.7 : 1.7; mate.ty = side(t, clamp(Math.abs(g.y - N), 3, 7.5)); } }
   }
-  near(p) { if (this.phase !== 'fly' || this.last.team === p.team || this.tr.fault) return null; const q = at(this.tr, this.t), d = Math.hypot(q.x - p.x, q.y - p.y); return (q.y - N) * (p.team ? -1 : 1) > 0.2 && q.z < 2.75 && d <= p.reach + SLACK ? { d, q } : null; }
+  near(p) { if (this.phase !== 'fly' || this.last.team === p.team || this.tr.fault) return null; const q = at(this.tr, this.t), d = Math.hypot(q.x - p.x, q.y - p.y); return (q.y - N) * (p.team ? -1 : 1) > 0.2 && q.z < 2.75 && d <= p.reach + SLACK + (p.armed && p.armed.glass ? 0.6 : 0) ? { d, q } : null; }
   catchFor(p) {
     const n = this.near(p); if (!n) return false; if (n.d > 0.65 && n.d < p.lastD - 0.001) { p.lastD = n.d; return false; }
     const to = p.armed; p.flip = n.q.x < p.x - 0.2; this.plan = { p, t: this.t, slack: 1, pos: { x: n.q.x, y: n.q.y, z: Math.max(0.15, n.q.z), t: this.t }, q: 1 }; this.aimed = to; this.strike(); return true;
   }
-  arm(i, x, y, lob) { const p = this.ps[i]; if (!p.human || this.phase !== 'fly' || this.last.team === p.team || !isFinite(x) || !isFinite(y)) return; const d = clamp(Math.abs(y - N), 0.8, 9.6); p.armed = { x: clamp(x, -4.7, 4.7), y: side(1 - p.team, d), lob: lob === 1, flat: lob === 2 }; }
+  arm(i, x, y, lob) { const p = this.ps[i]; if (!p.human || this.phase !== 'fly' || this.last.team === p.team || !isFinite(x) || !isFinite(y)) return; const d = clamp(Math.abs(y - N), 0.8, 9.6); p.armed = { x: clamp(x, -4.7, 4.7), y: side(1 - p.team, d), lob: lob === 1, flat: lob === 2, glass: lob === 3 }; }
   // телефон сам рухає свого гравця, сервер лише не дає бігати швидше, ніж можна
   move(i, x, y, dt) { const p = this.ps[i]; if (!p.human || !isFinite(x) || !isFinite(y)) return; x = clamp(x, -4.8, 4.8); y = p.team ? clamp(y, 0.4, 9.3) : clamp(y, 10.7, 19.6); const d = Math.hypot(x - p.x, y - p.y), top = Math.max(5.6, p.speed * 1.25) * Math.min(dt, 1) + 0.35, k = d > top ? top / d : 1; p.x += (x - p.x) * k; p.y += (y - p.y) * k; }
   setHuman(i, on, stats) { const p = this.ps[i]; if (p.human === on) return; p.human = on; p.armed = null; Object.assign(p, stats); p.tx = p.x; p.ty = p.y; if (this.phase === 'fly' && this.last.team !== p.team) this.replan(Math.max(this.t, 0.01)); }
