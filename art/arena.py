@@ -2,7 +2,7 @@
 import subprocess, os
 from playwright.sync_api import sync_playwright
 from PIL import Image
-here = os.path.dirname(os.path.abspath(__file__)); pages = {k: subprocess.check_output(['node', here + '/arena.js', k]).decode() for k in ('blue', 'red')}
+here = os.path.dirname(os.path.abspath(__file__)); pages = {k: subprocess.check_output(['node', here + '/arena.js', k]).decode() for k in ('blue',)}  # покриття поверх фону малює public/look.js
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox']); c = b.new_page(viewport={'width': 670, 'height': 1080}, device_scale_factor=2.5)
     for k, svg in pages.items():

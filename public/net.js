@@ -3,7 +3,7 @@
   const C = root.Court, PACE = 0.8;
   class NetMatch {
     constructor(d, clock) {
-      this.net = true; this.clockMs = clock; this.flip = d.me > 1; this.sum = d.sum; this.ev = []; this.phase = 'ready'; this.t = 0; this.tr = null; this.last = null; this.mine = false; this.guide = null; this.serve = 0; this.hits = 0; this.blend = null; this.freeze = null; this.other = null; this.go = d.go;
+      this.net = true; this.clockMs = clock; this.flip = d.me > 1; this.sum = d.sum; this.ev = []; this.phase = 'ready'; this.t = 0; this.tr = null; this.last = null; this.mine = false; this.guide = null; this.serve = 0; this.hits = 0; this.blend = null; this.freeze = null; this.other = null; this.go = d.go; this.look = d.look;
       const who = []; d.who.forEach((id, i) => (who[this.ix(i)] = id)); this.who = who; this.score = this.sc(d.sc);
       this.ps = [0, 1, 2, 3].map((l) => { const g = this.ix(l), [x, y] = this.xy(d.pos[g]), [speed, reach, acc, pow] = d.st[g]; return { id: l, team: l < 2 ? 0 : 1, x, y, tx: x, ty: y, nx: x, ny: y, v: 0, speed, reach, acc, pow, swing: 0 }; });
       this.pilot = this.ps[this.ix(d.me)]; this.top = this.pilot.speed; this.server = this.ps[0]; this.sentAt = 0; if (d.ev) this.apply(d.ev, true); if (d.over) this.phase = 'over';

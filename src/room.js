@@ -1,13 +1,14 @@
 // Одне лобі: хто сидить, прокачка, раунди, матчі. Без мережі й Cloudflare, тому його можна тестувати звичайним Node.
 const { Cup: U } = require('../public/cup.js');
-const { Arena } = require('./arena.js');
+const { Arena } = require('./arena.js'), { Courts } = require('../public/court.js');
 const BOTS = ['Оля', 'Макс', 'Ігор', 'Катя', 'Діма', 'Лєна', 'Юра', 'Соня', 'Роман'];
 const PACE = 0.8, BUILD = 60000, INTRO = 2500, r2 = (v) => Math.round(v * 100) / 100;
 const clean = (s) => String(s || '').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f<>{}&"'`]/g, '').replace(/\s+/g, ' ').trim().slice(0, 10) || 'Гравець';
+const cleanTitle = (s) => String(s || '').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f<>{}&"`]/g, '').replace(/\s+/g, ' ').trim().slice(0, 24);
 
 class Room {
   constructor({ send, save, now, rnd }) { this.send = send; this.save = save || (() => {}); this.now = now || Date.now; this.rnd = rnd || Math.random; this.conn = new Map(); this.ms = []; this.d = null; this.seen = 0; }
-  create() { this.d = { n: 4, pts: 8, skill: 1, phase: 'lobby', round: 0, ps: [], res: null, until: 0 }; this.touch(); this.save(this.d); }
+  create() { this.d = { n: 4, pts: 8, skill: 1, court: '', title: '', phase: 'lobby', round: 0, ps: [], res: null, until: 0 }; this.touch(); this.save(this.d); }
   restore(d) { this.d = d; if (d.phase === 'play') this.begin(); } // після перезапуску сервера раунд починається заново
   touch() { this.seen = this.now(); }
   live() { return this.conn.size > 0; }
@@ -39,7 +40,7 @@ class Room {
     const d = this.d, p = d.ps.find((q) => q.token === token); if (!p) return; const boss = p.id === this.host();
     if (m.k === 'mv' || m.k === 'arm' || m.k === 'srv') { const g = this.ms.find((x) => x.who.includes(p.id)); if (!g || d.phase !== 'play') return; const i = g.who.indexOf(p.id); if (m.k === 'srv') { if (g.server === g.ps[i]) g.serveTo(+m.x, +m.y, !!m.g); } else if (m.k === 'arm') g.arm(i, +m.x, +m.y, m.l); else { const t = this.now(); g.move(i, +m.x, +m.y, (t - (p.mt || t - 70)) / 1000); p.mt = t; } return; }
     this.touch();
-    if (m.k === 'set' && boss && d.phase === 'lobby') { if ([4, 8].includes(m.n) && m.n >= d.ps.length) d.n = m.n; if ([8, 12, 16].includes(m.pts)) d.pts = m.pts; if ([0, 1, 2].includes(m.skill)) d.skill = m.skill; }
+    if (m.k === 'set' && boss && d.phase === 'lobby') { if ([4, 8].includes(m.n) && m.n >= d.ps.length) d.n = m.n; if ([8, 12, 16].includes(m.pts)) d.pts = m.pts; if ([0, 1, 2].includes(m.skill)) d.skill = m.skill; if (m.court === '' || Courts.valid(m.court)) d.court = m.court; if (typeof m.title === 'string') d.title = cleanTitle(m.title); }
     else if (m.k === 'start' && boss && d.phase === 'lobby') this.start();
     else if (m.k === 'lv' && d.phase === 'build' && !p.ready && m.lv) { // перевіряємо, що очок рівно стільки, скільки дали
       const lv = {}; let used = 0; for (const k of U.KEYS) { const v = Math.floor(+m.lv[k]); if (!(v >= p.floor[k] && v <= U.MAX)) return; lv[k] = v; used += v - p.floor[k]; } if (used > p.gift) return; p.lv = lv; p.free = p.gift - used;
@@ -59,7 +60,7 @@ class Room {
   }
   tryBegin() { const d = this.d, late = this.now() > d.until; if (!late && !d.ps.every((p) => p.ready || !this.online(p))) return false; d.ps.forEach((p) => { if (p.free) { U.botSpend(p, p.free, this.rnd); p.free = 0; } }); this.begin(); return true; }
   begin() {
-    const d = this.d; d.phase = 'play'; this.at = this.now() + INTRO; this.last = 0;
+    const d = this.d; d.phase = 'play'; d.look = Courts.pick(d.court, this.rnd, d.look); this.at = this.now() + INTRO; this.last = 0;
     this.ms = U.schedule(d.n, d.round).map((c) => {
       const who = c.flatMap((t, k) => { let [a, b] = t; const right = (id) => (k ? !d.ps[id].side : !!d.ps[id].side); if (d.ps[a].bot ? !right(b) : right(a)) [a, b] = [b, a]; return [a, b]; }); // бік, який обрав гравець; для верхньої пари він дзеркальний
       const m = new Arena({ sum: d.pts, rnd: this.rnd, human: who.map((i) => this.online(d.ps[i])), each: who.map((i) => this.stats(d.ps[i], this.online(d.ps[i]))) }); m.who = who; m.c = [who.slice(0, 2), who.slice(2)]; m.ev = []; return m;
@@ -68,7 +69,7 @@ class Room {
   }
   sendMatch(p) {
     if (this.d.phase !== 'play' || !this.online(p)) return; const j = this.ms.findIndex((x) => x.who.includes(p.id)), m = this.ms[j]; if (!m) return;
-    this.send(this.conn.get(p.token), { k: 'match', court: j, who: m.who, me: m.who.indexOf(p.id), st: m.who.map((i) => { const s = this.stats(this.d.ps[i], true); return [s.speed, s.reach, s.acc, s.pow]; }), sum: this.d.pts, pos: m.ps.map((q) => [r2(q.x), r2(q.y)]), sc: m.score, ph: m.phase, ev: m.phase === 'fly' || m.phase === 'dead' ? m.hit : m.phase === 'ready' ? m.nextEvent() : null, go: this.at, over: m.phase === 'over' });
+    this.send(this.conn.get(p.token), { k: 'match', court: j, who: m.who, me: m.who.indexOf(p.id), st: m.who.map((i) => { const s = this.stats(this.d.ps[i], true); return [s.speed, s.reach, s.acc, s.pow]; }), sum: this.d.pts, look: this.d.look, pos: m.ps.map((q) => [r2(q.x), r2(q.y)]), sc: m.score, ph: m.phase, ev: m.phase === 'fly' || m.phase === 'dead' ? m.hit : m.phase === 'ready' ? m.nextEvent() : null, go: this.at, over: m.phase === 'over' });
   }
   tick() {
     const d = this.d, t = this.now(); if (!d) return;
@@ -90,7 +91,7 @@ class Room {
   state() {
     const d = this.d; if (!d) return; const host = this.host(), left = Math.max(0, d.until - this.now());
     const ps = d.ps.map((p) => ({ id: p.id, name: p.name, bot: !!p.bot, on: this.online(p), pts: p.pts, wins: p.wins, ready: p.ready, lv: p.lv }));
-    for (const p of d.ps) if (this.online(p)) this.send(this.conn.get(p.token), { k: 'room', n: d.n, pts: d.pts, skill: d.skill, phase: d.phase, round: d.round, res: d.res, left, host, me: p.id, free: p.free || 0, floor: p.floor || p.lv, ps });
+    for (const p of d.ps) if (this.online(p)) this.send(this.conn.get(p.token), { k: 'room', n: d.n, pts: d.pts, skill: d.skill, court: d.court || '', title: d.title || '', phase: d.phase, round: d.round, res: d.res, left, host, me: p.id, free: p.free || 0, floor: p.floor || p.lv, ps });
   }
 }
 module.exports = { Room, clean };

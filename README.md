@@ -12,7 +12,7 @@
 - `src/worker.js` – Cloudflare, кожне лобі у своєму Durable Object
 
 Тести: `node test/schedule.js` і `node test/room.js`, `node test/swipe.js`, `node test/glass.js`, `node test/mesh.js`, `node test/serve.js`, `node test/rules.js`.
-Вигляд: `public/look.js` (камера, гравці), фон зали `public/arena-blue.webp` і `arena-red.webp` малює `python3 art/arena.py`.
+Вигляд: `public/look.js` (камера, гравці), фон зали `public/arena-blue.webp` малює `python3 art/arena.py`.
 
 Локально: `npx wrangler dev`. Кожен push у `main` викладається на Cloudflare.
 
@@ -30,3 +30,5 @@
 - Уся гра звертається до точок через `pr` (метри → екран) та `inv` (екран → метри) в `public/index.html`; у 3D їх рахує камера (`project`, `floorAt`).
 - `View3D` сам знижує чіткість і вимикає тіні, якщо кадри довші за 21 мс (`LEVELS`).
 - Зібрати: `python3 art/3d/build.py`, картинка головного екрана: `python3 art/3d/home.py`.
+- 0.9.0: оформлення корту описане в `public/court.js` (кольори, покриття, сітки, лінії, готові набори). Щоб додати варіант, допиши рядок у список і, для нової текстури чи сітки, малювання в `art/3d/view.js` та `public/look.js`. Нові варіанти додавай у кінець: коди збережених турнірів це номери.
+- Таблички з іменем того, хто забив: `plates` у `art/3d/view.js`.
