@@ -81,7 +81,7 @@
 
   class Match {
     constructor(o = {}) {
-      this.rnd = o.rnd || Math.random; this.to = o.to || 7; this.sum = o.sum || 0; /* sum: матч на фіксовану кількість очок, як в Американо */ this.score = [0, 0]; this.serve = Math.floor(this.rnd() * 4); this.ev = []; this.clock = 0; this.long = 0; this.heavy = 0; this.beat = 0; this.stop = 0; 
+      this.rnd = o.rnd || Math.random; this.to = o.to || 7; this.sum = o.sum || 0; /* sum: матч на фіксовану кількість очок, як в Американо */ this.score = o.score ? [...o.score] : [0, 0]; this.tie = !!o.tie; /* tie: тай-брейк, перемога з різницею 2 */ this.serve = Math.floor(this.rnd() * 4); this.ev = []; this.clock = 0; this.long = 0; this.heavy = 0; this.beat = 0; this.stop = 0; 
       const b = { speed: 3.9, react: 0.2, reach: 0.95, acc: 1, pow: 1, noise: 0.7 };
       this.ps = [0, 0, 1, 1].map((team, i) => ({ id: i, team, x: 0, y: 0, tx: 0, ty: 0, ...b, ...(o.stats && o.stats[team]), ...(o.each && o.each[i]) }));
       this.fx = [{ dash: 0, sniper: false, jam: false }, { dash: 0, sniper: false, jam: false }]; this.pilot = o.pilot == null ? null : this.ps[o.pilot]; if (this.pilot) Object.assign(this.pilot, o.pilotStats); this.next(); this.ps.forEach((p) => { p.x = p.tx; p.y = p.ty; });
@@ -168,7 +168,7 @@
         const dx = p.tx - p.x, dy = p.ty - p.y, d = Math.hypot(dx, dy), v = Math.min(d, (this.phase === 'fly' ? p.speed * this.mul(p.team) : 5.5) * dt); p.v = d > 0.05 ? v / dt : 0; if (d > 0.001) { p.x += dx / d * v; p.y += dy / d * v; }
       }
       if (this.phase === 'ready') return this.ready(dt);
-      if (this.phase === 'dead') { if ((this.wait -= dt) <= 0) { if (this.sum ? this.score[0] + this.score[1] >= this.sum : Math.max(...this.score) >= this.to) { this.phase = 'over'; this.ev.push({ e: 'over' }); } else this.next(); } this.t += dt; return; }
+      if (this.phase === 'dead') { if ((this.wait -= dt) <= 0) { if (this.sum ? this.score[0] + this.score[1] >= this.sum : Math.max(...this.score) >= this.to && (!this.tie || Math.abs(this.score[0] - this.score[1]) > 1)) { this.phase = 'over'; this.ev.push({ e: 'over' }); } else this.next(); } this.t += dt; return; }
       if (this.phase !== 'fly') return;
       this.t += dt; this.meshed();
       if (this.plan && this.t >= this.plan.t) { if (!this.beat) return this.strike(); this.stop = this.beat; this.ev.push({ e: 'stop', p: this.plan.p }); return; }

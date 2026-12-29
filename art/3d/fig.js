@@ -58,10 +58,13 @@ export const P = {
   back: { y: -.09, sp: [-8, -52, 0], hd: [4, 40, 0], sR: [-34, 0, 58], eR: [58, 0, 0], wR: [-10, 0, 0], sL: [58, 0, -18], eL: [34, 0, 0], hR: [22, -24, 14], kR: [-44, 0, 0], hL: [36, -12, -12], kL: [-44, 0, 0] },
   hit: { y: -.06, sp: [-14, 12, 0], hd: [6, -8, 0], sR: [62, 0, 34], eR: [22, 0, 0], wR: [-14, 0, 0], sL: [18, 0, -34], eL: [52, 0, 0], hR: [8, -8, 10], kR: [-34, 0, 0], hL: [42, 0, -8], kL: [-40, 0, 0] },
   thru: { y: -.05, sp: [-10, 46, 0], hd: [4, -34, 0], sR: [112, 0, -34], eR: [74, 0, 0], wR: [0, 0, 0], sL: [-8, 0, -30], eL: [46, 0, 0], hR: [-6, 0, 10], kR: [-46, 0, 0], hL: [34, 0, -6], kL: [-30, 0, 0] },
+  bback: { y: -.09, sp: [-12, 54, 0], hd: [6, -42, 0], sR: [44, 0, -50], eR: [58, 0, 0], wR: [-10, 0, 0], sL: [40, 0, -4], eL: [84, 0, 20], hR: [36, 14, 12], kR: [-46, 0, 0], hL: [20, 22, -12], kL: [-42, 0, 0] },
+  bhit: { y: -.06, sp: [-14, 14, 0], hd: [8, -10, 0], sR: [64, 0, -6], eR: [18, 0, 0], wR: [-12, 0, 0], sL: [-14, 0, -26], eL: [48, 0, 0], hR: [42, 0, 8], kR: [-42, 0, 0], hL: [6, 0, -10], kL: [-32, 0, 0] },
+  bthru: { y: -.05, sp: [-8, -24, 0], hd: [4, 18, 0], sR: [82, 0, 66], eR: [22, 0, 0], wR: [0, 0, 0], sL: [-26, 0, -34], eL: [40, 0, 0], hR: [34, 0, 6], kR: [-30, 0, 0], hL: [-6, 0, -10], kL: [-44, 0, 0] },
   up: { y: -.03, sp: [12, -36, 0], hd: [22, 26, 0], sR: [70, 0, 92], eR: [104, 0, 0], wR: [-24, 0, 0], sL: [152, 0, -12], eL: [12, 0, 0], hR: [6, -18, 10], kR: [-34, 0, 0], hL: [26, 0, -8], kL: [-24, 0, 0] },
   top: { y: .05, sp: [-6, 8, -6], hd: [14, -4, 0], sR: [168, 0, 12], eR: [12, 0, 0], wR: [-6, 0, 0], sL: [50, 0, -26], eL: [70, 0, 0], hR: [-12, 0, 6], kR: [-20, 0, 0], hL: [22, 0, -8], kL: [-14, 0, 0] },
   down: { y: -.07, sp: [-34, 34, 0], hd: [14, -24, 0], sR: [64, 0, -30], eR: [34, 0, 0], wR: [-20, 0, 0], sL: [6, 0, -34], eL: [62, 0, 0], hR: [-10, 0, 8], kR: [-40, 0, 0], hL: [44, 0, -6], kL: [-46, 0, 0] } };
-const SEQ = { swing: [[0, 'ready'], [.26, 'back'], [.5, 'hit'], [.72, 'thru'], [1, 'ready']], smash: [[0, 'ready'], [.28, 'up'], [.5, 'top'], [.7, 'down'], [1, 'ready']] };
+const SEQ = { bh: [[0, 'ready'], [.26, 'bback'], [.5, 'bhit'], [.72, 'bthru'], [1, 'ready']], swing: [[0, 'ready'], [.26, 'back'], [.5, 'hit'], [.72, 'thru'], [1, 'ready']], smash: [[0, 'ready'], [.28, 'up'], [.5, 'top'], [.7, 'down'], [1, 'ready']] };
 const mixp = (a, b, k) => { const o = {}; for (const n in Z) { const A = a[n] ?? Z[n], B = b[n] ?? Z[n]; o[n] = Array.isArray(A) ? A.map((v, i) => v + (B[i] - v) * k) : A + (B - A) * k; } return o; }, ease = (k) => k * k * (3 - 2 * k);
 export function runPose(ph, v = 1) { const S = Math.sin(ph), c = Math.cos(ph), leg = (q) => { const s = Math.sin(q), kn = Math.max(0, Math.cos(q)); return [[s * 46 + 12, 0, 0], [-18 - kn * 78 - Math.max(0, s) * 26, 0, 0]]; }, R = leg(ph), L = leg(ph + Math.PI); return mixp(P.ready, { y: -.045 + Math.abs(c) * .045, sp: [-19, S * 13, 0], hd: [12, -S * 11, 0], sR: [22 - S * 40, 0, 15], eR: [84, 0, 0], wR: [0, -14, -10], sL: [16 + S * 46, 0, -10], eL: [88, 0, 14], hR: [R[0][0], 0, 3], kR: R[1], hL: [L[0][0], 0, -3], kL: L[1] }, v); }
 export function idlePose(t) { const s = Math.sin(t); return mixp(P.ready, { ...P.ready, y: -.09, sp: [-18, 0, 0], eR: [82, 0, 0], eL: [86, 0, 26], kR: [-53, 0, 0], kL: [-53, 0, 0], hR: [33, 0, 9], hL: [33, 0, -9] }, s * .5 + .5); }
@@ -69,7 +72,7 @@ export function hitPose(name, u) { const q = SEQ[name]; let i = 0; while (i < q.
 export const blend = mixp;
 export function apply(J, p) {
   const set = (g, a) => g && g.rotation.set(a[0] * D, a[1] * D, a[2] * D, 'YXZ');
-  J.hips.position.y = .93 + p.y; set(J.spine, [p.sp[0], -p.sp[1], p.sp[2]]); set(J.head, [p.hd[0], -p.hd[1], p.hd[2]]); set(J.sR, p.sR); set(J.eR, p.eR); set(J.wR, p.wR); set(J.sL, p.sL); set(J.eL, p.eL); set(J.hR, p.hR); set(J.kR, p.kR); set(J.hL, p.hL); set(J.kL, p.kL);
+  J.hips.position.y = .93 + p.y; set(J.spine, p.sp); set(J.head, p.hd); set(J.sR, p.sR); set(J.eR, p.eR); set(J.wR, p.wR); set(J.sL, p.sL); set(J.eL, p.eL); set(J.hR, p.hR); set(J.kR, p.kR); set(J.hL, p.hL); set(J.kL, p.kL);
   // стопи паралельно підлозі, найнижча торкається землі
   J.aR.rotation.x = -(p.hR[0] + p.kR[0]) * D * .85; J.aL.rotation.x = -(p.hL[0] + p.kL[0]) * D * .85; if (J.tail) J.tail.rotation.x = -.25 - p.sp[0] * D * .8;
   const low = Math.min(...['R', 'L'].map((s) => { const h = p['h' + s][0] * D, k = h + p['k' + s][0] * D; return -.03 - .42 * Math.cos(h) - .4 * Math.cos(k); })); J.root.position.y = Math.max(0, -(J.hips.position.y + low - .094)) + (p.y > 0 ? 0 : -Math.max(0, J.hips.position.y + low - .094));

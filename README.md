@@ -15,3 +15,9 @@
 Вигляд: `public/look.js` (камера, гравці), фон зали `public/arena.webp` малює `python3 art/arena.py`.
 
 Локально: `npx wrangler dev`. Кожен push у `main` викладається на Cloudflare.
+
+## 0.7.0: гравці з 3D-фігурок, нові пропорції, тренування
+
+- Гравці в грі: кадри `public/men/*.webp`, зняті з 3D-фігурок. Щоб перезняти: `NM=<node_modules з three та esbuild> python3 art/3d/build.py`.
+- Скло 3 м, із сіткою 4 м, як на справжньому корті (`art/arena.js` і `public/look.js` мають однакові F, G, M та розтяг висоти 1.35).
+- Тренування: `ALL`, `drill`, `tutorPace`, `tutorEvent` у `public/index.html`; тай-брейк це `new Court.Match({ tie: true, to: 7, score: [5, 5] })`.

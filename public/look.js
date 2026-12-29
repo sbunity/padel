@@ -1,41 +1,27 @@
 // Вигляд: камера, персонажі, живі частини корту. Нерухома зала лежить у arena.webp (малює art/arena.js тією ж камерою)
 (function (root) {
-  const F = 838, TH = 48 * Math.PI / 180, H = 24, D = 14, CY = 428, c = Math.cos(TH), s = Math.sin(TH), Z20 = D * c + H * s, ZB = 1.5; // ZB: м'яч над землею піднімаємо трохи більше, щоб висоту було видно
-  const G = 2.3, M = 2.9, HW = 5 * F / Z20, OUT = '#0a1013', HI = '#c6dbe4';
+  const F = 815, TH = 48 * Math.PI / 180, H = 24, D = 14, CY = 428, c = Math.cos(TH), s = Math.sin(TH), Z20 = D * c + H * s, ZB = 1.7, ZS = 1.35; // камера дивиться згори й «сплющує» висоту, тож повертаємо її: стінам ZS, м'ячу разом із гравцями ZB
+  const G = 3, M = 4, HW = 5 * F / Z20, OUT = '#0a1013', HI = '#c6dbe4';
   const at = (x, y, z) => { const q = 20 - y + D, zc = q * c + (H - z) * s; return { x: 195 + F * x / zc, y: CY + F * ((H - z) * c - q * s) / zc, k: Z20 / zc }; };
   const pr = (x, y, z = 0) => at(x, y, z * ZB);
   const inv = (sx, sy) => { const t = (sy - CY) / F, q = H * (c - t * s) / (s + t * c), zc = q * c + H * s; return { x: (sx - 195) * zc / F, y: 20 + D - q }; };
-  const r = (v) => Math.round(v * 10) / 10, pt = (a) => { const q = at(a[0], a[1], a[2] || 0); return r(q.x) + ' ' + r(q.y); }, pg = (...a) => 'M' + a.map(pt).join('L') + 'Z', ln = (a, b) => `M${pt(a)}L${pt(b)}`;
+  const r = (v) => Math.round(v * 10) / 10, pt = (a) => { const q = at(a[0], a[1], (a[2] || 0) * ZS); return r(q.x) + ' ' + r(q.y); }, pg = (...a) => 'M' + a.map(pt).join('L') + 'Z', ln = (a, b) => `M${pt(a)}L${pt(b)}`;
   const grid = (fn, u0, u1, z1, d) => { let o = ''; for (let u = u0; u <= u1 + 1e-6; u += d) o += ln(fn(u, 0), fn(u, z1)); for (let z = 0; z <= z1 + 1e-6; z += d) o += ln(fn(u0, z), fn(u1, z)); return o; };
 
-  // ---------- персонажі ----------
-  // шкіра, волосся, хвіст, борода
-  const LOOK = [['#dcae8a', '#2a1d16'], ['#d3a07a', '#7a4b28', 1], ['#b5815c', '#17110e', 0, 1], ['#dcae8a', '#6a4a2e'], ['#e4bd9c', '#a04a2c', 1], ['#c08c66', '#1b1512', 0, 1], ['#dcae8a', '#3a2418', 1], ['#e4bd9c', '#c79a4e']];
-  const KIT = { us: ['#d2503a', '#f6efe6', '#182229', '#e6b34a'], them: ['#e3e8e8', '#20303a', '#20303a', '#4b9fb5'] };
-  const mix = (h, t, k) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(h.slice(i, i + 2), 16) * (1 - k) + parseInt(t.slice(i, i + 2), 16) * k).toString(16).padStart(2, '0')).join(''), dk = (h, k) => mix(h, '#07131a', k), lt = (h, k) => mix(h, '#ffffff', k);
-  const limb = (a, b, wa, wb, col) => { const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L; return `<path d="M${r(a[0] + nx * wa)} ${r(a[1] + ny * wa)}L${r(b[0] + nx * wb)} ${r(b[1] + ny * wb)}A${wb} ${wb} 0 0 0 ${r(b[0] - nx * wb)} ${r(b[1] - ny * wb)}L${r(a[0] - nx * wa)} ${r(a[1] - ny * wa)}A${wa} ${wa} 0 0 0 ${r(a[0] + nx * wa)} ${r(a[1] + ny * wa)}Z" fill="${col}"/>`; };
-  const bat = (x, y, a, col) => `<g class="bt" data-p="${x} ${y}"><g transform="translate(${x} ${y}) rotate(${a}) scale(1.12)"><path d="M0 2V-9" stroke="#14191d" stroke-width="2.6" stroke-linecap="round"/><path d="M-1.6 -8.5C-7 -12 -8.5 -17 -7.8 -22C-6.5 -29.5 6.5 -29.5 7.8 -22C8.5 -17 7 -12 1.6 -8.5L0 -11Z" fill="${col}" stroke="#11171b" stroke-width="1.3"/><path d="M-6 -21C-5 -26 0 -27.5 3 -26" stroke="#fff" stroke-opacity=".5" stroke-width="1" fill="none"/><path d="M0 -20h0M-3 -20h0M3 -20h0M-1.5 -23h0M1.500 -23h0M-1.500 -17h0M1.500 -17h0M0 -26h0M0 -14h0" stroke="#0a0f12" stroke-width="1.6" stroke-linecap="round"/></g></g>`;
-  // ноги, руки й ракетка лежать окремими групами: гра лише повертає їх навколо стегна чи плеча
-  function body(i, team, front, num = i + 1) {
-    const [sk, hair, tail, beard] = LOOK[i], [sh, ink, shorts, rk] = KIT[team], sd = dk(sk, .3);
-    const leg = (sg, cs) => { const hx = 4.8 * sg, kn = [9.3 * sg, -24.5], ft = [12.5 * sg, -1], an = [ft[0], ft[1] - 3], sx = [kn[0] + (ft[0] - kn[0]) * .62, kn[1] + (ft[1] - kn[1]) * .62]; return `<g class="${sg < 0 ? 'l1' : 'l2'}">${limb([hx, -40], kn, 5.6, 3.7, cs) + limb(kn, an, 3.7, 2.3, cs)}<path d="M${r(kn[0])} ${kn[1] + 5}Q${r(kn[0] + 2.4 * sg)} ${kn[1] + 9} ${r(sx[0])} ${r(sx[1])}" stroke="${dk(cs, .2)}" stroke-width="1.2" fill="none" opacity=".7"/>${limb(sx, an, 2.9, 2.5, '#e9eef0')}<path d="M${ft[0] - 3.6} ${ft[1] - 3.5}Q${ft[0] - 4.2} ${ft[1] + 2} ${ft[0] - 2.8} ${ft[1] + 2.2}H${ft[0] + 3.6}Q${ft[0] + 4.8} ${ft[1] + 1.5} ${ft[0] + 3.4} ${ft[1] - 3.5}Z" fill="#f1f4f4"/><path d="M${ft[0] - 3.6} ${ft[1] + 2}H${ft[0] + 4.2}" stroke="#0d1518" stroke-width="1.2" stroke-linecap="round"/>${limb([4.3 * sg, -42], [7.7 * sg, -30.500], 6.6, 6.5, shorts)}${sg > 0 ? `<path d="M9 -42Q13 -36 14 -30Q12.500 -26 10 -25Q11 -34 6 -42Z" fill="#000" opacity=".22"/>` : ''}</g>`; };
-    const arm = (sg, e, h, cs, cl) => limb([11 * sg, -69], e, 3.6, 2.7, cs) + limb(e, h, 2.7, 1.9, cs) + `<circle cx="${h[0]}" cy="${h[1]}" r="2.4" fill="${cs}"/>` + limb([11 * sg, -69], [11 * sg + (e[0] - 11 * sg) * .55, -69 + (e[1] + 69) * .55], 4.5, 4.2, cl);
-    const torso = `<path d="M-12.500 -71Q0 -76 12.500 -71Q12.200 -58 9.600 -41Q0 -38.500 -9.600 -41Q-12.200 -58 -12.500 -71Z" fill="${sh}"/><path d="M4 -73.500Q9 -73 12.500 -71Q12.200 -58 9.600 -41Q6 -39.800 3 -39.600Q8 -56 4 -73.500Z" fill="${dk(sh, .3)}" opacity=".75"/><path d="M-7 -46Q-3 -50 -8 -57M7 -45Q4 -50 8 -56" stroke="${dk(sh, .35)}" stroke-width="1" fill="none" opacity=".6"/><path d="M-11.500 -71.500Q-5 -74 1 -74" stroke="${lt(sh, .5)}" stroke-width="1.200" fill="none" opacity=".7"/><text class="no" y="-53" text-anchor="middle" font-family="Oswald,Arial Narrow,sans-serif" font-weight="600" font-size="15" fill="${ink}">${num}</text>`;
-    const head = `<path d="M-3.200 -78h6.400v7q-3.200 2 -6.400 0z" fill="${sd}"/><ellipse cy="-84" rx="6.300" ry="7.800" fill="${sk}"/>` + (front
-      ? `<path d="M2 -76.500Q6 -79 6.300 -85Q6 -89 4 -90Q5 -82 2 -76.500Z" fill="${sd}" opacity=".7"/>${tail ? `<path d="M-6.600 -84Q-8.500 -74 -5.500 -70Q-4.500 -76 -5.800 -82M6.600 -84Q8.500 -74 5.500 -70Q4.500 -76 5.800 -82" fill="${hair}"/>` : ''}<path d="M-6.600 -84Q-7.500 -93.200 0 -93.200Q7.500 -93.200 6.600 -84Q5.500 -88.500 0 -88.800Q-5.500 -88.500 -6.600 -84Z" fill="${hair}"/><path d="M-3.800 -84.600h2.400M1.400 -84.600h2.400" stroke="#1a1512" stroke-width="1.300" stroke-linecap="round"/><path d="M0 -84v2.600M-1.600 -79.400h3.200" stroke="${dk(sk, .45)}" stroke-width=".9" stroke-linecap="round" fill="none"/>${beard ? `<path d="M-5.600 -82Q-4 -75.500 0 -75.800Q4 -75.500 5.600 -82Q3 -79.500 0 -80.500Q-3 -79.500 -5.600 -82Z" fill="${hair}" opacity=".85"/>` : ''}`
-      : `<path d="M-6.600 -82Q-7.800 -93 0 -93Q7.800 -93 6.600 -82Q5 -77.500 0 -77.500Q-5 -77.500 -6.600 -82Z" fill="${hair}"/><path d="M-5 -88Q-2 -91.500 2 -91" stroke="${lt(hair, .35)}" stroke-width="1.200" fill="none" opacity=".7"/>${tail ? `<path d="M-2 -86Q-6 -74 -1 -64Q4 -68 3 -86Z" fill="${hair}"/><path d="M-2.500 -84h5.500" stroke="${sh}" stroke-width="1.800"/>` : ''}`);
-    const L = `<g class="a2">${front ? arm(-1, [-16, -58], [-6, -49], sk, sh) : arm(-1, [-17, -60], [-9, -55], sk, sh)}</g>`, cl = dk(sh, .25);
-    const R = `<g class="arm">${front ? arm(1, [16, -58], [7, -51], sd, cl) + bat(7, -51, 48, rk) : bat(15, -50, 38, rk) + arm(1, [17, -59], [15, -50], sd, cl)}</g>`;
-    return leg(-1, sk) + leg(1, sd) + `<g class="up">${front ? torso + head + L + R : R + L + torso + head}</g>`;
-  }
-  // частини тіла, які рухає pose()
-  const parts = (el) => Object.fromEntries(['l1', 'l2', 'up', 'arm', 'a2', 'bt', 'no'].map((k) => [k, el.querySelector('.' + k)]));
-  // ph: фаза бігу, v: швидкість, lean: нахил у бік руху, sw: удар 0..1
-  function pose(h, ph, v, lean, sw, front, flip) {
-    const run = v > .4 ? Math.min(1, v / 3) : 0, a = Math.sin(ph) * run, set = (e, t) => e && e.setAttribute('transform', t), up1 = Math.max(0, a), up2 = Math.max(0, -a);
-    set(h.l1, `translate(${r(lean * .5)} -40) rotate(${r(up1 * 9 + lean * .5)}) scale(1 ${r((1 - up1 * .34) * 100) / 100}) translate(0 40)`); set(h.l2, `translate(${r(lean * .5)} -40) rotate(${r(-up2 * 9 + lean * .5)}) scale(1 ${r((1 - up2 * .34) * 100) / 100}) translate(0 40)`);
-    set(h.up, `translate(0 ${r(-Math.abs(Math.cos(ph)) * 2.4 * run + (run ? 0 : Math.sin(ph) * .5))}) rotate(${r(lean)} 0 -40)`); set(h.a2, `rotate(${r(a * 16 + sw * 24)} -11 -69)`);
-    set(h.arm, `rotate(${r(-(front ? 128 : 112) * sw - a * 10)} 11 -69)`); if (h.bt) set(h.bt, `rotate(${r((front ? 96 : 84) * sw)} ${h.bt.dataset.p})`); set(h.no, flip ? 'scale(-1 1)' : 'scale(1 1)');
+  // ---------- гравці: кадри, зняті з 3D-фігурок (art/3d) ----------
+  const FW = 200, FH = 246, COLS = 9, U = .584, SHEET = [FW * COLS, FH * 7]; // U: піксель аркуша в одиницях гравця
+  const src = (i, team) => `men/${team}${i}.webp`, load = (i, team) => { const k = src(i, team); if (!load[k]) { load[k] = new Image(); load[k].src = k; } };
+  const box = (n) => `${n % COLS * FW} ${Math.floor(n / COLS) * FH} ${FW} ${FH}`;
+  // спрайт: ступні в точці 0,0
+  const body = (i, team, n = 0) => `<svg class="sp" x="${-FW / 2 * U}" y="${-(FH - 26) * U}" width="${FW * U}" height="${FH * U}" viewBox="${box(n)}"><image href="${src(i, team)}" width="${SHEET[0]}" height="${SHEET[1]}"/></svg>`;
+  // який кадр показати: sw 1..0 після удару, pre 0..1 замах до нього
+  function frame(h, p, v, vx, vy, them) {
+    const hit = p.swing > 0 || h.pre > 0; let n;
+    if (h.turned) n = hit ? 45 + Math.min(7, p.swing > 0 ? 3 + Math.floor((1 - p.swing) * 5) : Math.floor(h.pre * 3)) : 44;
+    else if (hit) n = (p.kind === 'smash' ? 36 : p.kind === 'bh' ? 53 : 28) + Math.min(7, p.swing > 0 ? 3 + Math.floor((1 - p.swing) * 5) : Math.floor(h.pre * 3));
+    else if (v > .5) { const side = Math.abs(vx) > Math.abs(vy) * .6, k = ((Math.floor(h.ph / 6.283 * 8) % 8) + 8) % 8; n = 4 + (side ? (vx > 0) !== them ? 8 : 16 : 0) + k; }
+    else n = Math.floor(h.ph / 6.283 * 4 % 4);
+    if (n !== h.n0) { h.n0 = n; h.sp.setAttribute('viewBox', box(n)); }
   }
 
   // ---------- живі частини корту ----------
@@ -44,6 +30,6 @@
   const near = `<path d="${pg([-5, 20], [5, 20], [5, 20, G], [-5, 20, G])}" fill="#cfe6f0" fill-opacity=".09"/><path d="${pg([-4.7, 20], [-3.3, 20], [-1.9, 20, G], [-3.3, 20, G]) + pg([-2.8, 20], [-2.5, 20], [-1.1, 20, G], [-1.4, 20, G]) + pg([2.2, 20], [3.1, 20], [4.5, 20, G], [3.6, 20, G])}" fill="#fff" opacity=".085"/><path d="${[-3, -1, 1, 3].map((x) => ln([x, 20], [x, 20, G])).join('')}" stroke="${HI}" stroke-width="1.100" opacity=".4"/><path id="glow" d="${pg([-5, 20], [5, 20], [5, 20, G], [-5, 20, G])}" fill="#fff" opacity="0"/><path d="${ln([-5, 20, G], [5, 20, G])}" stroke="${HI}" stroke-width="1.700" opacity=".9"/><path d="${ln([-5, 20], [5, 20]) + ln([-5, 20], [-5, 20, M]) + ln([5, 20], [5, 20, M])}" stroke="${OUT}" stroke-width="4" stroke-linecap="round" fill="none"/>`;
   // сітка обабіч спалахує й тремтить, коли в неї влучили
   const fence = [-5, 5].map((x) => `<path d="${grid((u, z) => [x, u + 0, z], 4, 16, M, .6)}"/>`).join('');
-  const board = (t) => { const q = at(0, -1.2, .28), y = r(q.y); return `<g font-family="Oswald,Arial Narrow,sans-serif" font-weight="600" fill="#dfe8ea" text-anchor="middle" style="pointer-events:none"><g font-size="9.500" letter-spacing="1"><text x="${r(q.x - 70)}" y="${y}">AMERICANO</text><text id="led" x="${r(q.x)}" y="${y}">${t}</text><text x="${r(q.x + 70)}" y="${y}">ПАДЕЛ</text></g></g>`; };
-  root.Look = { pr, inv, HW, body, parts, pose, bg, net, near, fence, board, SCALE: .974, LOOK };
+  const board = (t) => { const q = at(0, -1.2, .28 * ZS), y = r(q.y); return `<g font-family="Oswald,Arial Narrow,sans-serif" font-weight="600" fill="#dfe8ea" text-anchor="middle" style="pointer-events:none"><g font-size="9.500" letter-spacing="1"><text x="${r(q.x - 70)}" y="${y}">AMERICANO</text><text id="led" x="${r(q.x)}" y="${y}">${t}</text><text x="${r(q.x + 70)}" y="${y}">ПАДЕЛ</text></g></g>`; };
+  root.Look = { pr, inv, HW, body, frame, load, bg, net, near, fence, board, SCALE: .63 };
 })(typeof window !== 'undefined' ? window : globalThis);
