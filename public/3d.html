@@ -23,6 +23,6 @@ button{font:700 14px Rubik,sans-serif;min-height:44px;border:0;border-radius:9px
 <a class="p" href="/">До гри</a><div id="s" class="p">0 : 0</div>
 <div id="h" class="p">Грають боти. Камеру можна крутити</div>
 <div id="b" class="p"><button data-v="play" aria-pressed="true">Як у грі</button><button data-v="low" aria-pressed="false">З корту</button><button data-v="side" aria-pressed="false">Збоку</button><button data-v="top" aria-pressed="false">Згори</button></div>
-<script src="engine.js"></script><script src="3d.js"></script>
+<script>addEventListener('error', () => { const w = document.getElementById('w'); if (w) w.textContent = '3D тут не запустилось: браузер не дає доступу до 3D-графіки. Спробуй інший браузер або телефон.'; });</script><script src="engine.js"></script><script src="3d.js"></script>
 </body>
 </html>
