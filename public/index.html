@@ -51,7 +51,7 @@ h1{font-size:34px}h2{font-size:18px}
   <div class="poster"><button id="mute"></button><h1>Капучино Падел</h1><p>Американо, але смачніше: щораунду новий напарник, очки в кожного свої.</p><svg id="art" viewBox="17 122 356 316" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Четверо гравців на падел-корті, навколо глядачі"></svg></div>
   <div class="sheet" style="border-radius:0"><h2>Як це працює</h2>
     <ol><li>Створи лобі й скинь друзям посилання. Порожні місця займуть боти.</li><li>Розкидай 4 очки між силою, точністю та швидкістю.</li><li>Зіграй з кожним у парі рівно раз.</li><li>Після кожного раунду всі отримують ще 1 очко прокачки.</li></ol>
-    <div class="end"><button class="main" id="friends">Грати з друзями</button><button class="main quiet" id="create">Грати з ботами</button><button class="main quiet" id="train">Тренування</button><div id="resume" hidden><button class="main quiet" id="rGo">Продовжити турнір</button><button class="main quiet" id="rDel" aria-label="Видалити збережений турнір">✕</button></div><p class="dim" style="text-align:center">Версія 0.10.0</p></div></div>
+    <div class="end"><button class="main" id="friends">Грати з друзями</button><button class="main quiet" id="create">Грати з ботами</button><button class="main quiet" id="train">Тренування</button><div id="resume" hidden><button class="main quiet" id="rGo">Продовжити турнір</button><button class="main quiet" id="rDel" aria-label="Видалити збережений турнір">✕</button></div><p class="dim" style="text-align:center">Версія 0.10.1</p></div></div>
 </main>
 
 <style>
@@ -370,7 +370,7 @@ function catchBall() {
 function shoot(to) { const c = m.pilotContact(); hold = 0; armed = false; aimAt = aimId = null; if (!m.pilotHit(to)) return; sent = to; }
 
 function finish() {
-  Sound.play(m.score[0] > m.score[1] ? 'win' : 'lose', .9); if (m.score[0] > m.score[1]) Sound.cheer(1, true); else Sound.claps(.6);
+  Sound.end(m.score[0] > m.score[1]);
   if (tut) return tutorDone();
   if (m2) { let k = 0; m2.beat = 0; while (m2.phase !== 'over' && k++ < 200000) m2.step(1 / 60); U.settle(S.ps, m2.c, m2.score); }
   const cs = U.schedule(S.n, S.round), nm = (t) => t.map((i) => S.ps[i].name).join(' + '); U.settle(S.ps, cs[0], m.score);
@@ -393,7 +393,7 @@ function table() {
 function events() {
   for (const e of m.ev.splice(0)) {
     if (tut && tut.d) tutorEvent(e);
-    if (e.e === 'hit') { if (e.type === 'serve' && e.p === m.pilot) { sw = drag = hitId = null; rest('hit'); } if (e.p !== m.pilot) sent = null; e.p.swing = 1; if (e.type === 'smash') e.p.kind = 'smash'; else if (e.p.kind === 'smash' || !e.p.kind || e.type === 'serve') e.p.kind = 'swing'; armed = wasNear = false; if (!(m.net && e.p === m.pilot && performance.now() - (m.rung || 0) < 900)) Sound.hit(e.type, e.p); /* свій удар у грі з друзями вже прозвучав, не чекаючи сервера */ Sound.rally(m.hits || 0); if (e.type === 'smash') tags.push({ p: e.p, text: 'Смеш!', life: .7 }); if (e.type === 'lob') tags.push({ p: e.p, text: 'Лоб', life: .6 }); if (e.type === 'glass') { e.p.turn = (m.tr.wall || 0) / .8 + .45; tags.push({ p: e.p, text: 'Через скло!', life: .9 }); }
+    if (e.e === 'hit') { if (e.type === 'serve' && e.p === m.pilot) { sw = drag = hitId = null; rest('hit'); } if (e.p !== m.pilot) sent = null; e.p.swing = 1; if (e.type === 'smash') e.p.kind = 'smash'; else if (e.p.kind === 'smash' || !e.p.kind || e.type === 'serve') e.p.kind = 'swing'; armed = wasNear = false; if (!(m.net && e.p === m.pilot && performance.now() - (m.rung || 0) < 900)) Sound.hit(e.type, e.p); /* свій удар у грі з друзями вже прозвучав, не чекаючи сервера */ if (e.type === 'smash') tags.push({ p: e.p, text: 'Смеш!', life: .7 }); if (e.type === 'lob') tags.push({ p: e.p, text: 'Лоб', life: .6 }); if (e.type === 'glass') { e.p.turn = (m.tr.wall || 0) / .8 + .45; tags.push({ p: e.p, text: 'Через скло!', life: .9 }); }
       if (e.team) say(m.tr.fault ? 'Це аут, не чіпай' : m.mine ? '' : `Бере ${S.ps[m.who[m.taker ? m.taker.id : 1 - m.pilot.id]].name}`); else say(e.danger ? 'Не дістануть!' : '', 'good'); }
     if (e.e === 'stop') tags.push({ p: e.p, text: '…', life: pause });
     if (e.e === 'fault') { if (e.why === 'mesh') Sound.play('mesh', .6); Sound.ooh(.45); say((e.p.team ? 'Їхня подача' : e.p === m.pilot ? 'Твоя подача' : 'Наша подача') + (e.why === 'mesh' ? ' в бокову сітку. ' : ' не влучила. ') + 'Ще раз!', e.p.team ? 'good' : 'bad'); }
@@ -511,7 +511,7 @@ function sync() {
   S = { court: d.court, title: d.title, n: d.n, pts: d.pts, skill: d.skill, round: d.round, phase: d.phase, free, floor: d.floor, ps: d.ps.map((p) => ({ ...p, lv: { ...p.lv } })) }; if (mineLv) S.ps[ME].lv = mineLv; if (said) S.ps[ME].ready = true; S.until = performance.now() + d.left;
   if (d.res) { const c = d.res.find((x) => x.c.flat().includes(ME)), a = c.c[0].includes(ME), nm = (t) => t.map((i) => S.ps[i].name).join(' + '), o = d.res.find((x) => x !== c); S.res = { s: a ? c.s : [c.s[1], c.s[0]], o: o ? `Інший корт: ${nm(o.c[0])} ${o.s[0]} : ${o.s[1]} ${nm(o.c[1])}` : '' }; }
   if (d.phase === 'lobby') { m = null; seenRes = 0; return lounge(); }
-  if (d.phase === 'play') return; if (m && d.res) { const c = d.res.find((x) => x.c.flat().includes(ME)), a = c && c.c[0].includes(ME) ? 0 : 1; if (c) { const won = c.s[a] > c.s[1 - a]; Sound.play(won ? 'win' : 'lose', .9); won ? Sound.cheer(1, true) : Sound.claps(.6); } } m = null;
+  if (d.phase === 'play') return; if (m && d.res) { const c = d.res.find((x) => x.c.flat().includes(ME)), a = c && c.c[0].includes(ME) ? 0 : 1; if (c) { const won = c.s[a] > c.s[1 - a]; Sound.end(won); } } m = null;
   if (d.phase === 'final' || (d.round > 0 && seenRes < d.round)) return table(); build();
 }
 function lounge() {

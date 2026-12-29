@@ -34,3 +34,4 @@
 - Таблички з іменем того, хто забив: `plates` у `art/3d/view.js`.
 - 0.9.1: біля сітки зараховуємо свайп до 0,5 с раніше за удар суперника (`early` в `public/index.html`) і запізнілий на 0,24 с гри (`late` у `public/engine.js`, на сервері `LATE` в `src/arena.js`).
 - 0.10.0: звук. `public/synth.js` обчислює всі звуки й музику у фоновому потоці, `public/sound.js` програє. Послухати кожен окремо: `node test/sound.js папка` запише wav-файли.
+- 0.10.1: нова музика й живі оплески (`public/snd/*.mp3`), синтетичні музика, оплески й гомін прибрані. Музика `art/sound/music.py` (варіант m4), оплески `art/sound/crowd.py` із записів CC0 на freesound.org: cheer = 221567 (AlaskaRobotics), clap = 138114 (snakebarney), crowd = 25292 (freesound).
