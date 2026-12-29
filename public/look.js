@@ -1,6 +1,6 @@
-// Вигляд: камера, персонажі, живі частини корту. Нерухома зала лежить у arena.webp (малює art/arena.js тією ж камерою)
+// Вигляд: камера, персонажі, живі частини корту. Нерухома зала лежить у arena-blue.webp і arena-red.webp (малює art/arena.js тією ж камерою)
 (function (root) {
-  const F = 815, TH = 48 * Math.PI / 180, H = 24, D = 14, CY = 428, c = Math.cos(TH), s = Math.sin(TH), Z20 = D * c + H * s, ZB = 1.7, ZS = 1.35; // камера дивиться згори й «сплющує» висоту, тож повертаємо її: стінам ZS, м'ячу разом із гравцями ZB
+  const F = 815, TH = 48 * Math.PI / 180, H = 24, D = 14, CY = 428, c = Math.cos(TH), s = Math.sin(TH), Z20 = D * c + H * s, ZB = 1.7, ZS = 1.1; // камера дивиться згори й «сплющує» висоту, тож повертаємо її: стінам ZS, м'ячу разом із гравцями ZB
   const G = 3, M = 4, HW = 5 * F / Z20, OUT = '#0a1013', HI = '#c6dbe4';
   const at = (x, y, z) => { const q = 20 - y + D, zc = q * c + (H - z) * s; return { x: 195 + F * x / zc, y: CY + F * ((H - z) * c - q * s) / zc, k: Z20 / zc }; };
   const pr = (x, y, z = 0) => at(x, y, z * ZB);
@@ -42,7 +42,7 @@
   }
 
   // ---------- живі частини корту ----------
-  const bg = '<image href="arena.webp" x="-140" y="-80" width="670" height="1080" style="pointer-events:none"/>';
+  const bg = (red) => `<image href="arena-${red ? 'red' : 'blue'}.webp" x="-140" y="-80" width="670" height="1080" style="pointer-events:none"/>`;
   const net = `<path d="${pg([-5, 10], [5, 10], [5, 10, .9], [-5, 10, .9])}" fill="#0a1418" fill-opacity=".45"/><path d="${grid((u, z) => [u, 10, z], -5, 5, .9, .3)}" stroke="#c4d2d8" stroke-width=".55" opacity=".4"/><path d="${ln([-5, 10, .92], [5, 10, .92])}" stroke="#f2f6f7" stroke-width="3.600"/><path d="${ln([0, 10], [0, 10, .9])}" stroke="#f2f6f7" stroke-width="2.200"/><path d="${ln([-5, 10], [-5, 10, 1.05]) + ln([5, 10], [5, 10, 1.05])}" stroke="${OUT}" stroke-width="4" stroke-linecap="round"/>`;
   const near = `<path d="${pg([-5, 20], [5, 20], [5, 20, G], [-5, 20, G])}" fill="#cfe6f0" fill-opacity=".09"/><path d="${pg([-4.7, 20], [-3.3, 20], [-1.9, 20, G], [-3.3, 20, G]) + pg([-2.8, 20], [-2.5, 20], [-1.1, 20, G], [-1.4, 20, G]) + pg([2.2, 20], [3.1, 20], [4.5, 20, G], [3.6, 20, G])}" fill="#fff" opacity=".085"/><path d="${[-3, -1, 1, 3].map((x) => ln([x, 20], [x, 20, G])).join('')}" stroke="${HI}" stroke-width="1.100" opacity=".4"/><path id="glow" d="${pg([-5, 20], [5, 20], [5, 20, G], [-5, 20, G])}" fill="#fff" opacity="0"/><path d="${ln([-5, 20, G], [5, 20, G])}" stroke="${HI}" stroke-width="1.700" opacity=".9"/><path d="${ln([-5, 20], [5, 20]) + ln([-5, 20], [-5, 20, M]) + ln([5, 20], [5, 20, M])}" stroke="${OUT}" stroke-width="4" stroke-linecap="round" fill="none"/>`;
   // сітка обабіч спалахує й тремтить, коли в неї влучили
