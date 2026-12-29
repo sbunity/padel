@@ -4,18 +4,18 @@
 <meta charset="utf-8">
 <title>Падел Американо</title>
 <meta name="description" content="Турнір з паделу на 4 або 8 гравців: бігай, бий, прокачуйся після кожного раунду.">
-<meta name="theme-color" content="#101b33">
+<meta name="theme-color" content="#10181b">
 <meta property="og:title" content="Падел Американо">
 <meta property="og:description" content="Турнір з паделу на телефоні. Щораунду новий напарник, після кожного раунду прокачка.">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&family=Unbounded:wght@600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@600&family=Rubik:wght@400;500;700&display=swap">
 <style>
-:root{color-scheme:dark;--bg:#101b33;--court:#2468d6;--paper:#f4f6fb;--ink:#101b33;--soft:#dde5f6;--me:#ff7b54;--ball:#e4f53b;--mute:#b9c6e4}
+:root{color-scheme:dark;--bg:#10181b;--court:#2c414d;--paper:#eef1f0;--ink:#10181b;--soft:#d3dadb;--me:#ea7352;--ball:#d9f24b;--mute:#b3c2c8}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:#fff;font:16px/1.4 Rubik,system-ui,sans-serif;overflow-x:clip}
-h1,h2,.big{font-family:Unbounded,Rubik,sans-serif;font-weight:800;line-height:1.1;margin:0}
+h1,h2,.big{font-family:Oswald,Rubik,sans-serif;font-weight:600;line-height:1.1;margin:0}
 h2{font-size:20px}p{margin:0}
 button{font:inherit;color:var(--ink);border:0;border-radius:16px;cursor:pointer;min-height:44px;touch-action:manipulation}
 button:disabled{opacity:.45;cursor:default}
@@ -36,24 +36,24 @@ h1{font-size:34px}h2{font-size:18px}
 .lime{background:var(--ball);color:var(--ink)}.quiet{background:var(--soft);color:var(--ink)}
 .opt{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;margin-top:8px}
 .opt button{background:#fff;border:3px solid var(--soft);padding:6px 4px;min-height:48px;font-weight:700;line-height:1.2}.opt button small{display:block;font-size:13px;font-weight:400}
-.opt button[aria-pressed=true]{border-color:var(--me);background:#ffe9e1}
+.opt button[aria-pressed=true]{border-color:var(--me);background:#fbe6df}
 .head{padding:16px 16px 14px;display:flex;align-items:center;gap:12px}.head h1{font-size:23px;flex:1}
-.back{background:#24365f;color:#fff;padding:0 14px;font-weight:700;font-size:14px}
-.dim{color:#45557a;font-size:14px}
-#home .poster{position:relative;background:var(--court);padding:28px 18px 0;overflow:hidden}#home .poster svg{display:block;width:calc(100% + 36px);margin:4px -18px 0}
+.back{background:#22323a;color:#fff;padding:0 14px;font-weight:700;font-size:14px}
+.dim{color:#46565d;font-size:14px}
+#home .poster{position:relative;padding:26px 18px 0;min-height:max(300px,44dvh);overflow:hidden}#home .poster svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1}#home .poster{isolation:isolate}#home .poster::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(rgb(7 13 16/.86),rgb(7 13 16/.55) 34%,transparent 52%)}
 #home .poster p{font-size:17px;margin-top:10px;max-width:30ch}
 #home ol{margin:0;padding-left:20px;display:grid;gap:7px;font-size:16px}
 </style>
 <main id="home" class="view">
-  <div class="poster"><h1>Падел Американо</h1><p>Щораунду новий напарник. Очки в кожного свої.</p><svg id="art" viewBox="0 0 400 210" role="img" aria-label="Четверо гравців на падел-корті"></svg></div>
+  <div class="poster"><h1>Падел Американо</h1><p>Щораунду новий напарник. Очки в кожного свої.</p><svg id="art" viewBox="20 138 350 305" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Четверо гравців на падел-корті, навколо глядачі"></svg></div>
   <div class="sheet" style="border-radius:0"><h2>Як це працює</h2>
     <ol><li>Створи лобі й скинь друзям посилання. Порожні місця займуть боти.</li><li>Розкидай 4 очки між силою, точністю та швидкістю.</li><li>Зіграй з кожним у парі рівно раз.</li><li>Після кожного раунду всі отримують ще 1 очко прокачки.</li></ol>
-    <div class="end"><button class="main" id="friends">Грати з друзями</button><button class="main quiet" id="create">Грати з ботами</button><button class="main quiet" id="resume" hidden>Продовжити турнір</button><p class="dim" style="text-align:center">Версія 0.5.2</p></div></div>
+    <div class="end"><button class="main" id="friends">Грати з друзями</button><button class="main quiet" id="create">Грати з ботами</button><button class="main quiet" id="resume" hidden>Продовжити турнір</button><p class="dim" style="text-align:center">Версія 0.6.0</p></div></div>
 </main>
 
 <style>
 .seats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.seat{background:#1b2a4e;border-radius:16px;padding:8px 4px 7px;text-align:center;font-size:14px;font-weight:700}.seat svg{display:block;width:100%;height:58px}.seat small{display:block;font-size:13px;font-weight:400;color:var(--mute)}
+.seat{background:#1a272d;border-radius:16px;padding:8px 4px 7px;text-align:center;font-size:14px;font-weight:700}.seat svg{display:block;width:100%;height:58px}.seat small{display:block;font-size:13px;font-weight:400;color:var(--mute)}
 .seat.you{background:var(--me);color:var(--ink)}.seat.you small{color:var(--ink)}
 #name{width:100%;height:48px;border:3px solid var(--soft);border-radius:16px;padding:0 14px;font:500 16px Rubik,sans-serif;background:#fff;color:var(--ink);margin-top:8px}#name:focus{outline:0;border-color:var(--me)}
 details{background:#fff;border:3px solid var(--soft);border-radius:16px;padding:0 12px}summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}details[open]{padding-bottom:12px}details p{margin-top:10px}
@@ -91,7 +91,7 @@ details{background:#fff;border:3px solid var(--soft);border-radius:16px;padding:
 #field{display:block;width:100%;height:min(230px,27vh);background:var(--court)}
 .stat{display:grid;grid-template-columns:44px 1fr 44px;gap:10px;align-items:center;background:#fff;border-radius:18px;padding:10px}
 .stat button{background:var(--ink);color:#fff;font-size:24px;font-weight:700;border-radius:14px;height:48px;padding:0}.stat button.plus{background:var(--me);color:var(--ink)}
-.stat b{font-size:17px}.stat p{font-size:14px;color:#45557a;line-height:1.3}
+.stat b{font-size:17px}.stat p{font-size:14px;color:#46565d;line-height:1.3}
 .bars{display:flex;gap:4px;margin-top:6px}.bars i{flex:1;height:10px;border-radius:5px;background:var(--soft)}.bars i.on{background:var(--ink)}.bars i.new{background:var(--me)}
 .left{background:var(--ball);color:var(--ink);border-radius:16px;padding:7px 14px;font-weight:700;white-space:nowrap}
 </style>
@@ -103,21 +103,21 @@ details{background:#fff;border:3px solid var(--soft);border-radius:16px;padding:
 
 <style>
 #game{height:100%}
-.bar{padding:10px 14px 2px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
-.bar>:last-child{text-align:right;font-size:14px}
-#sc{font-size:32px;white-space:nowrap}
-#back{background:#24365f;color:#fff;padding:0 11px;font-size:14px;font-weight:700;justify-self:start}
-#box{flex:1;min-height:0;position:relative}
+.bar{position:relative;z-index:1;padding:10px 12px 4px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
+.bar>:last-child{text-align:right;font-size:13px;line-height:1.3;justify-self:end;background:rgb(6 12 15/.72);border-radius:12px;padding:5px 10px;color:#fff}
+#sc{font-size:30px;white-space:nowrap;background:rgb(6 12 15/.72);border-radius:12px;padding:7px 16px}
+#back{background:#22323a;color:#fff;padding:0 11px;font-size:14px;font-weight:700;justify-self:start}
+#game{overflow:hidden;background:#0a1114}#box{flex:1;min-height:0;position:relative}#court{overflow:visible}
 #court{display:block;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none}
-#say{position:absolute;left:50%;top:2px;transform:translateX(-50%);background:var(--ink);border-radius:18px;padding:6px 16px;font-weight:700;font-size:17px;text-align:center;width:max-content;max-width:94%;pointer-events:none}
+#say{position:absolute;left:50%;top:0;transform:translateX(-50%);background:rgb(6 12 15/.8);border-radius:10px;padding:5px 14px;font-weight:700;font-size:16px;text-align:center;width:max-content;max-width:94%;pointer-events:none}
 #say.good{background:var(--ball);color:var(--ink)}#say.bad{background:var(--me);color:var(--ink)}#say:empty{display:none}
 #game{position:relative}#game.play{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #game.play *{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-#pad{height:clamp(134px,100dvh - 565px,205px);display:grid;place-items:start center}#tune{background:#24365f;width:44px;padding:0;display:grid;place-items:center;flex:none}#sens{position:absolute;left:0;right:0;bottom:0;z-index:4;background:#f4f6fb;color:var(--ink);border-radius:24px 24px 0 0;padding:14px 16px 16px;display:grid;gap:10px}#sens[hidden]{display:none}.sens .row{display:flex;justify-content:space-between;font-size:13px;margin-top:4px}.sens p{font-weight:700}details .sens p{font-weight:400}
-#pad p{font-size:14px;color:var(--mute);text-align:center;max-width:13ch;line-height:1.3}
+#pad{height:clamp(134px,100dvh - 565px,205px);display:grid;place-items:start center}#tune{background:#22323a;width:44px;padding:0;display:grid;place-items:center;flex:none}#sens{position:absolute;left:0;right:0;bottom:0;z-index:4;background:#eef1f0;color:var(--ink);border-radius:24px 24px 0 0;padding:14px 16px 16px;display:grid;gap:10px}#sens[hidden]{display:none}.sens .row{display:flex;justify-content:space-between;font-size:13px;margin-top:4px}.sens p{font-weight:700}details .sens p{font-weight:400}
+#pad{position:relative;z-index:1}#pad p{font-size:14px;font-weight:500;color:#e3ecef;background:rgb(6 12 15/.72);border-radius:10px;padding:5px 8px;text-align:center;max-width:13ch;line-height:1.3}
 #hit,#joy{position:absolute;left:0;top:0;border-radius:50%;pointer-events:none;display:grid;place-items:center;margin:-56px 0 0 -56px;width:112px;height:112px;z-index:2}
-#hit{background:#24365f;color:#fff;font-family:Unbounded,Rubik,sans-serif;font-weight:800;font-size:18px;border:3px solid #4a62a0}
-#joy{background:rgb(36 54 95/.7);border:3px solid #4a62a0}#joy i{width:50px;height:50px;border-radius:50%;background:#fff;opacity:.85}#joy.on{border-color:var(--ball)}#joy.on i{background:var(--ball);opacity:1}
+#hit{background:rgb(6 12 15/.78);color:#fff;font-family:Oswald,Rubik,sans-serif;font-weight:600;font-size:18px;border:3px solid #5a7078}
+#joy{background:rgb(6 12 15/.78);border:3px solid #5a7078}#joy i{width:50px;height:50px;border-radius:50%;background:#fff;opacity:.85}#joy.on{border-color:var(--ball)}#joy.on i{background:var(--ball);opacity:1}
 #hit[hidden],#joy[hidden]{display:none}
 #hit.on{background:var(--ball);color:var(--ink);border-color:#fff}#hit.wait{background:var(--me);color:var(--ink)}
 
@@ -125,8 +125,8 @@ details{background:#fff;border:3px solid var(--soft);border-radius:16px;padding:
 #trace{position:absolute;left:0;top:0;height:16px;margin-top:-8px;border-radius:8px;background:var(--ball);transform-origin:0 50%;pointer-events:none;z-index:2;opacity:.9}#trace[hidden]{display:none}
 </style>
 <main id="game" class="view" hidden>
-  <div class="bar"><div style="display:flex;gap:6px"><button id="back">Вийти</button><button id="tune" aria-label="Чутливість керування"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3 7H19M3 15H19"/><circle cx="14" cy="7" r="3" fill="#24365f"/><circle cx="8" cy="15" r="3" fill="#24365f"/></svg></button></div><h1 id="sc" class="big">0 : 0</h1><span id="lvl" class="lite"></span></div>
-  <div id="box"><svg id="court" viewBox="0 0 390 500" role="img" aria-label="Падел-корт. Твоя пара помаранчева, внизу."></svg><div id="say" role="status"></div></div>
+  <div class="bar"><div style="display:flex;gap:6px"><button id="back">Вийти</button><button id="tune" aria-label="Чутливість керування"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3 7H19M3 15H19"/><circle cx="14" cy="7" r="3" fill="#22323a"/><circle cx="8" cy="15" r="3" fill="#22323a"/></svg></button></div><h1 id="sc" class="big">0 : 0</h1><span id="lvl" class="lite"></span></div>
+  <div id="box"><svg id="court" viewBox="20 166 350 444" role="img" aria-label="Падел-корт. Твоя пара червона, внизу."></svg><div id="say" role="status"></div></div>
   <div id="pad"><p id="tip"></p></div>
   <div id="sens" hidden><div class="sens"></div><p class="dim" id="sensP"></p><button class="main" id="tuned">Готово</button></div>
   <div id="joy" aria-hidden="true"><i></i></div><div id="hit" aria-hidden="true">Удар</div><div id="trace" hidden></div>
@@ -134,7 +134,7 @@ details{background:#fff;border:3px solid var(--soft);border-radius:16px;padding:
 
 <style>
 #res{padding:20px 16px 14px;text-align:center}#res h1{font-size:26px}#res .big{font-size:50px;margin:8px 0 6px}
-table{width:100%;border-collapse:collapse}th,td{height:38px;padding:0 8px;text-align:left;font-weight:500;border-bottom:1px solid #d3dcef}thead th{height:26px;font-size:13px;color:#45557a}
+table{width:100%;border-collapse:collapse}th,td{height:38px;padding:0 8px;text-align:left;font-weight:500;border-bottom:1px solid #cdd6d8}thead th{height:26px;font-size:13px;color:#46565d}
 td:nth-child(n+3),th:nth-child(n+3){text-align:right}tr.you>*{background:var(--me);font-weight:700}
 .next{background:var(--court);color:#fff;border-radius:16px;padding:11px 14px;display:grid;grid-template-columns:1fr 4px 1fr;gap:12px;align-items:center;font-weight:700}.next i{background:#fff;height:42px}.next div:last-child{text-align:right}
 </style>
@@ -146,65 +146,53 @@ td:nth-child(n+3),th:nth-child(n+3){text-align:right}tr.you>*{background:var(--m
 <script src="engine.js"></script>
 <script src="cup.js"></script>
 <script src="net.js"></script>
+<script src="look.js"></script>
 <script>
 {
 const C = Court, U = Cup, $ = (i) => document.getElementById(i), R = Math.random, clamp = C.clamp;
 const NAMES = ['Ти', 'Оля', 'Макс', 'Ігор', 'Катя', 'Діма', 'Лєна', 'Юра'];
-// skin, hair, довге волосся
-const LOOK = [['#f2c9a5','#7a4a22'],['#d9a06b','#b5782e',1],['#c98f63','#16100c'],['#f2c9a5','#4a4f5c'],['#f7d7ba','#c4432b',1],['#d9a06b','#2b1b12'],['#e8b88f','#5a3520',1],['#f2c9a5','#d9b44a']];
+const { pr, inv, HW, body } = Look;
 let doorGo = null, sw = null, ME = 0, link = null, code = '', T = null, aimSent = 0, S = null, m = null, m2 = null, scale = 1, hold = 0, armed = false, lastD = 9, wasNear = false, sent = null, drag = null, cross = null, shake = 0, aimAt = null, joy = null, hitId = null, aimId = null, keys = {}, actx, tags = [], hot = null, joyR = 1, pause = 0;
 const set = { n: 4, pts: 8, skill: 1, side: 1, joy: 1, pause: 0, hit: 0, swS: 3, joyS: 3, name: '' };
 const mem = { get: (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, put: (k, v) => { try { v ? localStorage.setItem(k, JSON.stringify(v)) : localStorage.removeItem(k); } catch {} } };
 Object.assign(set, mem.get('padel-cup-set') || {});
 const esc = (t) => String(t).replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';');
 
-// ---------- персонажі ----------
-function body(i, shirt, front, big = 1, shoe = '#fff') {
-  const [skin, hair, long] = LOOK[i];
-  return `<g class="l1"><path d="M-6 -16V0" stroke="${skin}" stroke-width="6"/><path d="M-6 -3V1" stroke="${shoe}" stroke-width="8"/></g><g class="l2"><path d="M6 -16V0" stroke="${skin}" stroke-width="6"/><path d="M6 -3V1" stroke="${shoe}" stroke-width="8"/></g>
-  <rect x="-13" y="-25" width="26" height="13" rx="4" fill="#16264a"/><rect x="-13" y="-45" width="26" height="26" rx="9" fill="${shirt}"/><path d="M7 -44q6 1 6 8v9q0 7 -7 8q4 -12 1 -25z" fill="#101b33" opacity=".16"/><path d="M-12 -38L-19 -24" stroke="${skin}" stroke-width="5" stroke-linecap="round"/>
-  ${long ? `<path d="M-12 -58Q-17 -40 -9 -40H9Q17 -40 12 -58z" fill="${hair}"/>` : ''}<circle cy="-56" r="12" fill="${front ? skin : hair}"/>${front ? `<path d="M-12 -57a12 12 0 0 1 24 0q-12 -6 -24 0z" fill="${hair}"/><circle cx="-4" cy="-53" r="1.7" fill="#101b33"/><circle cx="5" cy="-53" r="1.7" fill="#101b33"/>` : ''}<path d="M-12 -59H12" stroke="${i % 2 ? '#e4f53b' : '#fff'}" stroke-width="4"/>
-  <g class="arm"><path d="M11 -37L22 -44" stroke="${skin}" stroke-width="5" stroke-linecap="round"/><path d="M22 -44L26 -52" stroke="#fff" stroke-width="3"/><circle cx="${29 + big}" cy="${-59 - big * 2}" r="${9 * big}" fill="#16264a" stroke="#fff" stroke-width="2.5"/></g>`;
-}
-// ---------- перспектива ----------
-const K0 = 0.72, Y0 = 78, YH = 390, HW = 186;
-const pr = (x, y, z = 0) => { const v = y / 20, k = 1 / ((1 - v) / K0 + v); return { x: 195 + x / 5 * HW * k, y: Y0 + YH * (k - K0) / (1 - K0) - z * k * 36, k }; };
-const inv = (sx, sy) => { const k = clamp(K0 + (sy - Y0) * (1 - K0) / YH, 0.5, 1.1), v = (1 / K0 - 1 / k) / (1 / K0 - 1); return { x: (sx - 195) / (HW * k) * 5, y: v * 20 }; };
 const s2 = (x, y, z) => { const q = pr(x, y, z); return q.x.toFixed(1) + ' ' + q.y.toFixed(1); };
 const poly = (...a) => a.map((q) => s2(...q)).join(' '), line = (a, b) => `M${s2(...a)}L${s2(...b)}`;
-const GH = 3.05; // висота ближнього скла: вище за гравця, щоб було видно, що він за ним
 function drawCourt() {
   $('sens').hidden = true;
-  $('court').innerHTML = `<path d="M-200 70Q60 38 150 62T330 50T600 72V130H-200z" fill="#1a2a4f"/><polygon points="${poly([-5, 0], [5, 0], [5, 20], [-5, 20])}" fill="#2468d6"/><polygon points="${poly([-5, 10], [5, 10], [5, 20], [-5, 20])}" fill="#2b72e4"/>
-  <g fill="#7fb0ff" stroke="#bfd6ff" stroke-width="2"><polygon points="${poly([-5, 0], [5, 0], [5, 0, 1.8], [-5, 0, 1.8])}" fill-opacity=".26"/>${[-1, 1].map((s) => `<polygon points="${poly([5 * s, 0], [5 * s, 4], [5 * s, 4, 1.5], [5 * s, 0, 1.8])}" fill-opacity=".16"/><polygon points="${poly([5 * s, 16], [5 * s, 20], [5 * s, 20, GH], [5 * s, 16, 1.6])}" fill-opacity=".16"/>`).join('')}</g><g id="fence" stroke="#c9d3e6" stroke-width="1.2" fill="none" opacity=".75"><path d="${[-5, 5].map((x) => [0, .8, 1.6].map((z) => line([x, 4, z], [x, 16, z])).join('') + [...Array(17)].map((_, i) => line([x, 4 + i * .75], [x, 4 + i * .75, 1.6])).join('')).join('')}"/></g>
-  <path d="${line([-5, 3], [5, 3]) + line([-5, 17], [5, 17]) + line([0, 3], [0, 17])}" stroke="#fff" stroke-width="3"/><g id="free"></g><g id="marks"></g><g id="shG"></g><g id="world"><g id="netG"><polygon points="${poly([-5.1, 10], [5.1, 10], [5.1, 10, .95], [-5.1, 10, .95])}" fill="#0b1428" fill-opacity=".45"/><path d="${line([-5.1, 10, .95], [5.1, 10, .95])}" stroke="#fff" stroke-width="4"/><path d="${line([-5.1, 10], [-5.1, 10, 1.1]) + line([5.1, 10], [5.1, 10, 1.1])}" stroke="#e4f53b" stroke-width="5"/></g><g id="ballG"><path id="tail" fill="none" stroke="#e4f53b" stroke-linecap="round" opacity=".5"/><circle id="ball" fill="#e4f53b" stroke="#101b33" stroke-width="2"/></g></g><g id="names"></g><g id="aimG"></g><g id="nearG"><polygon points="${poly([-5, 20], [5, 20], [5, 20, GH], [-5, 20, GH])}" fill="#cfe2ff" fill-opacity=".13"/><g fill="#fff" fill-opacity=".1">${[[-4.7, .55], [-3.9, .2], [.3, .55], [1.1, .2], [3.3, .3]].map(([x, w]) => `<polygon points="${poly([x, 20], [x + w, 20], [x + w + 1.2, 20, GH], [x + 1.2, 20, GH])}"/>`).join('')}</g><path d="${[-3, -1, 1, 3].map((x) => line([x, 20], [x, 20, GH])).join('')}" stroke="#eaf2ff" stroke-width="2" stroke-opacity=".5"/><polygon id="glow" points="${poly([-5, 20], [5, 20], [5, 20, GH], [-5, 20, GH])}" fill="#fff" opacity="0"/><path d="${line([-5, 20, GH], [5, 20, GH])}" stroke="#93a9d1" stroke-width="5"/><path d="${line([-5, 20], [-5, 20, GH]) + line([5, 20], [5, 20, GH]) + line([-5, 20], [5, 20])}" stroke="#93a9d1" stroke-width="5" stroke-linecap="round"/></g><g id="tags"></g>`; order = '';
-  hot = m.ps.map((p) => { const id = m.who[p.id], g = document.createElementNS('http://www.w3.org/2000/svg', 'g'), n = g.cloneNode(), t = S.ps[id].name, w = t.length * 7.6 + 14, me = p === m.pilot; g.innerHTML = `<ellipse rx="19" ry="5" fill="#0b1428" opacity=".4"/><g class="who"></g>`; n.innerHTML = `<rect x="${-w / 2}" y="-9" width="${w}" height="18" rx="9" fill="${me ? '#e4f53b' : '#101b33'}" fill-opacity="${me ? 1 : .75}"/><text y="4.5" text-anchor="middle" font-family="Rubik,sans-serif" font-weight="700" font-size="13" fill="${me ? '#101b33' : '#fff'}">${esc(t)}</text>`; $('world').append(g); $('names').append(n); const h = { g, n, ph: 0, rot: 0, id }; turnTo(h, !!p.team, p); return h; });
+  $('court').innerHTML = `${Look.bg}${Look.board(m.score.join(' : '))}<g id="fence" fill="none" stroke="#e8f3f7" stroke-width=".8" opacity="0">${Look.fence}</g><g id="free"></g><g id="marks"></g><g id="shG"></g><g id="world"><g id="netG">${Look.net}</g><g id="ballG"><path id="tail" fill="none" stroke="#e4fb55" stroke-linecap="round" opacity=".45"/><circle id="halo" r="10" fill="#e4fb55" opacity=".2"/><circle id="ball" fill="#dcf53f" stroke="#1b260a" stroke-width="1.2"/></g></g><g id="names"></g><g id="aimG"></g><g id="nearG">${Look.near}</g><g id="tags"></g>`; order = '';
+  hot = m.ps.map((p) => { const id = m.who[p.id], g = document.createElementNS('http://www.w3.org/2000/svg', 'g'), n = g.cloneNode(), t = S.ps[id].name, w = t.length * 7.6 + 14, me = p === m.pilot; g.innerHTML = `<path d="M-14 1Q4 -5 40 10Q48 16 36 16Q4 13 -14 4Z" fill="#050d12" opacity=".3"/><ellipse cy="1.5" rx="17" ry="4" fill="#050d12" opacity=".45"/><g class="who"></g>`; n.innerHTML = `<rect x="${-w / 2}" y="-9" width="${w}" height="18" rx="9" fill="${me ? '#d9f24b' : '#070d10'}" fill-opacity="${me ? 1 : .7}"/><text y="4.5" text-anchor="middle" font-family="Rubik,sans-serif" font-weight="700" font-size="13" fill="${me ? '#10181b' : '#fff'}">${esc(t)}</text>`; $('world').append(g); $('names').append(n); const h = { g, n, ph: R() * 6, rot: 0, id, lean: 0, lx: p.x }; turnTo(h, !!p.team, p); return h; });
 }
 const trail = []; let order = '', rattle = 0, glow = 0;
 // обличчям (front) чи спиною до нас
-function turnTo(h, front, p) { h.front = front; const w = h.g.querySelector('.who'); w.innerHTML = body(h.id, p.team ? '#f4f6fb' : '#ff7b54', front); h.l1 = w.querySelector('.l1'); h.l2 = w.querySelector('.l2'); h.arm = w.querySelector('.arm'); }
+function turnTo(h, front, p) { h.front = front; const w = h.g.querySelector('.who'); w.innerHTML = body(h.id, p.team ? 'them' : 'us', front); Object.assign(h, Look.parts(w)); }
 // перед ударом у своє скло гравець розвертається до скла, а коли м'яч від нього відлетів, повертається назад
 function spin(h, p, dt) {
   p.turn = Math.max(0, (p.turn || 0) - dt); const now = p.turn > 0 || (p === m.pilot && armed && aimAt && aimAt.glass && m.phase === 'fly' && (inRing() || !!m.reachable())), step = dt * 7;
   h.rot = now ? Math.min(1, h.rot + step) : Math.max(0, h.rot - step); const front = h.rot > .5 !== !!p.team; if (front !== h.front) turnTo(h, front, p); return Math.max(.12, Math.abs(Math.cos(h.rot * Math.PI)));
 }
 function draw(dt) {
-  m.ps.forEach((p, i) => { const h = hot[i], q = pr(p.x, p.y); h.ph += dt * (p.v || 0) * 3.4; const thin = spin(h, p, dt); const a = p.v > .4 ? Math.sin(h.ph) * 32 : 0; p.swing = Math.max(0, (p.swing || 0) - dt * 3.2);
-    h.n.setAttribute('transform', `translate(${q.x.toFixed(1)} ${(q.y + 13 * q.k).toFixed(1)}) scale(${q.k.toFixed(3)})`); h.g.setAttribute('transform', `translate(${q.x.toFixed(1)} ${q.y.toFixed(1)}) scale(${(q.k * thin * (p.flip ? -1.02 : 1.02)).toFixed(3)} ${(q.k * 1.02).toFixed(3)})`); h.l1.setAttribute('transform', `rotate(${a.toFixed(1)} -6 -16)`); h.l2.setAttribute('transform', `rotate(${(-a).toFixed(1)} 6 -16)`); h.arm.setAttribute('transform', `rotate(${(-110 * Math.sin(p.swing * Math.PI)).toFixed(1)} 11 -37)`); });
-  const b = m.ball(), q = pr(b.x, b.y, b.z), g = pr(b.x, b.y), B = $('ball'); B.setAttribute('cx', q.x); B.setAttribute('cy', q.y); B.setAttribute('r', (7 + b.z * 1.1) * q.k);
+  m.ps.forEach((p, i) => {
+    const h = hot[i], q = pr(p.x, p.y), run = p.v > .4, k = q.k * Look.SCALE; h.ph += dt * (run ? 3 + p.v * 2.6 : 2.2); const thin = spin(h, p, dt), vx = dt > 0 ? (p.x - h.lx) / dt : 0; h.lx = p.x; h.lean += (clamp(vx * 3, -9, 9) - h.lean) * Math.min(1, dt * 9); p.swing = Math.max(0, (p.swing || 0) - dt * 2.8);
+    h.n.setAttribute('transform', `translate(${q.x.toFixed(1)} ${(q.y + 15 * q.k).toFixed(1)}) scale(${(q.k * .82).toFixed(3)})`); h.g.setAttribute('transform', `translate(${q.x.toFixed(1)} ${q.y.toFixed(1)}) scale(${(k * thin * (p.flip ? -1 : 1)).toFixed(3)} ${k.toFixed(3)})`);
+    Look.pose(h, h.ph, p.v || 0, p.flip ? -h.lean : h.lean, Math.sin(p.swing * Math.PI), h.front, p.flip);
+  });
+  const b = m.ball(), q = pr(b.x, b.y, b.z), g = pr(b.x, b.y), B = $('ball'); B.setAttribute('cx', q.x); B.setAttribute('cy', q.y); B.setAttribute('r', (5.6 + Math.min(5, b.z) * .8) * q.k); $('halo').setAttribute('cx', q.x); $('halo').setAttribute('cy', q.y);
   // тінь на підлозі показує, де м'яч насправді; бліда, коли він зависоко
-  $('shG').innerHTML = `<ellipse cx="${g.x}" cy="${g.y}" rx="${14 * g.k}" ry="${6.5 * g.k}" fill="#0b1428" opacity="${b.z > 2.7 ? .3 : .85}"/>`;
+  $('shG').innerHTML = `<ellipse cx="${g.x}" cy="${g.y}" rx="${10 * g.k}" ry="${5 * g.k}" fill="#050d12" opacity="${b.z > 2.7 ? .3 : .85}"/>`;
   if (m.phase === 'fly' && draw.y !== undefined && (draw.y - 10) * (b.y - 10) < 0) cross = { x: b.x, a: 1 }; draw.y = b.y;
   if (m.phase === 'fly' && m.tr && m.tr.mesh && !m.tr.rang && m.t >= m.tr.mesh) { m.tr.rang = rattle = 1; beep(1900, .05, .1, 'square'); setTimeout(() => beep(1500, .07, .07, 'square'), 45); }
   if (m.phase === 'fly' && b.y > 19.6 && !(m.tr.thud > 0)) { m.tr.thud = 1; glow = 1; } glow = Math.max(0, glow - dt * 3); $('glow').setAttribute('opacity', (glow * .35).toFixed(2)); // м'яч торкнувся нашого скла
-  rattle = Math.max(0, rattle - dt * 2.5); $('fence').setAttribute('transform', `translate(${(Math.sin(rattle * 45) * rattle * 4).toFixed(1)} 0)`);
+  rattle = Math.max(0, rattle - dt * 2.5); $('fence').setAttribute('opacity', (rattle * .8).toFixed(2)); $('fence').setAttribute('transform', `translate(${(Math.sin(rattle * 45) * rattle * 4).toFixed(1)} 0)`);
   if (cross && (cross.a -= dt * 3) <= 0) cross = null; shake = Math.max(0, shake - dt * 2); $('netG').setAttribute('transform', `translate(0 ${(Math.sin(shake * 40) * shake * 5).toFixed(1)})`);
   // хто ближче до нас, той малюється зверху: гравці, сітка й м'яч разом
   const items = [...m.ps.map((p, i) => [p.y, hot[i].g, i]), [10, $('netG'), 'n'], [b.y, $('ballG'), 'b']].sort((a, c) => a[0] - c[0]), key = items.map((i) => i[2]).join(''); if (key !== order) { order = key; for (const i of items) $('world').append(i[1]); }
-  trail.push([q.x, q.y]); if (trail.length > 9) trail.shift(); $('tail').setAttribute('d', m.phase === 'fly' ? 'M' + trail.map((t) => t[0].toFixed(1) + ' ' + t[1].toFixed(1)).join('L') : ''); $('tail').setAttribute('stroke-width', m.type === 'smash' ? 9 : 5); $('tail').setAttribute('stroke', m.type === 'smash' ? '#ff7b54' : '#e4f53b');
-  tags = tags.filter((t) => (t.life -= dt) > 0); $('tags').innerHTML = tags.map((t) => { const w = t.text.length * 8.4 + 18, P = pr(t.p.x, t.p.y, 2.5), x = clamp(P.x, w / 2 + 4, 386 - w / 2); return `<g transform="translate(${x} ${P.y})"><rect x="${-w / 2}" y="-15" width="${w}" height="24" rx="12" fill="${t.p.team ? '#fff' : '#e4f53b'}"/><text y="2" text-anchor="middle" font-family="Rubik,sans-serif" font-weight="700" font-size="14" fill="#101b33">${t.text}</text></g>`; }).join('');
+  trail.push([q.x, q.y]); if (trail.length > 9) trail.shift(); $('tail').setAttribute('d', m.phase === 'fly' ? 'M' + trail.map((t) => t[0].toFixed(1) + ' ' + t[1].toFixed(1)).join('L') : ''); $('tail').setAttribute('stroke-width', m.type === 'smash' ? 9 : 5); $('tail').setAttribute('stroke', m.type === 'smash' ? '#ea7352' : '#d9f24b');
+  tags = tags.filter((t) => (t.life -= dt) > 0); $('tags').innerHTML = tags.map((t) => { const w = t.text.length * 8.4 + 18, P = pr(t.p.x, t.p.y), x = clamp(P.x, w / 2 + 24, 366 - w / 2); P.y -= 106 * P.k; return `<g transform="translate(${x} ${P.y})"><rect x="${-w / 2}" y="-15" width="${w}" height="24" rx="12" fill="${t.p.team ? '#fff' : '#d9f24b'}"/><text y="2" text-anchor="middle" font-family="Rubik,sans-serif" font-weight="700" font-size="14" fill="#10181b">${t.text}</text></g>`; }).join('');
 }
-const label = (x, y, t) => `<text x="${clamp(x, 60, 330)}" y="${y}" text-anchor="middle" font-family="Rubik,sans-serif" font-weight="700" font-size="18" fill="#fff" stroke="#101b33" stroke-width="6" paint-order="stroke">${t}</text>`;
+const label = (x, y, t) => `<text x="${clamp(x, 78, 312)}" y="${y}" text-anchor="middle" font-family="Rubik,sans-serif" font-weight="700" font-size="18" fill="#fff" stroke="#10181b" stroke-width="6" paint-order="stroke">${t}</text>`;
 // усе про твого гравця: де він дістає, куди біжить, де чекати на м'яч
 const oval = (x, y, R, at) => { const c = pr(x, y), ry = (pr(x, y + R).y - pr(x, y - R).y) / 2; return `<ellipse cx="${c.x}" cy="${c.y}" rx="${R / 5 * HW * c.k}" ry="${ry}" ${at}/>`; };
 const aimR = (T) => .55 * m.pilot.acc * (T && T.glass ? 1.35 : 1); // радіус кола точності в метрах: м'яч падає в будь-яку його точку
@@ -212,14 +200,14 @@ const stand = () => m.mine && m.guide && m.phase === 'fly' && m.last.team ? m.gu
 const inRing = () => { const c = stand(); return !!c && Math.hypot(m.pilot.x - c.x, m.pilot.y - c.y) <= m.pilot.reach - .08; };
 function drawPilot() {
   const me = m.pilot, c = !hold && stand(), ok = inRing(), got = hold || !!m.reachable();
-  let h = oval(me.x, me.y, me.reach + (me.extra || 0), `fill="#e4f53b" fill-opacity="${got ? .6 : ok ? .3 : .12}" stroke="#e4f53b" stroke-width="${got ? 5 : 3}"`);
-  if (c) { const k = pr(c.x, c.y), w = 9 * k.k; h += `<path d="M${k.x - w} ${k.y - w * .6}L${k.x + w} ${k.y + w * .6}M${k.x + w} ${k.y - w * .6}L${k.x - w} ${k.y + w * .6}" stroke="#101b33" stroke-width="7" stroke-linecap="round"/><path d="M${k.x - w} ${k.y - w * .6}L${k.x + w} ${k.y + w * .6}M${k.x + w} ${k.y - w * .6}L${k.x - w} ${k.y + w * .6}" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>`; }
-  if (!serving()) srv = null; const T = serving() ? srv || C.box(-m.sSide, 1, -m.sSide * 2.5, 3.5) : hold || armed ? aimAt : (sw && m.mine && swipeAim()) || (m.phase !== 'ready' && sent); if (serving()) h += `<polygon points="${poly([0, 3], [-m.sSide * 5, 3], [-m.sSide * 5, 10], [0, 10])}" fill="#e4f53b" fill-opacity=".22"/>`; if (T) { h += oval(T.x, T.y, aimR(T), 'fill="#ff7b54" fill-opacity=".55" stroke="#fff" stroke-width="3"') + oval(T.x, T.y, .12, 'fill="#fff"'); }
+  let h = oval(me.x, me.y, me.reach + (me.extra || 0), `fill="#d9f24b" fill-opacity="${got ? .6 : ok ? .3 : .12}" stroke="#d9f24b" stroke-width="${got ? 5 : 3}"`);
+  if (c) { const k = pr(c.x, c.y), w = 9 * k.k; h += `<path d="M${k.x - w} ${k.y - w * .6}L${k.x + w} ${k.y + w * .6}M${k.x + w} ${k.y - w * .6}L${k.x - w} ${k.y + w * .6}" stroke="#10181b" stroke-width="7" stroke-linecap="round"/><path d="M${k.x - w} ${k.y - w * .6}L${k.x + w} ${k.y + w * .6}M${k.x + w} ${k.y - w * .6}L${k.x - w} ${k.y + w * .6}" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>`; }
+  if (!serving()) srv = null; const T = serving() ? srv || C.box(-m.sSide, 1, -m.sSide * 2.5, 3.5) : hold || armed ? aimAt : (sw && m.mine && swipeAim()) || (m.phase !== 'ready' && sent); if (serving()) h += `<polygon points="${poly([0, 3], [-m.sSide * 5, 3], [-m.sSide * 5, 10], [0, 10])}" fill="#d9f24b" fill-opacity=".22"/>`; if (T) { h += oval(T.x, T.y, aimR(T), 'fill="#ea7352" fill-opacity=".55" stroke="#fff" stroke-width="3"') + oval(T.x, T.y, .12, 'fill="#fff"'); }
   $('marks').innerHTML = h; let a = '';
-  const tg = pr(me.x, me.y, 2.25); if (m.phase !== 'over') a += `<g transform="translate(${tg.x} ${tg.y})"><path d="M-8 -6H8L0 5z" fill="#e4f53b" stroke="#101b33" stroke-width="2"/></g>`;
+  const tg = pr(me.x, me.y); tg.y -= 104 * tg.k; if (m.phase !== 'over') a += `<g transform="translate(${tg.x} ${tg.y})"><path d="M-8 -6H8L0 5z" fill="#d9f24b" stroke="#10181b" stroke-width="2"/></g>`;
     if (sw && T) a += label(pr(T.x, T.y).x, pr(T.x, T.y).y - 22, T.name || '');
   if (hold && aimAt) { const c = m.pilotContact(); if (c) { const sh = C.shot(c.p, c.from, aimAt, 1, m.team(1)), tr = C.path(c.from, aimAt, sh.T), t = pr(aimAt.x, aimAt.y); a += `<path d="M${tr.pts.filter((o) => !o.b).map((o) => s2(o.x, o.y, o.z)).join('L')}" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="3 9" stroke-linecap="round"/>`; } }
-  if (cross) { const k = pr(cross.x, 10, .95); a += `<path d="M${k.x - 26} ${k.y}H${k.x + 26}" stroke="#e4f53b" stroke-width="7" stroke-linecap="round" opacity="${cross.a}"/>`; }
+  if (cross) { const k = pr(cross.x, 10, .62); a += `<path d="M${k.x - 26} ${k.y}H${k.x + 26}" stroke="#d9f24b" stroke-width="7" stroke-linecap="round" opacity="${cross.a}"/>`; }
   $('aimG').innerHTML = a;
 }
 function beep(f, d = .07, v = .16, type = 'triangle') { try { actx ||= new AudioContext(); const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime; o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * .55, t + d); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g).connect(actx.destination); o.start(); o.stop(t + d); } catch {} }
@@ -230,10 +218,10 @@ const say = (t = '', c = '') => { if ($('say').textContent !== t) $('say').textC
 const show = (id) => { for (const v of ['home', 'lobby', 'room', 'build', 'game', 'table']) $(v).hidden = v !== id; scrollTo(0, 0); };
 const save = () => { if (!link) mem.put('padel-cup-1', S); };
 const toast = (t, ms = 3500) => { $('toast').textContent = t; $('toast').hidden = !t; clearTimeout(toast.t); if (t && ms) toast.t = setTimeout(() => ($('toast').hidden = true), ms); };
-const face = (i, c) => `<svg viewBox="-34 -80 84 62" aria-hidden="true">${body(i, c, true)}</svg>`;
+const face = (i) => `<svg viewBox="-34 -98 68 50" aria-hidden="true">${body(i, 'them', true)}</svg>`;
 function home() { m = m2 = null; ME = 0; const old = mem.get('padel-cup-1'); $('resume').hidden = !old; $('resume').onclick = () => { S = old; S.phase === 'build' ? build() : table(); }; show('home'); }
 // ---------- чутливість: 1 довгий рух пальця, 5 короткий ----------
-const SENS = [.66, .82, 1, 1.25, 1.6], gain = (k) => SENS[set[k] - 1] || 1;
+const SENS = [.4, .64, 1, 1.6, 2.5], gain = (k) => SENS[set[k] - 1] || 1;
 function sens() { document.querySelectorAll('.sens').forEach((el) => { el.innerHTML = [['swS', set.hit ? 'Чутливість свайпу' : 'Чутливість удару'], ['joyS', 'Чутливість джойстика']].map(([k, t]) => `<p>${t}</p><div class="opt" data-k="${k}">${SENS.map((_, i) => `<button aria-label="${t}: ${i + 1} з 5" aria-pressed="${set[k] === i + 1}">${i + 1}</button>`).join('')}</div>`).join('') + '<div class="row"><span>1: довший рух пальця</span><span>5: коротший</span></div>'; el.querySelectorAll('.opt').forEach((o) => [...o.children].forEach((b, i) => (b.onclick = () => { set[o.dataset.k] = i + 1; mem.put('padel-cup-set', set); sens(); }))); }); }
 $('tune').onclick = () => { sens(); $('sensP').textContent = m && m.net ? 'Гра з друзями не зупиняється' : 'Гра на паузі'; $('sens').hidden = false; };
 $('tuned').onclick = () => ($('sens').hidden = true);
@@ -244,7 +232,7 @@ const OPT = {
 };
 function lobby() {
   for (const k in OPT) { $('o-' + k).innerHTML = OPT[k].map(([v, t], i) => `<button id="${k}-${i}" aria-pressed="${set[k] === v}">${t}</button>`).join(''); [...$('o-' + k).children].forEach((b, i) => (b.onclick = () => { set[k] = OPT[k][i][0]; lobby(); $(k + '-' + i).focus({ preventScroll: true }); })); }
-  $('seats').innerHTML = NAMES.slice(0, set.n).map((n, i) => `<div class="seat ${i ? '' : 'you'}">${face(i, i ? '#f4f6fb' : '#fff')}${esc(i ? n : set.name || n)}<small>${i ? 'бот' : 'готовий'}</small></div>`).join('');
+  $('seats').innerHTML = NAMES.slice(0, set.n).map((n, i) => `<div class="seat ${i ? '' : 'you'}">${face(i, i ? '#eef1f0' : '#fff')}${esc(i ? n : set.name || n)}<small>${i ? 'бот' : 'готовий'}</small></div>`).join('');
   $('hitTip').textContent = set.hit ? 'Куди свайпнув, туди й летить. Короткий: одразу за сітку. Середній: сильний удар. Довгий: лоб до заднього скла. Свайп униз: за задньою лінією удар через своє скло, перед нею легкий удар одразу за сітку. М’яч над головою: будь-який не довгий свайп угору буде смешем.' : 'Затисни «Удар» і тягни палець: коло на їхній половині їде за ним.';
   sens(); $('o-pause').hidden = $('o-pause').previousElementSibling.hidden = !!set.hit || !!doorGo;
   if (!doorGo) $('len').textContent = `Приблизно ${Math.round(U.rounds(set.n) * set.pts * 18 / 60 + U.rounds(set.n) * .4)} хв. Кожен зіграє з кожним у парі.`;
@@ -265,7 +253,7 @@ function build() {
   $('stats').innerHTML = U.KEYS.map((k) => { const o = U.STAT[k]; return `<div class="stat"><button id="m-${k}" data-k="${k}" data-d="-1" aria-label="Забрати очко: ${o.name}" ${lv[k] > S.floor[k] ? '' : 'disabled'}>−</button><div><b>${o.name}: ${lv[k]}</b><p>${o.text}</p><div class="bars">${[1, 2, 3, 4, 5, 6].map((i) => `<i class="${i > lv[k] ? '' : i > S.floor[k] ? 'new' : 'on'}"></i>`).join('')}</div></div><button class="plus" id="p-${k}" data-k="${k}" data-d="1" aria-label="Додати очко: ${o.name}" ${S.free && lv[k] < U.MAX ? '' : 'disabled'}>+</button></div>`; }).join('');
   const wait = S.free && room; $('ready').disabled = !!wait; $('ready').textContent = wait ? 'Розкидай усі очки' : `На корт, раунд ${S.round + 1} з ${U.rounds(S.n)}`;
   const f = 27, a = U.val('spd', lv.spd) * f, b = U.val('acc', lv.acc) * f;
-  $('field').innerHTML = `<rect width="390" height="230" fill="#2468d6"/><path d="M0 28H390M0 206H390M195 0V230" stroke="#fff" stroke-width="3" opacity=".55"/><ellipse cx="98" cy="164" rx="${a * 1.35}" ry="${a * .95}" fill="#e4f53b" fill-opacity=".35" stroke="#e4f53b" stroke-width="4"/><g transform="translate(98 172) scale(1.5)">${body(ME, '#ff7b54', true)}</g><ellipse cx="300" cy="104" rx="${b * 1.35}" ry="${b * .95}" fill="#ff7b54" fill-opacity=".6" stroke="#fff" stroke-width="3"/><circle cx="300" cy="104" r="3" fill="#fff"/><circle id="demo" r="8" fill="#e4f53b" stroke="#101b33" stroke-width="2"/><text x="98" y="221" text-anchor="middle" font-family="Rubik,sans-serif" font-weight="700" font-size="14" fill="#fff">дістанеш м’яч</text><text x="300" y="221" text-anchor="middle" font-family="Rubik,sans-serif" font-weight="700" font-size="14" fill="#fff">сюди впаде удар</text>`;
+  $('field').innerHTML = `<rect width="390" height="230" fill="#566f80"/><path d="M0 206H390V230H0Z" fill="#6d3335"/><path d="M0 28H390M0 206H390M195 0V230" stroke="#fff" stroke-width="3" opacity=".55"/><ellipse cx="98" cy="164" rx="${a * 1.35}" ry="${a * .95}" fill="#d9f24b" fill-opacity=".35" stroke="#d9f24b" stroke-width="4"/><g transform="translate(98 176) scale(1.4)">${body(ME, 'us', true)}</g><ellipse cx="300" cy="104" rx="${b * 1.35}" ry="${b * .95}" fill="#ea7352" fill-opacity=".6" stroke="#fff" stroke-width="3"/><circle cx="300" cy="104" r="3" fill="#fff"/><circle id="demo" r="8" fill="#d9f24b" stroke="#10181b" stroke-width="2"/><text x="98" y="221" text-anchor="middle" font-family="Rubik,sans-serif" font-weight="700" font-size="14" fill="#fff">дістанеш м’яч</text><text x="300" y="221" text-anchor="middle" font-family="Rubik,sans-serif" font-weight="700" font-size="14" fill="#fff">сюди впаде удар</text>`;
   if (link) { const w = S.ps.filter((p) => !p.bot && p.on && !p.ready && p.id !== ME).map((p) => p.name), me = S.ps[ME]; if (me.ready) { $('ready').disabled = true; $('ready').textContent = w.length ? `Чекаємо: ${w.join(', ')}` : 'Починаємо…'; document.querySelectorAll('#stats button').forEach((x) => (x.disabled = true)); } }
   build.r = b; if ($('build').hidden) show('build');
 }
@@ -283,7 +271,7 @@ function begin() {
   aimAt = joy = hitId = sent = aimId = drag = cross = sw = null; armed = wasNear = false; hold = 0; tags = []; trail.length = 0; keys = {}; draw.y = undefined;
   drawCourt(); score(); show('game'); $('game').classList.add('play'); rest(); say(`Ти + ${S.ps[mate].name}`);
 }
-const score = () => { $('sc').textContent = m.score.join(' : '); $('lvl').innerHTML = `Раунд ${S.round + 1} з ${U.rounds(S.n)}<br>${m2 ? `Корт 2: ${m2.score.join(':')}` : m.other ? `Інший корт: ${m.other.join(':')}` : `До ${S.pts} очок`}`; };
+const score = () => { $('sc').textContent = m.score.join(' : '); if ($('led')) $('led').textContent = m.score.join(' : '); $('lvl').innerHTML = `Раунд ${S.round + 1} з ${U.rounds(S.n)}<br>${m2 ? `Корт 2: ${m2.score.join(':')}` : m.other ? `Інший корт: ${m.other.join(':')}` : `До ${S.pts} очок`}`; };
 $('back').onclick = () => { if (link) return quit(); S.phase = 'build'; save(); home(); };
 // «Удар» можна натиснути, щойно м'яч летить до тебе
 const canArm = () => m && m.phase === 'fly' && !hold && !armed && m.last.team && !m.tr.fault && (m.mine || m.reachable());
@@ -329,7 +317,7 @@ function events() {
 const spot = (e) => { const M = $('court').getScreenCTM().inverse(), q = new DOMPoint(e.clientX, e.clientY).matrixTransform(M); return inv(q.x, q.y); };
 // джойстик і «Удар» плавають: стають там, де торкнувся палець. Кожен має свою половину екрана
 const put = (id, x, y) => { $(id).style.left = x + 'px'; $(id).style.top = y + 'px'; };
-const rest = (w) => { $('hit').innerHTML = set.hit ? 'Свайп<br>сюди' : 'Удар'; $('hit').classList.toggle('sw', !!set.hit); const g = $('game'), W2 = g.clientWidth, y = g.clientHeight - $('pad').clientHeight + 58; /* якнайвище від нижнього краю: свайп униз біля нього iOS забирає собі */ if (w !== 'hit') { put('joy', joyR ? W2 - 78 : 78, y); $('joy').className = ''; $('joy').firstChild.style.transform = ''; } if (w !== 'joy') put('hit', joyR ? 78 : W2 - 78, y); };
+const rest = (w) => { $('hit').innerHTML = set.hit ? '<span>Свайп<br>сюди</span>' : 'Удар'; $('hit').classList.toggle('sw', !!set.hit); const g = $('game'), W2 = g.clientWidth, y = g.clientHeight - $('pad').clientHeight + 58; /* якнайвище від нижнього краю: свайп униз біля нього iOS забирає собі */ if (w !== 'hit') { put('joy', joyR ? W2 - 78 : 78, y); $('joy').className = ''; $('joy').firstChild.style.transform = ''; } if (w !== 'joy') put('hit', joyR ? 78 : W2 - 78, y); };
 function steer(e) { const JR = 46 / gain('joyS'); let dx = e.x - joy.x, dy = e.y - joy.y; const d = Math.hypot(dx, dy); if (d > JR * 1.5) { joy.x = e.x - dx / d * JR * 1.5; joy.y = e.y - dy / d * JR * 1.5; dx = e.x - joy.x; dy = e.y - joy.y; put('joy', joy.x, joy.y); } const c = Math.min(d, JR) / (d || 1); joy.dx = dx * c / JR; joy.dy = dy * c / JR; $('joy').firstChild.style.transform = `translate(${dx * c}px,${dy * c}px)`; }
 const local = (e) => { const b = $('game').getBoundingClientRect(); return { x: e.clientX - b.left, y: e.clientY - b.top, w: b.width }; };
 // iOS: без цього на подвійний дотик чи довге натискання вилазить лупа для тексту
@@ -358,7 +346,7 @@ function swipeAim() {
 }
 function swipeDraw() {
   const t = $('trace'); if (!sw) { t.hidden = true; return; } const dx = sw.x - sw.x0, dy = sw.y - sw.y0, len = Math.min(Math.hypot(dx, dy), full() / gain('swS') * 1.15), a = swipeAim();
-  t.hidden = len < 8; t.style.width = len + 'px'; t.style.transform = `translate(${sw.x0}px,${sw.y0}px) rotate(${Math.atan2(dy, dx)}rad)`; t.style.background = a && a.lob ? '#ff7b54' : a && a.back ? '#fff' : '#e4f53b';
+  t.hidden = len < 8; t.style.width = len + 'px'; t.style.transform = `translate(${sw.x0}px,${sw.y0}px) rotate(${Math.atan2(dy, dx)}rad)`; t.style.background = a && a.lob ? '#ea7352' : a && a.back ? '#fff' : '#d9f24b';
 }
 // палець відпустили (або м'яч уже тікає з кола): удар прийнято
 function swipeDone(forced) {
@@ -434,7 +422,7 @@ function sync() {
 }
 function lounge() {
   const d = room, boss = host(), n = Math.max(d.n, d.ps.length);
-  $('rSeats').innerHTML = [...Array(n)].map((_, i) => { const p = d.ps[i]; return p ? `<div class="seat ${p.id === d.me ? 'you' : p.on ? '' : 'off'}">${face(i, p.id === d.me ? '#fff' : '#f4f6fb')}${esc(p.name)}<small>${!p.on ? 'не в мережі' : p.id === d.host ? 'господар' : 'у лобі'}</small></div>` : `<div class="seat" style="opacity:.55"><div style="height:58px;display:grid;place-items:center;font-size:26px">+</div>Вільно<small>буде бот</small></div>`; }).join('');
+  $('rSeats').innerHTML = [...Array(n)].map((_, i) => { const p = d.ps[i]; return p ? `<div class="seat ${p.id === d.me ? 'you' : p.on ? '' : 'off'}">${face(i, p.id === d.me ? '#fff' : '#eef1f0')}${esc(p.name)}<small>${!p.on ? 'не в мережі' : p.id === d.host ? 'господар' : 'у лобі'}</small></div>` : `<div class="seat" style="opacity:.55"><div style="height:58px;display:grid;place-items:center;font-size:26px">+</div>Вільно<small>буде бот</small></div>`; }).join('');
   $('link').textContent = url().replace(/^https?:\/\//, ''); $('hostSet').hidden = !boss; $('hostSet').style.display = boss ? 'grid' : 'none';
   if (boss) for (const k of ['n', 'pts', 'skill']) { $('q-' + k).innerHTML = OPT[k].map(([v, t], i) => `<button id="q${k}-${i}" aria-pressed="${d[k] === v}" ${k === 'n' && v < d.ps.length ? 'disabled' : ''}>${t}</button>`).join(''); [...$('q-' + k).children].forEach((b, i) => (b.onclick = () => link.send({ k: 'set', n: d.n, pts: d.pts, skill: d.skill, [k]: OPT[k][i][0] }))); }
   const on = d.ps.filter((p) => p.on).length; $('rInfo').textContent = boss ? (on > 1 ? `Живих гравців: ${on}` : 'Поки ти сам. Можна почати й з ботами.') : `Місць: ${d.n}, очок у раунді: ${d.pts}. Почне ${d.ps[d.host] ? d.ps[d.host].name : 'господар'}.`;
@@ -457,8 +445,8 @@ function online(dt) {
 }
 setInterval(() => { if (link && S && S.phase === 'build' && !$('build').hidden) { const l = Math.max(0, Math.ceil((S.until - performance.now()) / 1000)); if (l <= 20) $('bL').textContent = `Залишилось ${l} с`; } }, 500);
 addEventListener('visibilitychange', () => { if (!document.hidden && link) link.ping(); });
-const who = (i, x, y, s, c, f) => `<g transform="translate(${x} ${y}) scale(${s})">${body(i, c, f)}</g>`;
-$('art').innerHTML = `<path d="M70 26H330L400 210H0z" fill="#2b72e4"/><path d="M70 26H330V0H70z" fill="#7fb0ff" opacity=".35"/><path d="M135 0V26M200 0V26M265 0V26M70 26H330L400 210H0z" stroke="#bfd6ff" stroke-width="2.5" fill="none"/><path d="M200 26V210" stroke="#fff" stroke-width="3"/>${who(2, 130, 74, .85, '#f4f6fb', true)}${who(4, 262, 78, .85, '#f4f6fb', true)}<path d="M36 92H364V112H36z" fill="#0b1428" opacity=".45"/><path d="M36 92H364" stroke="#fff" stroke-width="4"/><path d="M36 88V116M364 88V116" stroke="#e4f53b" stroke-width="5"/><ellipse cx="96" cy="192" rx="56" ry="17" fill="#e4f53b" opacity=".45"/>${who(0, 96, 194, 1.45, '#ff7b54', false)}${who(1, 288, 194, 1.45, '#ff7b54', false)}<path d="M150 118Q200 20 256 60" stroke="#e4f53b" stroke-width="4" stroke-dasharray="2 10" stroke-linecap="round" fill="none"/><circle cx="150" cy="118" r="9" fill="#e4f53b" stroke="#101b33" stroke-width="2"/>`;
+{ const man = (i, x, y, t, f) => { const q = pr(x, y); return `<g transform="translate(${q.x} ${q.y}) scale(${q.k * Look.SCALE})"><ellipse cy="1.5" rx="17" ry="4" fill="#050d12" opacity=".5"/>${body(i, t, f)}</g>`; }, q = pr(.4, 9, 1.6);
+$('art').innerHTML = `${Look.bg}${man(2, -2.3, 6.8, 'them', true)}${man(4, 2.4, 7.4, 'them', true)}${Look.net}<circle cx="${q.x}" cy="${q.y}" r="12" fill="#e4fb55" opacity=".25"/><circle cx="${q.x}" cy="${q.y}" r="6.500" fill="#dcf53f"/>${man(1, -2.6, 12, 'us', false)}${man(0, 2.3, 12.5, 'us', false)}`; }
 requestAnimationFrame(frame); home(); { const c = (new URLSearchParams(location.search).get('t') || '').toUpperCase(); if (/^[A-Z2-9]{5}$/.test(c)) { if (set.name && mem.get('padel-last') === c) connect(c); else door(() => { mem.put('padel-last', c); connect(c); }, 'Тебе кличуть у гру'); } }
 }
 </script>
