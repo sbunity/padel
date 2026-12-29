@@ -1,0 +1,14 @@
+// Подача, що після відскоку торкнулась бокової сітки, і смеш біля сітки. Запуск: node test/rules.js
+const { Arena } = require('../src/arena.js'), { Court: C } = require('../public/engine.js'), { Cup: U } = require('../public/cup.js'); let bad = 0; const lv = { pow: 2, acc: 1, spd: 3 };
+// людина подає коротко й по діагоналі; решта стоїть
+const st = {}; for (const [name, x, d] of [['коротко вбік', 4.4, 2], ['без вибору', 2.2, 5], ['глибоко вбік', 4.4, 6.4], ['ближче до центру', .8, 4]]) { let first = 0, second = 0, pts = 0, n = 0;
+  for (let g = 0; g < 150; g++) { const m = new Arena({ sum: 4, human: [true, true, true, true], each: [0, 1, 2, 3].map(() => U.human(lv)) }); let k = 0, was = [0, 0], srv = null;
+    while (m.phase !== 'over' && k++ < 60000) { if (m.phase === 'ready') { m.ps.forEach((p) => { p.x = p.tx; p.y = p.ty; }); m.serveTo(-m.sSide * x, C.side(1 - m.server.team, d), true); } m.step(1 / 60);
+      for (const e of m.ev.splice(0)) { if (e.e === 'hit') { n++; } if (e.e === 'fault') { first++; srv = [m.server.id, m.sSide]; if (m.score.join() !== was.join()) bad++; } if (e.e === 'next' && srv) { if (!m.second || m.server.id !== srv[0] || m.sSide !== srv[1]) bad++; srv = null; } else if (e.e === 'next' && m.second) bad++; if (e.e === 'point') { pts++; was = [...m.score]; if (e.why === 'mesh') { second++; if (e.w === m.last.team || !m.second) bad++; } } } } }
+  if (name === 'без вибору' && first / n > .08) bad++; st[name] = `${Math.round((first + second) / n * 100)}%`; }
+// боти: як часто їхня подача зачіпає сітку
+let bs = 0, bf = 0; for (let g = 0; g < 200; g++) { const m = new Arena({ sum: 16, human: [], each: [0, 1, 2, 3].map(() => U.bot(lv, 1)) }); let k = 0; while (m.phase !== 'over' && k++ < 60000) { m.step(1 / 60); for (const e of m.ev.splice(0)) { if (e.e === 'hit' && e.type === 'serve') bs++; if (e.e === 'fault' || e.why === 'mesh') bf++; } } if (m.phase !== 'over') bad++; }
+// довгий свайп: над головою біля сітки смеш, здалеку або внизу лоб
+const hit = (y, z, lob) => { const m = new C.Match({ to: 7, each: [0, 1, 2, 3].map(() => U.bot(lv, 0)), pilot: 1, pilotStats: U.human(lv) }), p = m.pilot; m.server = m.ps[2]; m.launch(m.ps[2], { x: 0, y: 4, z: 1 }, { x: 2, y: y + 1 }, { type: 'drive', T: 1 }); p.x = 2; p.y = y; m.plan = { p, t: 0, slack: 1, pos: { x: 2.2, y, z }, q: 1 }; m.aimed = { x: 1, y: 1.4, lob, flat: !lob }; m.strike(); return m; };
+const res = []; for (const [y, z, want] of [[12, 2.2, 'smash'], [14.5, 1.6, 'smash'], [12, 1, 'lob'], [15.5, 2.2, 'lob'], [18, 2.2, 'lob']]) { let out = 0; for (let i = 0; i < 300; i++) { const m = hit(y, z, true); if (m.type !== want) bad++; if (m.tr.fault) out++; } res.push(`${y - 10} м, висота ${z}: ${want}, повз ${Math.round(out / 3)}%`); if (out > 75) bad++; }
+console.log('подача в бокову сітку', st, `боти ${bf}/${bs};`, res.join('; '), bad ? 'ПОМИЛКА ' + bad : 'гаразд'); if (bad) process.exitCode = 1;

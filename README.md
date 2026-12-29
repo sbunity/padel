@@ -11,7 +11,7 @@
 - `src/room.js` – лобі, прокачка, раунди
 - `src/worker.js` – Cloudflare, кожне лобі у своєму Durable Object
 
-Тести: `node test/schedule.js` і `node test/room.js`, `node test/swipe.js`, `node test/glass.js`, `node test/mesh.js`, `node test/serve.js`.
+Тести: `node test/schedule.js` і `node test/room.js`, `node test/swipe.js`, `node test/glass.js`, `node test/mesh.js`, `node test/serve.js`, `node test/rules.js`.
 Вигляд: `public/look.js` (камера, гравці), фон зали `public/arena.webp` малює `python3 art/arena.py`.
 
 Локально: `npx wrangler dev`. Кожен push у `main` викладається на Cloudflare.
@@ -21,3 +21,5 @@
 - Гравці в грі: кадри `public/men/*.webp`, зняті з 3D-фігурок. Щоб перезняти: `NM=<node_modules з three та esbuild> python3 art/3d/build.py`.
 - Скло 3 м, із сіткою 4 м, як на справжньому корті (`art/arena.js` і `public/look.js` мають однакові F, G, M та розтяг висоти 1.35).
 - Тренування: `ALL`, `drill`, `tutorPace`, `tutorEvent` у `public/index.html`; тай-брейк це `new Court.Match({ tie: true, to: 7, score: [5, 5] })`.
+- Гравці й м'яч малюються на двох шарах canvas (`Look.layer`), корт, сітка й написи лишаються в SVG під ними, між ними і над ними.
+- Подача, що після відскоку торкнулась бокової сітки, це помилка: перша дає другу спробу, друга віддає очко (`Match.ended`).

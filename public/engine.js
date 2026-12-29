@@ -35,9 +35,14 @@
     }
     return { pts, land, glass, mesh, end: t };
   }
+  // чи зачепить така подача бокову сітку після відскоку (якщо летить точно в ціль)
+  const risky = (f, to) => { const a = { x: f.x, y: f.y, z: 1 }; return !!path(a, to, clear(a, to, 1.05), false).mesh; };
   function netZ(from, to, T) { const u = (N - from.y) / (to.y - from.y), t = u * T; return from.z + ((g * T * T / 2 - from.z) / T) * t - g * t * t / 2; }
 
   const at = (tr, t) => { const i = clamp(Math.floor(t / DT), 0, tr.pts.length - 1), a = tr.pts[i], b = tr.pts[Math.min(i + 1, tr.pts.length - 1)], f = clamp((t - a.t) / DT, 0, 1); return { x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f, z: a.z + (b.z - a.z) * f, b: a.b }; };
+
+  // м'яч над головою? Біля сітки (передня половина свого боку) вистачає і трохи нижчого
+  const over = (z, d) => z > 1.75 || (z > 1.5 && d < 5);
 
   // Хто й де встигне до м'яча. t0: скільки м'яч уже летить
   function plan(tr, ps, t0 = 0, mul = 1) {
@@ -89,7 +94,7 @@
     team(t) { return this.ps.filter((p) => p.team === t); }
     mul(t) { return this.fx[t].dash > this.clock ? 1.7 : 1; }
     next() {
-      const s = this.serve % 2, right = Math.floor(this.serve / 2) % 2; this.phase = 'ready'; this.wait = 0.9; this.hold = 0.8; this.sAim = null; this.sGo = false; this.hits = 0; this.aimed = null; this.plan = null; this.tr = null;
+      this.second = !!this.again; this.again = false; const s = this.serve % 2, right = Math.floor(this.serve / 2) % 2; this.phase = 'ready'; this.wait = 0.9; this.hold = 0.8; this.sAim = null; this.sGo = false; this.hits = 0; this.aimed = null; this.plan = null; this.tr = null;
       const A = this.team(s), B = this.team(1 - s), sx = right ? 2.3 : -2.3; this.server = A[right];
       A[0].tx = -2.4; A[1].tx = 2.4; A[right].ty = side(s, 7.4); this.sSide = right ? 1 : -1; A[1 - right].ty = side(s, 3);
       B[0].tx = -2.5; B[1].tx = 2.5; B.forEach((p) => p.ty = side(1 - s, 7.4)); this.sTo = { x: -sx * 0.95, y: side(1 - s, 5.6) };
@@ -107,7 +112,7 @@
     }
     begin() {
       const p = this.server, t = 1 - p.team; this.last = p; const f = { x: p.x, y: p.y, z: 1 }; let to = this.sTo;
-      if (this.human(p)) { const c = this.sAim || box(-this.sSide, t, -this.sSide * 2.5, 3.5), a = this.rnd() * 6.283, k = Math.sqrt(this.rnd()) * spread(p, 1), g = -this.sSide; to = { x: g * clamp((c.x + Math.cos(a) * k) * g, 0.15, 4.7), y: side(t, clamp(Math.abs(c.y + Math.sin(a) * k - N), 1, 6.85)) }; }
+      if (this.human(p)) { const c = this.sAim || box(-this.sSide, t, -this.sSide * 2.2, 5), a = this.rnd() * 6.283, k = Math.sqrt(this.rnd()) * spread(p, 1), g = -this.sSide; to = { x: g * clamp((c.x + Math.cos(a) * k) * g, 0.15, 4.7), y: side(t, clamp(Math.abs(c.y + Math.sin(a) * k - N), 1, 6.85)) }; }
       this.launch(p, f, to, { type: 'serve', T: clear(f, to, 1.05) });
     }
     setPath(from, to, T, net, w, j, type) {
@@ -142,13 +147,20 @@
       other.tx = run.pos.x < other.x ? Math.max(1.6, 2.4 + Math.min(0, run.pos.x * 0.2)) : Math.min(-1.6, -2.4 + Math.max(0, run.pos.x * 0.2)); if (Math.abs(other.x - run.p.tx) < 1 ) other.tx = -Math.sign(run.pos.x || 1) * 2.2;
       other.ty = side(other.team, clamp(Math.abs(run.pos.y - N), 3, 7.5));
     }
+    // чи скінчився м'яч. Подача після відскоку в квадраті не може торкнутись бокової сітки. Помилка на першій подачі дає другу
+    ended() {
+      const sv = this.type === 'serve', bad = sv && this.tr.mesh && this.t >= this.tr.mesh ? 'mesh' : this.tr.fault; if (bad !== 'mesh' && this.t < this.tr.end) return null;
+      this.phase = 'dead'; this.wait = 1.25; if (sv && bad && !this.second) { this.again = true; return { e: 'fault', why: bad }; }
+      const w = bad ? 1 - this.last.team : this.last.team; this.score[w]++; this.serve++; return { e: 'point', w, why: bad || 'win' };
+    }
     left() { return this.plan && this.phase === 'fly' ? this.plan.t - this.t : Infinity; }
     contact() { const pl = this.plan, q = pl.q ?? Math.max(0.3, quality(pl) * (1 - this.heavy * 0.7)); /* сильний удар важче прийняти */ return { p: pl.p, from: { x: pl.pos.x, y: pl.pos.y, z: pl.pos.z }, q, r: spread(pl.p, q) }; }
     strike() {
       const c = this.contact(), p = c.p, f = this.fx[p.team], foes = this.team(1 - p.team), rnd = this.rnd; let { q, r } = c; const back = this.aimed && this.aimed.back, viaGlass = back && depth(p) > BACK; if (viaGlass) r *= 1.35;
+      const high = !!this.aimed && !back && depth(p) < 5 && over(c.from.z, depth(p)); if (high) this.aimed = { ...this.aimed, y: side(1 - p.team, Math.min(8, Math.abs(this.aimed.y - N))) }; // біля сітки м'яч над головою завжди забиваємо, хоч би як далеко цілились
       if (f.sniper) { q = 1; r = 0.12; } 
       if (back) this.aimed = { ...this.aimed, y: side(1 - p.team, viaGlass ? clamp(Math.abs(this.aimed.y - N), 5, 8) : clamp(Math.abs(this.aimed.y - N), 1.8, 3.4)) };
-      let to0 = this.aimed || aim(p, c.from, q, foes, rnd, f.sniper ? 0 : p.noise), s = this.aimed && this.aimed.lob ? { type: 'lob', T: LOB } : viaGlass ? { type: 'glass', T: GLASS_T } : back ? { type: 'soft', T: Math.max(0.75, Math.abs(c.from.y - N) / 8) } : shot(p, c.from, to0, q, this.aimed && this.aimed.flat ? [] : foes); // короткий і середній летять низько, довгий свайп завжди перекидає
+      let to0 = this.aimed || aim(p, c.from, q, foes, rnd, f.sniper ? 0 : p.noise), s = high ? { type: 'smash', T: Math.hypot(this.aimed.x - c.from.x, this.aimed.y - c.from.y) / (19 * p.pow) } : this.aimed && this.aimed.lob ? { type: 'lob', T: LOB } : viaGlass ? { type: 'glass', T: GLASS_T } : back ? { type: 'soft', T: Math.max(0.75, Math.abs(c.from.y - N) / 8) } : shot(p, c.from, to0, q, this.aimed && this.aimed.flat ? [] : foes); // короткий і середній летять низько, довгий свайп завжди перекидає
       if (!this.aimed && s.type === 'lob' && rnd() < clamp((p.noise - 0.3) * 0.65, 0.2, 0.8)) to0 = { x: to0.x * 0.8, y: side(1 - p.team, 3.2 + rnd() * 1.8) }; // бот не завжди докидає лоб до скла: такий можна забити смешем
       if (f.sniper && s.type !== 'lob') s.T = clear(c.from, to0, s.T * 0.72); 
       const a = rnd() * 6.283, k = Math.sqrt(rnd()) * r, to = { x: to0.x + Math.cos(a) * k, y: to0.y + Math.sin(a) * k };
@@ -170,9 +182,8 @@
       if (this.phase === 'ready') return this.ready(dt);
       if (this.phase === 'dead') { if ((this.wait -= dt) <= 0) { if (this.sum ? this.score[0] + this.score[1] >= this.sum : Math.max(...this.score) >= this.to && (!this.tie || Math.abs(this.score[0] - this.score[1]) > 1)) { this.phase = 'over'; this.ev.push({ e: 'over' }); } else this.next(); } this.t += dt; return; }
       if (this.phase !== 'fly') return;
-      this.t += dt; this.meshed();
+      this.t += dt; const end = this.ended(); if (end) { this.ev.push({ ...end, p: this.last, type: this.type, hits: this.hits }); return; } this.meshed();
       if (this.plan && this.t >= this.plan.t) { if (!this.beat) return this.strike(); this.stop = this.beat; this.ev.push({ e: 'stop', p: this.plan.p }); return; }
-      if (this.t >= this.tr.end) { const bad = this.tr.fault, w = bad ? 1 - this.last.team : this.last.team; this.score[w]++; this.serve++; this.phase = 'dead'; this.wait = 1.25; this.ev.push({ e: 'point', w, why: bad || 'win', p: this.last, type: this.type, hits: this.hits }); }
     }
     ball() { return this.tr && this.phase !== 'ready' ? at(this.tr, Math.min(this.t, this.tr.end)) : { x: this.server.x + 0.5, y: this.server.y, z: 1 }; }
     // чи врятує ривок м'яч, до якого зараз не встигають
@@ -181,5 +192,5 @@
     winner() { const c = this.contact(), foes = this.team(1 - c.p.team), to = aim(c.p, c.from, 1, foes, () => 0.5, 0), s = shot(c.p, c.from, to, 1, foes); if (s.type !== 'lob') s.T = clear(c.from, to, s.T * 0.72); return plan(path(c.from, to, s.T), foes) ? null : to; }
     dash(t) { this.fx[t].dash = this.clock + 2; if (this.phase === 'fly' && this.last.team !== t) this.replan(Math.max(this.t, 0.01)); }
   }
-  root.Court = { Match, path, plan, shot, aim, spread, quality, side, depth, at, W, L, N, clamp, box, BACK };
+  root.Court = { Match, path, plan, shot, over, risky, aim, spread, quality, side, depth, at, W, L, N, clamp, box, BACK };
 })(typeof window === 'undefined' ? module.exports : window);

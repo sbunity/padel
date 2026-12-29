@@ -15,13 +15,30 @@
   // спрайт: ступні в точці 0,0
   const body = (i, team, n = 0) => `<svg class="sp" x="${-FW / 2 * U}" y="${-(FH - 26) * U}" width="${FW * U}" height="${FH * U}" viewBox="${box(n)}"><image href="${src(i, team)}" width="${SHEET[0]}" height="${SHEET[1]}"/></svg>`;
   // який кадр показати: sw 1..0 після удару, pre 0..1 замах до нього
+  // стійка, біг прямо чи вбік: перемикаємо із запасом, щоб на межі гравець не смикався між позами
   function frame(h, p, v, vx, vy, them) {
-    const hit = p.swing > 0 || h.pre > 0; let n;
-    if (h.turned) n = hit ? 45 + Math.min(7, p.swing > 0 ? 3 + Math.floor((1 - p.swing) * 5) : Math.floor(h.pre * 3)) : 44;
-    else if (hit) n = (p.kind === 'smash' ? 36 : p.kind === 'bh' ? 53 : 28) + Math.min(7, p.swing > 0 ? 3 + Math.floor((1 - p.swing) * 5) : Math.floor(h.pre * 3));
-    else if (v > .5) { const side = Math.abs(vx) > Math.abs(vy) * .6, k = ((Math.floor(h.ph / 6.283 * 8) % 8) + 8) % 8; n = 4 + (side ? (vx > 0) !== them ? 8 : 16 : 0) + k; }
-    else n = Math.floor(h.ph / 6.283 * 4 % 4);
-    if (n !== h.n0) { h.n0 = n; h.sp.setAttribute('viewBox', box(n)); }
+    const hit = p.swing > 0 || h.pre > 0, beat = () => Math.min(7, p.swing > 0 ? 3 + Math.floor((1 - p.swing) * 5) : Math.floor(h.pre * 3));
+    if (h.turned) return hit ? 45 + beat() : 44; if (hit) return (p.kind === 'smash' ? 36 : p.kind === 'bh' ? 53 : 28) + beat();
+    const now = performance.now(), ax = Math.abs(vx), ay = Math.abs(vy), was = h.mode || 0, run = v > (was ? .35 : .8), side = ax > ay * (was > 1 ? .45 : .8), mode = !run ? 0 : side ? ((vx > 0) !== them ? 2 : 3) : 1;
+    if (mode !== was && now - (h.since || 0) > 140) { h.mode = mode; h.since = now; }
+    return h.mode ? h.mode * 8 - 4 + ((Math.floor(h.ph / 6.283 * 8) % 8) + 8) % 8 : Math.floor(h.ph / 6.283 * 4 % 4);
+  }
+  // Гравці й м'яч живуть на двох власних шарах: один за сіткою, другий перед нею. Корт під ними не перемальовується
+  const VB = [17, 138, 356, 466], TOP = 90, SHADE = typeof Path2D === 'undefined' ? null : [new Path2D('M-14 1Q4 -5 40 10Q48 16 36 16Q4 13 -14 4Z'), new Path2D('M-17 1.5a17 4 0 1 0 34 0a17 4 0 1 0 -34 0')];
+  function layer(cv) {
+    const g = cv.getContext('2d'); let k = 1, ox = 0, oy = 0, w = 0, h = 0;
+    return {
+      size(bw, bh) { const d = Math.min(2, root.devicePixelRatio || 1), s = Math.min(bw / VB[2], bh / VB[3]); w = Math.round(bw * d); h = Math.round((bh + TOP * 2) * d); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } k = s * d; ox = (bw - VB[2] * s) / 2 * d - VB[0] * k; oy = ((bh - VB[3] * s) / 2 + TOP) * d - VB[1] * k; g.imageSmoothingQuality = 'high'; },
+      clear() { g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, w, h); },
+      man(i, team, n, x, y, sx, sy) {
+        g.setTransform(k * sx, 0, 0, k * sy, ox + x * k, oy + y * k); g.fillStyle = 'rgba(5,13,18,.3)'; g.fill(SHADE[0]); g.fillStyle = 'rgba(5,13,18,.45)'; g.fill(SHADE[1]);
+        const im = load[src(i, team)]; if (im && im.complete && im.naturalWidth) g.drawImage(im, n % COLS * FW, Math.floor(n / COLS) * FH, FW, FH, -FW / 2 * U, -(FH - 26) * U, FW * U, FH * U);
+      },
+      ball(x, y, r, trail, smash) {
+        g.setTransform(k, 0, 0, k, ox, oy); if (trail.length > 1) { g.beginPath(); trail.forEach((t, i) => (i ? g.lineTo(t[0], t[1]) : g.moveTo(t[0], t[1]))); g.lineCap = g.lineJoin = 'round'; g.lineWidth = smash ? 9 : 5; g.globalAlpha = .45; g.strokeStyle = smash ? '#ea7352' : '#d9f24b'; g.stroke(); }
+        g.globalAlpha = .2; g.fillStyle = '#e4fb55'; g.beginPath(); g.arc(x, y, 10, 0, 7); g.fill(); g.globalAlpha = 1; g.fillStyle = '#dcf53f'; g.strokeStyle = '#1b260a'; g.lineWidth = 1.2; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.stroke();
+      }
+    };
   }
 
   // ---------- живі частини корту ----------
@@ -31,5 +48,5 @@
   // сітка обабіч спалахує й тремтить, коли в неї влучили
   const fence = [-5, 5].map((x) => `<path d="${grid((u, z) => [x, u + 0, z], 4, 16, M, .6)}"/>`).join('');
   const board = (t) => { const q = at(0, -1.2, .28 * ZS), y = r(q.y); return `<g font-family="Oswald,Arial Narrow,sans-serif" font-weight="600" fill="#dfe8ea" text-anchor="middle" style="pointer-events:none"><g font-size="9.500" letter-spacing="1"><text x="${r(q.x - 70)}" y="${y}">AMERICANO</text><text id="led" x="${r(q.x)}" y="${y}">${t}</text><text x="${r(q.x + 70)}" y="${y}">ПАДЕЛ</text></g></g>`; };
-  root.Look = { pr, inv, HW, body, frame, load, bg, net, near, fence, board, SCALE: .63 };
+  root.Look = { pr, inv, HW, body, frame, layer, load, bg, net, near, fence, board, SCALE: .63 };
 })(typeof window !== 'undefined' ? window : globalThis);

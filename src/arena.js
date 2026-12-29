@@ -8,7 +8,7 @@ class Arena extends C.Match {
   // each: характеристики чотирьох; human: [bool x4]
   constructor(o) { super({ sum: o.sum, each: o.each, rnd: o.rnd }); this.ps.forEach((p, i) => { p.human = !!(o.human && o.human[i]); p.armed = null; }); this.owner = null; this.ev = []; this.next(); this.ps.forEach((p) => { p.x = p.tx; p.y = p.ty; }); }
   next() { super.next(); if (!this.ps[0] || this.ps[0].armed === undefined) return; this.ps.forEach((p) => (p.armed = null)); this.owner = null; this.ev.push(this.nextEvent()); }
-  nextEvent() { return { e: 'next', tx: this.ps.map((p) => [r3(p.tx), r3(p.ty)]), s: this.server.id }; }
+  nextEvent() { return { e: 'next', tx: this.ps.map((p) => [r3(p.tx), r3(p.ty)]), s: this.server.id, r: this.second ? 1 : 0 }; }
   hasHuman(t) { return this.ps.some((p) => p.team === t && p.human); }
   launch(p, from, to, s, net) {
     from = { x: r3(from.x), y: r3(from.y), z: r3(from.z) }; to = { x: r3(to.x), y: r3(to.y) }; const T = r3(s.T); // клієнт відтворює політ із цих самих чисел
@@ -46,10 +46,9 @@ class Arena extends C.Match {
     if (this.phase === 'ready') return this.ready(dt);
     if (this.phase === 'dead') { if ((this.wait -= dt) <= 0) { if (this.score[0] + this.score[1] >= this.sum) this.phase = 'over'; else this.next(); } return; }
     if (!fly) return;
-    this.t += dt; if (this.meshed()) { this.hit.o = this.owner ? this.owner.id : -1; this.hit.g = this.guide; this.ev.push({ e: 'mesh', o: this.hit.o, g: this.guide }); }
+    this.t += dt; const end = this.ended(); if (end) { this.ev.push({ ...end, i: this.last.id, sc: [...this.score] }); return; } if (this.meshed()) { this.hit.o = this.owner ? this.owner.id : -1; this.hit.g = this.guide; this.ev.push({ e: 'mesh', o: this.hit.o, g: this.guide }); }
     for (const p of this.ps) if (p.human && p.armed && this.catchFor(p)) return;
     if (this.plan && this.t >= this.plan.t) return this.strike();
-    if (this.t >= this.tr.end) { const bad = this.tr.fault, w = bad ? 1 - this.last.team : this.last.team; this.score[w]++; this.serve++; this.phase = 'dead'; this.wait = 1.25; this.ev.push({ e: 'point', w, why: bad || 'win', i: this.last.id, sc: [...this.score] }); }
   }
 }
 module.exports = { Arena };
