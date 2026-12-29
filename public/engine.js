@@ -2,6 +2,7 @@
 (function (root) {
   const W = 5, L = 20, N = 10, g = 9.8, DT = 0.03, NETH = 0.95;
   const LOB = 1.95, GLASS_T = 1.9; // секунд у польоті: лоб злітає метрів на п'ять
+  const MESH = 6, KICK = 1.5; // бокове скло займає 4 м від задньої стіни, решта сітка; KICK: поштовх, м/с
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const near = (t) => t === 0;                       // команда 0 внизу
   const depth = (p) => Math.abs(p.y - N);            // відстань до сітки
@@ -9,12 +10,13 @@
 
   // Політ від from до точки приземлення за T секунд, далі відскоки до другого торкання підлоги
   // w: спершу м'яч іде у своє скло (точка x, z за t секунд), а від нього вже через сітку
-  function path(from, to, T, net, w) {
+  // j: випадковий поштовх від бокової сітки, a вздовж корту, b сила відскоку (обидва -1..1)
+  function path(from, to, T, net, w, j) {
     if (w) {
       const wy = from.y > N ? L - 0.1 : 0.1, n = Math.max(1, Math.round(w.t / DT)), a = []; for (let i = 0; i < n; i++) { const u = i / n; a.push({ t: i * DT, x: from.x + (w.x - from.x) * u, y: from.y + (wy - from.y) * u, z: from.z + (w.z - from.z) * u, b: 0 }); }
-      const r = path({ x: w.x, y: wy, z: w.z }, to, T, false), k = n * DT; return { ...r, wall: k, pts: a.concat(r.pts.map((q) => ({ ...q, t: q.t + k }))), end: r.end + k, land: r.land && { ...r.land, t: r.land.t + k }, glass: r.glass && r.glass + k };
+      const r = path({ x: w.x, y: wy, z: w.z }, to, T, false, null, j), k = n * DT; return { ...r, wall: k, mesh: r.mesh && r.mesh + k, pts: a.concat(r.pts.map((q) => ({ ...q, t: q.t + k }))), end: r.end + k, land: r.land && { ...r.land, t: r.land.t + k }, glass: r.glass && r.glass + k };
     }
-    const pts = []; let x = from.x, y = from.y, z = from.z, vx = (to.x - x) / T, vy = (to.y - y) / T, vz = (g * T * T / 2 - z) / T, t = 0, b = 0, land = null, glass = null;
+    const pts = []; let x = from.x, y = from.y, z = from.z, vx = (to.x - x) / T, vy = (to.y - y) / T, vz = (g * T * T / 2 - z) / T, t = 0, b = 0, land = null, glass = null, mesh = 0;
     for (; t < 6; t += DT) {
       pts.push({ t, x, y, z, b });
       const py = y;
@@ -23,13 +25,15 @@
       if (!b && (y < 0 || y > L) && z > 0) { pts.push({ t: t + DT, x, y: clamp(y, 0, L), z, b }); return { pts, end: t + DT, fault: 'glass' }; }
       if (z <= 0) {
         b++; z = 0; if (b === 1) { land = { x, y, t }; if (Math.abs(x) > W || y < 0 || y > L) return { pts, land, end: t, fault: 'out' }; }
-        if (b === 2) { pts.push({ t: t + DT, x, y, z: 0, b }); return { pts, land, glass, end: t + DT }; }
+        if (b === 2) { pts.push({ t: t + DT, x, y, z: 0, b }); return { pts, land, glass, mesh, end: t + DT }; }
         vz = Math.abs(vz) * 0.72; vx *= 0.72; vy *= 0.72;
       }
       if (b && (y < 0.1 || y > L - 0.1)) { y = clamp(y, 0.1, L - 0.1); vy *= -0.62; glass = glass || t; }
-      if (b && Math.abs(x) > W - 0.1) { x = clamp(x, -W + 0.1, W - 0.1); vx *= -0.62; glass = glass || t; }
+      if (b && Math.abs(x) > W - 0.1) { x = clamp(x, -W + 0.1, W - 0.1); glass = glass || t;
+        if (Math.abs(y - N) > MESH) vx *= -0.62; // скло: кут прильоту = кут відльоту
+        else { vx *= -0.55; if (j) { vx *= 1 + j.b * 0.3; vy += j.a * KICK; vz += j.b * 0.5; } mesh = mesh || t + DT; } } // металева сітка нерівна: м'яч відлітає трохи не туди
     }
-    return { pts, land, glass, end: t };
+    return { pts, land, glass, mesh, end: t };
   }
   function netZ(from, to, T) { const u = (N - from.y) / (to.y - from.y), t = u * T; return from.z + ((g * T * T / 2 - from.z) / T) * t - g * t * t / 2; }
 
@@ -37,6 +41,7 @@
 
   // Хто й де встигне до м'яча. t0: скільки м'яч уже летить
   function plan(tr, ps, t0 = 0, mul = 1) {
+    if (tr.plain && t0 < tr.mesh) tr = tr.plain; // поки м'яч не торкнувся сітки, усі чекають рівного відскоку
     let best = null; const deep = tr.high && tr.land && Math.abs(tr.land.y - N) > 6; // глибокий лоб з льоту не дістати: треба бігти до скла
     for (const p of ps) for (let i = Math.ceil(t0 / DT); i < tr.pts.length - 1; i += 2) {
       const q = tr.pts[i]; if (deep && !q.b) continue; if ((q.y - N) * (p.team ? -1 : 1) < 0.35 || q.z > 2.55 || q.z < 0.12) continue;
@@ -88,16 +93,21 @@
       B[0].tx = -2.5; B[1].tx = 2.5; B.forEach((p) => p.ty = side(1 - s, 7.4)); this.sTo = { x: -sx * 0.95, y: side(1 - s, 5.6) };
     }
     begin() { const p = this.server; this.last = p; const f = { x: p.x, y: p.y, z: 1 }; this.launch(p, f, this.sTo, { type: 'serve', T: clear(f, this.sTo, 1.05) }); }
+    setPath(from, to, T, net, w, j, type) {
+      const tr = this.tr = path(from, to, T, net, w, j); tr.high = type === 'lob' || type === 'glass'; if (tr.mesh && !tr.fault) { tr.plain = path(from, to, T, net, w); tr.plain.high = tr.high; }
+    }
+    // м'яч щойно відбився від сітки: тепер видно, куди він летить насправді
+    meshed() { const tr = this.tr; if (!tr.plain || tr.seen || this.t < tr.mesh) return false; tr.seen = true; this.replan(this.t); return true; }
     launch(p, from, to, s, net) {
-      this.tr = path(from, to, s.T, net, s.w); this.tr.high = s.type === 'lob' || s.type === 'glass'; this.t = 0; this.type = s.type; this.last = p; this.heavy = p.hv ?? (p === this.pilot ? Math.max(0, p.pow - 1) : 0); this.phase = 'fly'; this.hits++; this.aimed = null; this.missed = false; this.long = Math.max(this.long, this.hits);
+      this.setPath(from, to, s.T, net, s.w, { a: this.rnd() * 2 - 1, b: this.rnd() * 2 - 1 }, s.type); this.t = 0; this.type = s.type; this.last = p; this.heavy = p.hv ?? (p === this.pilot ? Math.max(0, p.pow - 1) : 0); this.phase = 'fly'; this.hits++; this.aimed = null; this.missed = false; this.long = Math.max(this.long, this.hits);
       const mine = this.team(p.team), foes = this.team(1 - p.team), up = s.type === 'lob' || s.type === 'serve' || depth(p) < 5.6;
       const sh = clamp(to.x * 0.3, -1.2, 1.2), d = up ? 3 : 7; const own = this.pilot && !p.team; if (!own) mine.sort((a, b) => a.x - b.x); mine.forEach((m, i) => { if (m === this.pilot) return; m.tx = (i ? 2.4 : -2.4) + sh; m.ty = side(p.team, d); });
       this.guide = null; this.mine = false; this.replan(0); this.ev.push({ e: 'hit', p, type: s.type, mine: this.mine, danger: !this.mine && !this.plan && !this.tr.fault, team: p.team });
     }
     // Прийом, коли одним із пари керує людина: чий м'яч і де на нього чекати
-    replanPilot() {
+    replanPilot(t0 = 0) {
       const tr = this.tr, me = this.pilot, mate = this.ps[1 - me.id], sd = me.id ? 1 : -1; this.plan = null; if (tr.fault) return;
-      const X = at(tr, Math.min(tr.end, tr.land.t + 0.3)).x, a = plan(tr, [me]), b = plan(tr, [mate]);
+      const X = at(tr, Math.min(tr.end, tr.land.t + 0.3)).x, a = plan(tr, [me], t0), b = plan(tr, [mate], t0);
       this.mine = X * sd > 0.6 ? !!a || !b : !b; mate.flip = false;
       if (this.mine) { this.guide = (a || { pos: at(tr, tr.end * 0.85) }).pos; mate.tx = -sd * 1.7; mate.ty = side(0, clamp(this.guide.y - N, 3, 7.5)); }
       else { this.plan = b; const q = b ? b.pos : at(tr, tr.end * 0.9); mate.flip = q.x < -3.4; mate.tx = clamp(q.x + (mate.flip ? 0.75 : -0.75), -W + 0.3, W - 0.3); mate.ty = q.y + 0.12; }
@@ -107,7 +117,7 @@
     pilotContact() { const r = this.reachable(); if (!r) return null; const p = this.pilot, q = 1; return { p, from: { x: r.q.x, y: r.q.y, z: Math.max(0.15, r.q.z) }, q, r: spread(p, q) }; }
     pilotHit(to) { const c = this.pilotContact(); if (!c) return false; c.p.flip = c.from.x < c.p.x - 0.2; this.plan = { p: c.p, t: this.t, slack: 1, pos: { ...c.from, t: this.t }, q: c.q }; this.aimed = to; this.strike(); return true; }
     replan(t0) {
-      if (this.pilot && this.last.team) return this.replanPilot();
+      if (this.pilot && this.last.team) return this.replanPilot(t0);
       const foes = this.team(1 - this.last.team), tr = this.tr; this.plan = tr.fault ? null : plan(tr, foes, t0, this.mul(1 - this.last.team));
       const run = this.plan || { p: foes.reduce((a, b) => (Math.hypot(a.x - at(tr, tr.end).x, a.y - at(tr, tr.end).y) < Math.hypot(b.x - at(tr, tr.end).x, b.y - at(tr, tr.end).y) ? a : b)), pos: at(tr, tr.end * 0.9) };
       const other = foes.find((f) => f !== run.p); if (tr.fault) return;
@@ -142,7 +152,7 @@
       if (this.phase === 'ready') { if ((this.wait -= dt) <= 0 && this.ps.every((p) => p === this.pilot || Math.hypot(p.tx - p.x, p.ty - p.y) < 0.4)) this.begin(); return; }
       if (this.phase === 'dead') { if ((this.wait -= dt) <= 0) { if (this.sum ? this.score[0] + this.score[1] >= this.sum : Math.max(...this.score) >= this.to) { this.phase = 'over'; this.ev.push({ e: 'over' }); } else this.next(); } this.t += dt; return; }
       if (this.phase !== 'fly') return;
-      this.t += dt;
+      this.t += dt; this.meshed();
       if (this.plan && this.t >= this.plan.t) { if (!this.beat) return this.strike(); this.stop = this.beat; this.ev.push({ e: 'stop', p: this.plan.p }); return; }
       if (this.t >= this.tr.end) { const bad = this.tr.fault, w = bad ? 1 - this.last.team : this.last.team; this.score[w]++; this.serve++; this.phase = 'dead'; this.wait = 1.25; this.ev.push({ e: 'point', w, why: bad || 'win', p: this.last, type: this.type, hits: this.hits }); }
     }

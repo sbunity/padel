@@ -10,7 +10,7 @@ for (let g = 0; g < 150; g++) {
     }
     m.step(1 / 60);
     for (const e of m.ev.splice(0)) { if (e.e !== 'hit') { sent = -1; continue; } if (!m.ps[e.i].human || e.type === 'serve') continue; if (e.type !== 'glass') { far++; if (Math.abs(e.f[1] - 10) > 2.92) throw new Error('мало бути через скло ' + JSON.stringify(e)); continue; }
-      shots++; const tr = C.path({ x: e.f[0], y: e.f[1], z: e.f[2] }, { x: e.to[0], y: e.to[1] }, e.T, !!e.n, { x: e.w[0], z: e.w[1], t: e.w[2] });
+      shots++; const tr = C.path({ x: e.f[0], y: e.f[1], z: e.f[2] }, { x: e.to[0], y: e.to[1] }, e.T, !!e.n, { x: e.w[0], z: e.w[1], t: e.w[2] }, e.j ? { a: e.j[0], b: e.j[1] } : null);
       if (Math.abs(tr.end - m.tr.end) > 1e-6 || tr.pts.length !== m.tr.pts.length || tr.pts.some((q, i) => Math.abs(q.t - i * .03) > .031)) sync++;
       const q = C.at(tr, tr.wall); if (Math.min(q.y, 20 - q.y) > .4) wall++; apex += Math.max(...tr.pts.map((o) => o.z)); fault[tr.fault || 'у корт'] = (fault[tr.fault || 'у корт'] || 0) + 1;
       const i = tr.pts.findIndex((o, j) => j && (tr.pts[j - 1].y - 10) * (o.y - 10) <= 0); if (i > 0 && !tr.fault && tr.pts[i].z < .95) throw new Error('крізь сітку'); }

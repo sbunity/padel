@@ -16,13 +16,15 @@
       if (e.e === 'next') { this.phase = 'ready'; this.tr = null; this.mine = false; this.guide = null; this.server = this.ps[this.ix(e.s)]; e.tx.forEach((q, i) => { const p = this.ps[this.ix(i)]; [p.tx, p.ty] = this.xy(q); }); return; }
       if (e.e === 'hit') {
         const old = this.tr && this.phase === 'fly' ? this.ball() : null, p = this.ps[this.ix(e.i)], [fx, fy] = this.xy(e.f), [tx, ty] = this.xy(e.to);
-        this.tr = C.path({ x: fx, y: fy, z: e.f[2] }, { x: tx, y: ty }, e.T, !!e.n, e.w ? { x: this.flip ? -e.w[0] : e.w[0], z: e.w[1], t: e.w[2] } : null); this.t0 = e.at; this.type = e.type; this.last = p; this.phase = 'fly'; this.hits = e.h; this.freeze = null; this.t = this.since(); this.blend = null;
+        this.tr = C.path({ x: fx, y: fy, z: e.f[2] }, { x: tx, y: ty }, e.T, !!e.n, e.w ? { x: this.flip ? -e.w[0] : e.w[0], z: e.w[1], t: e.w[2] } : null, e.j ? { a: this.flip ? -e.j[0] : e.j[0], b: e.j[1] } : null); this.t0 = e.at; this.type = e.type; this.last = p; this.phase = 'fly'; this.hits = e.h; this.freeze = null; this.t = this.since(); this.blend = null;
         if (old) { const n = this.ball(); this.blend = { x: old.x - n.x, y: old.y - n.y, z: old.z - n.z, a: 1 }; }
-        const o = e.o < 0 ? null : this.ps[this.ix(e.o)]; this.mine = o === this.pilot; this.taker = o; this.guide = this.mine && e.g ? (([x, y]) => ({ x, y, t: e.g[2] }))(this.xy(e.g)) : null;
+        this.own(e);
         if (p === this.pilot || p.team === 0) this.home(e, p); if (!late) this.ev.push({ e: 'hit', p, type: e.type, team: p.team, danger: !!e.d }); return;
       }
+      if (e.e === 'mesh') { if (this.phase === 'fly') this.own(e); return; }
       if (e.e === 'point') { this.phase = 'dead'; this.score = this.sc(e.sc); this.ev.push({ e: 'point', w: this.flip ? 1 - e.w : e.w, why: e.why, p: this.ps[this.ix(e.i)] }); }
     }
+    own(e) { const o = e.o < 0 ? null : this.ps[this.ix(e.o)]; this.mine = o === this.pilot; this.taker = o; this.guide = this.mine && e.g ? (([x, y]) => ({ x, y, t: e.g[2] }))(this.xy(e.g)) : null; }
     home() { this.pilot.tx = this.pilot.x; this.pilot.ty = this.pilot.y; }
     since() { return Math.max(0, (this.clockMs() - this.t0) / 1000 * PACE); }
     snap(s) { s.p.forEach((q, i) => { const p = this.ps[this.ix(i)]; if (p === this.pilot) return; [p.nx, p.ny] = this.xy(q); p.flip = this.flip ? !q[2] : !!q[2]; }); if (s.o) this.other = s.o; for (const e of s.ev || []) this.apply(e); }

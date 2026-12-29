@@ -12,15 +12,16 @@ class Arena extends C.Match {
   hasHuman(t) { return this.ps.some((p) => p.team === t && p.human); }
   launch(p, from, to, s, net) {
     from = { x: r3(from.x), y: r3(from.y), z: r3(from.z) }; to = { x: r3(to.x), y: r3(to.y) }; const T = r3(s.T); // клієнт відтворює політ із цих самих чисел
-    const w = s.w && { x: r3(s.w.x), z: r3(s.w.z), t: r3(s.w.t) }; this.tr = path(from, to, T, net, w); this.tr.high = s.type === 'lob' || s.type === 'glass'; this.t = 0; this.type = s.type; this.last = p; this.heavy = p.hv || 0; this.phase = 'fly'; this.hits++; this.aimed = null; this.long = Math.max(this.long, this.hits); this.ps.forEach((q) => { q.armed = null; q.lastD = 9; });
+    const w = s.w && { x: r3(s.w.x), z: r3(s.w.z), t: r3(s.w.t) }; const j = { a: r3(this.rnd() * 2 - 1), b: r3(this.rnd() * 2 - 1) }; this.setPath(from, to, T, net, w, j, s.type); this.t = 0; this.type = s.type; this.last = p; this.heavy = p.hv || 0; this.phase = 'fly'; this.hits++; this.aimed = null; this.long = Math.max(this.long, this.hits); this.ps.forEach((q) => { q.armed = null; q.lastD = 9; });
     const mine = this.team(p.team), up = s.type === 'lob' || s.type === 'serve' || depth(p) < 5.6, sh = clamp(to.x * 0.3, -1.2, 1.2), d = up ? 3 : 7;
     if (!this.hasHuman(p.team)) mine.sort((a, b) => a.x - b.x);
     mine.forEach((m, i) => { if (m.human) return; m.tx = (i ? 2.4 : -2.4) + sh; m.ty = side(p.team, d); });
     this.owner = null; this.guide = null; this.replan(0);
-    this.hit = { e: 'hit', i: p.id, type: s.type, f: [from.x, from.y, from.z], to: [to.x, to.y], T, n: net ? 1 : 0, w: w ? [w.x, w.z, w.t] : 0, at: this.nowMs || 0, o: this.owner ? this.owner.id : -1, g: this.guide, d: !this.tr.fault && !this.plan && !(this.owner && this.owner.human) ? 1 : 0, h: this.hits };
+    this.hit = { e: 'hit', i: p.id, type: s.type, f: [from.x, from.y, from.z], to: [to.x, to.y], T, n: net ? 1 : 0, w: w ? [w.x, w.z, w.t] : 0, j: this.tr.mesh ? [j.a, j.b] : 0, at: this.nowMs || 0, o: this.owner ? this.owner.id : -1, g: this.guide, d: !this.tr.fault && !this.plan && !(this.owner && this.owner.human) ? 1 : 0, h: this.hits };
     this.ev.push(this.hit);
   }
   replan(t0) {
+    this.guide = null;
     const t = 1 - this.last.team, tr = this.tr; if (tr.fault) { this.plan = null; return; }
     if (!this.hasHuman(t)) { super.replan(t0); this.owner = this.plan && this.plan.p; return; }
     const ps = this.team(t), X = at(tr, Math.min(tr.end, tr.land.t + 0.3)).x, pl = ps.map((p) => plan(tr, [p], t0)); this.plan = null;
@@ -45,7 +46,7 @@ class Arena extends C.Match {
     if (this.phase === 'ready') { if ((this.wait -= dt) <= 0 && this.ps.every((p) => p.human || Math.hypot(p.tx - p.x, p.ty - p.y) < 0.4)) this.begin(); return; }
     if (this.phase === 'dead') { if ((this.wait -= dt) <= 0) { if (this.score[0] + this.score[1] >= this.sum) this.phase = 'over'; else this.next(); } return; }
     if (!fly) return;
-    this.t += dt;
+    this.t += dt; if (this.meshed()) { this.hit.o = this.owner ? this.owner.id : -1; this.hit.g = this.guide; this.ev.push({ e: 'mesh', o: this.hit.o, g: this.guide }); }
     for (const p of this.ps) if (p.human && p.armed && this.catchFor(p)) return;
     if (this.plan && this.t >= this.plan.t) return this.strike();
     if (this.t >= this.tr.end) { const bad = this.tr.fault, w = bad ? 1 - this.last.team : this.last.team; this.score[w]++; this.serve++; this.phase = 'dead'; this.wait = 1.25; this.ev.push({ e: 'point', w, why: bad || 'win', i: this.last.id, sc: [...this.score] }); }
