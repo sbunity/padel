@@ -3,6 +3,7 @@
 import * as T from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { makePlayer, runPose, idlePose, hitPose, blend, apply } from './fig.js';
+import { LEVELS, makeQuality } from './quality.js';
 function create(host, o = {}) {
 const R = ((s) => () => (s = (s * 16807) % 2147483647) / 2147483647)(77);
 const r = new T.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }); r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 1.16; r.shadowMap.enabled = true; r.shadowMap.type = T.PCFShadowMap; host.append(r.domElement);
@@ -73,7 +74,7 @@ const near = (a, b) => { let d = (b - a) % 6.2832; if (d > Math.PI) d -= 6.2832;
 function figure(id, team) { const k = team + id; if (pool[k]) return pool[k]; const J = makePlayer(id, team), joints = new Set(Object.values(J)); joints.delete(J.root); for (const g of [J.root, ...joints]) bake(g, (n) => n !== g && joints.has(n)); const b = new T.Mesh(disc, new T.MeshBasicMaterial({ color: '#04090c', transparent: true, opacity: .32, depthWrite: false })); b.rotation.x = -Math.PI / 2; b.scale.set(.42, .32, 1); b.renderOrder = 1; S.add(b); S.add(J.root); return (pool[k] = { J, b, run: 0, yaw: null }); }
 function squad(list) { for (const k in pool) pool[k].J.root.visible = pool[k].b.visible = false; men = list.map(([id, team]) => { const q = figure(id, team ? 'them' : 'us'); q.team = team; q.yaw = team ? Math.PI : 0; q.J.root.visible = q.b.visible = true; return q; }); }
 // a: { men: [{x, y, v, vx, vy, ph, pre, swing, kind, rot}], ball, fly, smash, rattle, shake }
-function update(dt, a) {
+function update(dt, a) { calm = !a.fly;
   a.men.forEach((p, i) => { const q = men[i]; q.run += ((p.v > .5 ? Math.min(1, p.v / 2.6) : 0) - q.run) * Math.min(1, dt * 11); const base = q.team ? Math.PI : 0, hit = p.swing > 0 || p.pre > 0, u = p.swing > 0 ? .42 + (1 - p.swing) * .58 : p.pre * .42;
     let yaw = base; if (q.run > .3 && !hit) yaw = base + near(base, Math.atan2(-p.vx, -p.vy)) * .62; q.yaw += near(q.yaw, yaw) * Math.min(1, dt * 9);
     let pose = blend(idlePose(p.ph), runPose(p.ph), q.run); if (hit) { const h = hitPose(p.kind || 'swing', u), w = Math.min(1, Math.min(u, 1 - u) * 7 + .15); if (q.run > .3) { h.hR = pose.hR; h.kR = pose.kR; h.hL = pose.hL; h.kL = pose.kL; h.y = pose.y; } pose = blend(pose, h, w); }
@@ -81,12 +82,12 @@ function update(dt, a) {
   const b = a.ball; ball.position.set(b.x, Math.max(.145, b.z), b.y - 10); shade.visible = true; shade.position.x = b.x; shade.position.z = b.y - 10; shade.scale.setScalar(.17 + Math.min(4, b.z) * .02); shade.material.opacity = b.z > 2.7 ? .4 : .75;
   if (a.fly) { trail.unshift(ball.position.clone()); if (trail.length > TN) trail.pop(); } else trail.length = 0; tail.material.color.set(a.smash ? '#ff8a5e' : '#ecff6a'); const at = tgeo.attributes.position; for (let i = 0; i < TN; i++) { const p = trail[Math.min(i, trail.length - 1)] || ball.position, w = .13 * (1 - i / TN); at.setXYZ(i * 2, p.x - w, p.y, p.z); at.setXYZ(i * 2 + 1, p.x + w, p.y, p.z); } at.needsUpdate = true;
   sides.forEach((s, i) => { s.position.x = (i ? 5.03 : -5.03) + (b.x > 0 === !!i ? Math.sin(a.rattle * 45) * a.rattle * .07 : 0); }); netG.position.z = Math.sin(a.shake * 40) * a.shake * .06;
-  wave(dt); clock += dt; if (joy > 0 || waved) { waved = joy > 0; joy = Math.max(0, joy - dt * .6); if (level < 3 && ++tk % 2 === 0) place(clock); }
+  wave(dt); clock += dt; if (joy > 0 || waved) { waved = joy > 0; joy = Math.max(0, joy - dt * .6); if (qual.level < 3 && ++tk % 2 === 0) place(clock); }
 }
 // ---------- камера: весь корт у прямокутнику гри ----------
 const FRAME = []; for (const x of [-5.15, 5.15]) FRAME.push([x, 0, 10.15], [x, 1.2, 10.15], [x, 0, -10.15], [x, 3.4, -10.15]); const Q = new T.Vector3(), rt = new T.Vector3(), up = new T.Vector3(), fw = new T.Vector3(); let W = 0, H = 0, F = 1, phi = o.phi || .92, place0 = null;
 // rect: де в пікселях має лежати корт
-function resize(w, h, rect) { W = w; H = h; r.setPixelRatio(Math.min(devicePixelRatio || 1, LEVELS[level][0])); r.setSize(w, h); place0 = rect; aimCam(); }
+function resize(w, h, rect) { W = w; H = h; r.setPixelRatio(Math.min(devicePixelRatio || 1, LEVELS[qual.level][0])); r.setSize(w, h); qual.calm(); place0 = rect; aimCam(); }
 // нахил камери: phi від вертикалі, менше = вище. Корт завжди лишається в кадрі
 function aimCam() { const w = W, h = H, rect = place0; cam.aspect = w / h; cam.fov = w / h < .75 ? 50 : 38; cam.updateProjectionMatrix(); const x0 = 2 * rect.left / w - 1, x1 = 2 * rect.right / w - 1, top = 1 - 2 * rect.top / h, bot = 1 - 2 * rect.bottom / h, t = new T.Vector3(0, 0, .5), sp = new T.Spherical(22, phi, 0);
   for (let i = 0; i < 80; i++) { cam.position.setFromSpherical(sp).add(t); cam.lookAt(t); cam.updateMatrixWorld(); let l = 9, m = -9, a = -9, b = 9; for (const p of FRAME) { Q.set(...p).project(cam); l = Math.min(l, Q.x); m = Math.max(m, Q.x); a = Math.max(a, Q.y); b = Math.min(b, Q.y); } const k = Math.max((m - l) / (x1 - x0), (a - b) / (top - bot)), half = Math.tan(cam.fov * Math.PI / 360) * sp.radius; sp.radius *= 1 + (k - 1) * .6; cam.matrixWorld.extractBasis(rt, up, fw); t.addScaledVector(up, ((a + b) / 2 - (top + bot) / 2) * half * .6).addScaledVector(rt, ((l + m) / 2 - (x0 + x1) / 2) * half * cam.aspect * .6); }
@@ -95,11 +96,10 @@ function aimCam() { const w = W, h = H, rect = place0; cam.aspect = w / h; cam.f
 const project = (x, y, z = 0) => { Q.set(x, z, y - 10).applyMatrix4(cam.matrixWorldInverse); const k = F / -Q.z; return { x: W / 2 + Q.x * k, y: H / 2 - Q.y * k, k }; };
 const floorAt = (px, py) => { Q.set(px / W * 2 - 1, 1 - py / H * 2, .5).unproject(cam).sub(cam.position); const k = -cam.position.y / Q.y; return { x: cam.position.x + Q.x * k, y: cam.position.z + Q.z * k + 10 }; };
 // ---------- якість: якщо телефон не встигає, спрощуємо картинку ----------
-const LEVELS = [[2, 1], [1.5, 1], [1.5, 0], [1.15, 0], [.85, 0]]; let level = Math.min(4, o.level || 0), sum = 0, cnt = 0, before = 0, locked = false, clock = 0, tk = 0, waved = false;
-const apply2 = () => { sun.castShadow = !!LEVELS[level][1]; if (W) { r.setPixelRatio(Math.min(devicePixelRatio || 1, LEVELS[level][0])); r.setSize(W, H); } }; apply2();
-function render(ms) { r.render(S, cam); if (locked || !(ms > 0) || ms > 250) return; sum += ms; if (++cnt < 50) return; const av = sum / cnt; sum = cnt = 0;
-  if (before && av > before * .93) { locked = true; level = Math.max(0, level - 1); apply2(); o.quality && o.quality(level, av); return; } // не допомогло: телефон сам обмежив кадри
-  if (av < 21) { before = 0; return; } if (level < 4) { before = av; level++; apply2(); o.quality && o.quality(level, av); } else { locked = true; if (av > 50 && o.slow) o.slow(); } }
+let clock = 0, tk = 0, waved = false, calm = true;
+const sharp = () => { const [k, sh] = LEVELS[qual.level]; sun.castShadow = !!sh; if (W) { r.setPixelRatio(Math.min(devicePixelRatio || 1, k)); r.setSize(W, H); } };
+const qual = makeQuality({ level: o.level, slow: o.slow, set: (l) => { sharp(); o.quality && o.quality(l); } }); sharp();
+function render(ms) { r.render(S, cam); qual.frame(ms, calm); }
 // ---------- оформлення корту: покриття, сітка, лінії (списки в public/court.js) ----------
 const rnd = (n) => { let s = n; return () => (s = (s * 16807) % 2147483647) / 2147483647; };
 const lineG = new T.Group(); lineG.userData.live = true; S.add(lineG);
@@ -127,6 +127,6 @@ function wave(dt) { if (!show) return; show.t += dt; const L = .1, hold = 1.9, o
 // ---------- борт із назвою турніру ----------
 const nameM = new T.Mesh(new T.PlaneGeometry(13.6, .95), new T.MeshStandardMaterial({ roughness: .7 })); nameM.position.set(0, .47, -11.83); nameM.visible = false; S.add(nameM);
 function title(t) { if (title.now === t) return; title.now = t; if (nameM.material.map) nameM.material.map.dispose(); nameM.visible = !!t; if (t) { nameM.material.map = word(t.toLocaleUpperCase('uk'), 2048, 144, '#fff3d6').map; nameM.material.needsUpdate = true; } }
-return { style, plates, title, tilt: (p) => { phi = p; if (place0) aimCam(); }, squad, update, marks, resize, project, floorAt, render, cheer: () => (joy = 1), el: r.domElement, info: () => [N, r.info.render.triangles, r.info.render.calls, level], drop: () => { r.dispose(); r.domElement.remove(); } };
+return { style, plates, title, tilt: (p) => { phi = p; qual.calm(); if (place0) aimCam(); }, squad, update, marks, resize, project, floorAt, render, cheer: () => (joy = 1), el: r.domElement, info: () => [N, r.info.render.triangles, r.info.render.calls, qual.level], drop: () => { r.dispose(); r.domElement.remove(); } };
 }
 window.View3D = { create };
