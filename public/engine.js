@@ -44,6 +44,11 @@
   // м'яч над головою? Біля сітки (передня половина свого боку) вистачає і трохи нижчого
   const over = (z, d) => z > 1.75 || (z > 1.5 && d < 5);
 
+  // Біля сітки м'яч пролітає крізь коло за 0,1 с, тож удар, запізнілий на мить, теж зараховуємо: б'ємо з найближчої точки, де м'яч щойно був
+  const LATE = 0.24, NEAR = 5.5; // секунди гри; метри від сітки
+  const watch = (m) => { const n = m.reachable(), s = m.spot; if (n) m.spot = { tr: m.tr, t: m.t, b: s && s.tr === m.tr && s.b.d < n.d ? s.b : { ...n, t: m.t } }; };
+  const late = (m) => { const s = m.spot; return s && s.tr === m.tr && m.phase === 'fly' && m.t > s.t && m.t - s.t <= LATE && depth(m.pilot) < NEAR && !m.reachable() ? s.b : null; };
+
   // Хто й де встигне до м'яча. t0: скільки м'яч уже летить
   function plan(tr, ps, t0 = 0, mul = 1) {
     if (tr.plain && t0 < tr.mesh) tr = tr.plain; // поки м'яч не торкнувся сітки, усі чекають рівного відскоку
@@ -136,8 +141,9 @@
     }
     // чи дістає зараз ракетка людини до м'яча
     reachable() { const p = this.pilot; if (!p || this.phase !== 'fly' || !this.last.team || this.tr.fault) return null; const q = at(this.tr, this.t), d = Math.hypot(q.x - p.x, q.y - p.y); return q.y > N + 0.2 && q.z < 2.7 && d <= p.reach + (p.extra || 0) ? { d, q } : null; }
-    pilotContact() { const r = this.reachable(); if (!r) return null; const p = this.pilot, q = 1; return { p, from: { x: r.q.x, y: r.q.y, z: Math.max(0.15, r.q.z) }, q, r: spread(p, q) }; }
-    pilotHit(to) { const c = this.pilotContact(); if (!c) return false; c.p.flip = c.from.x < c.p.x - 0.2; this.plan = { p: c.p, t: this.t, slack: 1, pos: { ...c.from, t: this.t }, q: c.q }; this.aimed = to; this.strike(); return true; }
+    late() { return this.pilot ? late(this) : null; }
+    pilotContact() { const r = this.reachable() || this.late(); if (!r) return null; const p = this.pilot, q = 1; return { p, from: { x: r.q.x, y: r.q.y, z: Math.max(0.15, r.q.z) }, q, r: spread(p, q) }; }
+    pilotHit(to) { const c = this.pilotContact(), o = this.late() && this.ball(); if (!c) return false; c.p.flip = c.from.x < c.p.x - 0.2; this.plan = { p: c.p, t: this.t, slack: 1, pos: { ...c.from, t: this.t }, q: c.q }; this.aimed = to; this.strike(); if (o) this.blend = { x: o.x - c.from.x, y: o.y - c.from.y, z: o.z - c.from.z, a: 1 }; /* м'яч плавно повертається на ракетку */ return true; }
     replan(t0) {
       if (this.pilot && this.last.team) return this.replanPilot(t0);
       const foes = this.team(1 - this.last.team), tr = this.tr; this.plan = tr.fault ? null : plan(tr, foes, t0, this.mul(1 - this.last.team));
@@ -182,15 +188,15 @@
       if (this.phase === 'ready') return this.ready(dt);
       if (this.phase === 'dead') { if ((this.wait -= dt) <= 0) { if (this.sum ? this.score[0] + this.score[1] >= this.sum : Math.max(...this.score) >= this.to && (!this.tie || Math.abs(this.score[0] - this.score[1]) > 1)) { this.phase = 'over'; this.ev.push({ e: 'over' }); } else this.next(); } this.t += dt; return; }
       if (this.phase !== 'fly') return;
-      this.t += dt; const end = this.ended(); if (end) { this.ev.push({ ...end, p: this.last, type: this.type, hits: this.hits }); return; } this.meshed();
+      this.t += dt; const end = this.ended(); if (end) { this.ev.push({ ...end, p: this.last, type: this.type, hits: this.hits }); return; } this.meshed(); if (this.pilot) watch(this); if (this.blend && (this.blend.a -= dt * 9) <= 0) this.blend = null;
       if (this.plan && this.t >= this.plan.t) { if (!this.beat) return this.strike(); this.stop = this.beat; this.ev.push({ e: 'stop', p: this.plan.p }); return; }
     }
-    ball() { return this.tr && this.phase !== 'ready' ? at(this.tr, Math.min(this.t, this.tr.end)) : { x: this.server.x + 0.5, y: this.server.y, z: 1 }; }
+    ball() { if (this.blend && this.phase === 'fly') { const q = at(this.tr, Math.min(this.t, this.tr.end)), k = this.blend; return { x: q.x + k.x * k.a, y: q.y + k.y * k.a, z: Math.max(0, q.z + k.z * k.a), b: q.b }; } return this.tr && this.phase !== 'ready' ? at(this.tr, Math.min(this.t, this.tr.end)) : { x: this.server.x + 0.5, y: this.server.y, z: 1 }; }
     // чи врятує ривок м'яч, до якого зараз не встигають
     saveable(t) { return this.phase === 'fly' && !this.missed && !this.plan && !this.tr.fault && this.last.team !== t && !!plan(this.tr, this.team(t), Math.max(this.t, 0.01), 1.7); }
     // чи є зараз удар, який суперники точно не дістануть
     winner() { const c = this.contact(), foes = this.team(1 - c.p.team), to = aim(c.p, c.from, 1, foes, () => 0.5, 0), s = shot(c.p, c.from, to, 1, foes); if (s.type !== 'lob') s.T = clear(c.from, to, s.T * 0.72); return plan(path(c.from, to, s.T), foes) ? null : to; }
     dash(t) { this.fx[t].dash = this.clock + 2; if (this.phase === 'fly' && this.last.team !== t) this.replan(Math.max(this.t, 0.01)); }
   }
-  root.Court = { Match, path, plan, shot, over, risky, aim, spread, quality, side, depth, at, W, L, N, clamp, box, BACK };
+  root.Court = { Match, path, plan, shot, over, risky, aim, spread, quality, side, depth, at, watch, late, NEAR, W, L, N, clamp, box, BACK };
 })(typeof window === 'undefined' ? module.exports : window);

@@ -2,6 +2,7 @@
 const { Court: C } = require('../public/engine.js');
 const { path, plan, side, depth, at, clamp, W, N, L } = C;
 const r3 = (v) => Math.round(v * 1000) / 1000;
+const LATE = 0.4; // запізнілий удар біля сітки: 0,24 с, як у телефоні, плюс дорога до сервера
 const SLACK = 0.2; // поблажка на затримку мережі, метрів
 
 class Arena extends C.Match {
@@ -33,7 +34,7 @@ class Arena extends C.Match {
   }
   near(p) { if (this.phase !== 'fly' || this.last.team === p.team || this.tr.fault) return null; const q = at(this.tr, this.t), d = Math.hypot(q.x - p.x, q.y - p.y); return (q.y - N) * (p.team ? -1 : 1) > 0.2 && q.z < 2.75 && d <= p.reach + SLACK + (p.armed && p.armed.back && depth(p) > 7 ? 0.6 : 0) ? { d, q } : null; }
   catchFor(p) {
-    const n = this.near(p); if (!n) return false; if (n.d > 0.65 && n.d < p.lastD - 0.001) { p.lastD = n.d; return false; }
+    let n = this.near(p); const s = p.spot; if (!n && s && s.tr === this.tr && this.t - s.t <= LATE && depth(p) < C.NEAR && !p.armed.back) n = s.b; if (!n) return false; if (n.d > 0.65 && n.d < p.lastD - 0.001) { p.lastD = n.d; return false; }
     const to = p.armed; p.flip = n.q.x < p.x - 0.2; this.plan = { p, t: this.t, slack: 1, pos: { x: n.q.x, y: n.q.y, z: Math.max(0.15, n.q.z), t: this.t }, q: 1 }; this.aimed = to; this.strike(); return true;
   }
   arm(i, x, y, lob) { const p = this.ps[i]; if (!p.human || this.phase !== 'fly' || this.last.team === p.team || !isFinite(x) || !isFinite(y)) return; const d = clamp(Math.abs(y - N), 0.8, 9.6); p.armed = { x: clamp(x, -4.7, 4.7), y: side(1 - p.team, d), lob: lob === 1, flat: lob === 2, back: lob === 3 }; }
@@ -47,6 +48,7 @@ class Arena extends C.Match {
     if (this.phase === 'dead') { if ((this.wait -= dt) <= 0) { if (this.score[0] + this.score[1] >= this.sum) this.phase = 'over'; else this.next(); } return; }
     if (!fly) return;
     this.t += dt; const end = this.ended(); if (end) { this.ev.push({ ...end, i: this.last.id, sc: [...this.score] }); return; } if (this.meshed()) { this.hit.o = this.owner ? this.owner.id : -1; this.hit.g = this.guide; this.ev.push({ e: 'mesh', o: this.hit.o, g: this.guide }); }
+    for (const p of this.ps) if (p.human) { const n = this.near(p), s = p.spot; if (n) p.spot = { tr: this.tr, t: this.t, b: s && s.tr === this.tr && s.b.d < n.d ? s.b : n }; }
     for (const p of this.ps) if (p.human && p.armed && this.catchFor(p)) return;
     if (this.plan && this.t >= this.plan.t) return this.strike();
   }

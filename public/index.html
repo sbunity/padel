@@ -50,7 +50,7 @@ h1{font-size:34px}h2{font-size:18px}
   <div class="poster"><h1>Капучино Падел</h1><p>Американо, але смачніше: щораунду новий напарник, очки в кожного свої.</p><svg id="art" viewBox="17 122 356 316" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Четверо гравців на падел-корті, навколо глядачі"></svg></div>
   <div class="sheet" style="border-radius:0"><h2>Як це працює</h2>
     <ol><li>Створи лобі й скинь друзям посилання. Порожні місця займуть боти.</li><li>Розкидай 4 очки між силою, точністю та швидкістю.</li><li>Зіграй з кожним у парі рівно раз.</li><li>Після кожного раунду всі отримують ще 1 очко прокачки.</li></ol>
-    <div class="end"><button class="main" id="friends">Грати з друзями</button><button class="main quiet" id="create">Грати з ботами</button><button class="main quiet" id="train">Тренування</button><div id="resume" hidden><button class="main quiet" id="rGo">Продовжити турнір</button><button class="main quiet" id="rDel" aria-label="Видалити збережений турнір">✕</button></div><p class="dim" style="text-align:center">Версія 0.9.0</p></div></div>
+    <div class="end"><button class="main" id="friends">Грати з друзями</button><button class="main quiet" id="create">Грати з ботами</button><button class="main quiet" id="train">Тренування</button><div id="resume" hidden><button class="main quiet" id="rGo">Продовжити турнір</button><button class="main quiet" id="rDel" aria-label="Видалити збережений турнір">✕</button></div><p class="dim" style="text-align:center">Версія 0.9.1</p></div></div>
 </main>
 
 <style>
@@ -353,13 +353,14 @@ $('back').onclick = () => { if (tut) return tutorQuit(); if (link) return quit()
 // вихід із турніру проти ботів: завершити, зберегти чи грати далі
 $('aStay').onclick = () => ($('ask').hidden = true); $('aKeep').onclick = () => { $('ask').hidden = true; S.phase = 'build'; save(); home(); }; $('aEnd').onclick = () => { $('ask').hidden = true; S = null; save(); home(); };
 // «Удар» можна натиснути, щойно м'яч летить до тебе
-const canArm = () => m && m.phase === 'fly' && !hold && !armed && m.last.team && !m.tr.fault && (m.mine || m.reachable());
-function press() { if (!canArm()) return; armed = true; lastD = 9; aimAt = { x: 0, y: 4.5 }; aimSent = 0; if (drag) { drag.x0 = drag.x; drag.y0 = drag.y; } beep(420, .05); }
+const mayArm = () => m && m.phase === 'fly' && !hold && !armed && m.last && m.last.team && !m.tr.fault, canArm = () => mayArm() && (m.mine || m.reachable() || m.late()); // свайп приймаємо й на м'яч напарника: раптом він летить повз тебе
+let early = null; // свайп трохи раніше за удар суперника: {a, t}
+function press(any) { if (!(any ? mayArm() : canArm())) return; armed = true; lastD = 9; aimAt = { x: 0, y: 4.5 }; aimSent = 0; if (drag) { drag.x0 = drag.x; drag.y0 = drag.y; } beep(420, .05); }
 // тягнеш палець від «Удару», і коло їде по їхній половині
 function pull() { if (!drag || !(armed || hold)) return; const g = gain('swS'), dx = (drag.x - drag.x0) * g, dy = (drag.y - drag.y0) * g; if (Math.hypot(dx, dy) > 6) aimAt = target({ x: dx / 62 * 4.7, y: 4.5 + dy / 55 * 4.4 }); }
 // ракетка заведена: ловимо м'яч у найзручнішу мить
 function catchBall() {
-  const n = m.reachable(); if (!n) return; if (n.d > .65 && n.d < lastD - .001) { lastD = n.d; return; }
+  const n = m.reachable() || m.late(); if (!n) return; if (n.d > .65 && n.d < lastD - .001) { lastD = n.d; return; }
   armed = false; m.pilot.swing = 1; beep(520, .06); if (m.net) { sent = aimAt; m.hitNow(); } else if (pause) hold = .001; else shoot(aimAt);
 }
 function shoot(to) { const c = m.pilotContact(); hold = 0; armed = false; aimAt = aimId = null; if (!m.pilotHit(to)) return; sent = to; }
@@ -391,6 +392,7 @@ function events() {
       if (e.team) say(m.tr.fault ? 'Це аут, не чіпай' : m.mine ? '' : `Бере ${S.ps[m.who[m.taker ? m.taker.id : 1 - m.pilot.id]].name}`); else say(e.danger ? 'Не дістануть!' : '', 'good'); }
     if (e.e === 'stop') tags.push({ p: e.p, text: '…', life: pause });
     if (e.e === 'fault') { beep(240, .16, .16, 'sine'); say((e.p.team ? 'Їхня подача' : e.p === m.pilot ? 'Твоя подача' : 'Наша подача') + (e.why === 'mesh' ? ' в бокову сітку. ' : ' не влучила. ') + 'Ще раз!', e.p.team ? 'good' : 'bad'); }
+    if (e.e === 'hit' && set.hit) { const q = early; early = null; if (q && e.p.team && performance.now() - q.t < 500 && !(tut && tut.d) && mayArm()) { press(true); aimAt = q.a; } } // свайпнув на мить раніше: удар уже готовий
     if (e.e === 'point') { if (e.why === 'net') shake = 1; if (v3) { V.cheer(); if (e.why === 'win') V.plates(S.ps[m.who[e.p.id]].name, e.p.team); } const ok = !e.w, they = e.p.team; score(); beep(ok ? 660 : 200, .22, .2, 'sine');
       say(e.why === 'mesh' ? (they ? 'Їхня друга подача в бокову сітку' : 'Друга подача в бокову сітку') : e.why === 'glass' ? (they ? 'Вони одразу в скло' : 'Наш м’яч одразу в скло') : e.why === 'net' ? (they ? 'Вони в сітку' : 'Наш м’яч у сітку') : e.why === 'out' ? (they ? 'Вони в аут' : 'Наш м’яч в аут') : ok ? 'Очко! Не добігли' : m.mine ? (wasNear ? 'Ти був поруч, але не вдарив' : 'Не дотягнувся: тінь пройшла повз коло') : 'Напарник не дістав', ok ? 'good' : 'bad'); }
     if (e.e === 'over') return finish();
@@ -435,7 +437,7 @@ function swipeDraw() {
 // палець відпустили (або м'яч уже тікає з кола): удар прийнято
 function swipeDone(forced) {
   const a = swipeAim(); if (a && tut && tut.d && !tutorFits(a)) { if (!forced) tags.push({ p: m.pilot, text: tut.d.no, life: 1.2 }); return; } if (!a) { if (!forced && m.phase === 'fly' && Math.hypot(sw.x - sw.x0, sw.y - sw.y0) > 20) tags.push({ p: m.pilot, text: 'Свайпай угору або вниз', life: .8 }); return; }
-  if (armed) { aimAt = a; return; } if (!canArm()) { if (!forced && m.phase === 'fly' && m.last && !m.last.team) tags.push({ p: m.pilot, text: 'Ще рано', life: .6 }); return; } press(); aimAt = a;
+  if (armed) { aimAt = a; return; } if (!mayArm()) { if (!forced && m.phase === 'fly' && m.last && !m.last.team) early = { a, t: performance.now() }; return; } press(true); aimAt = a;
 }
 const target = (p) => ({ x: clamp(p.x, -4.7, 4.7), y: clamp(p.y, .4, 9.2) });
 addEventListener('pointermove', (e) => { if ((hold || armed) && e.pointerId === aimId) aimAt = target(spot(e)); if (drag && e.pointerId === hitId) { const q = local(e); drag.x = q.x; drag.y = q.y; pull(); } if (sw && e.pointerId === sw.id) { const q = local(e); sw.x = q.x; sw.y = q.y; } if (joy && e.pointerId === joy.id) steer(local(e)); });
@@ -469,7 +471,7 @@ function frame(t) {
     else if (m.mine && m.last.team) { const ok = inRing() || near, up = m.guide && C.over(C.at(m.tr, m.guide.t || 0).z, m.pilot.y - 10); /* м'яч прийде над головою: час на смеш */ say(armed ? (set.hit ? `${aimAt && aimAt.name || 'Удар'}! Чекай м’яч` : 'Тягни палець, куди бити') : ok ? (up ? 'Смеш! ' : 'Дістанеш! ') + (set.hit ? 'Свайпай' + (up ? ' угору' : '') : 'Тисни «Удар»') : up ? 'Високий м’яч! Біжи на хрестик' : 'Твій м’яч! Накрий колом хрестик', armed ? '' : ok ? 'good' : 'bad'); }
   }
   if (m.phase === 'ready' && m.server) { if (serving()) { serveDrag(false); say(m.second ? 'Твоя друга подача! Тягни, куди подати' : 'Твоя подача! Тягни, куди подати', 'good'); } else if (m.server.team) say(m.second ? 'Їхня друга подача: чекай за лінією' : 'Їхня подача: чекай за лінією'); else say((m.second ? 'Друга подача: ' : 'Подає ') + S.ps[m.who[m.server.id]].name); }
-  if (set.hit) { const n = m.phase === 'fly' && m.reachable(); if (sw && n && !armed && n.d > m.pilot.reach * .8 && n.d > (sw.d || 9)) swipeDone(true); if (sw) sw.d = n ? n.d : 9; swipeDraw(); }
+  if (set.hit) { const n = m.phase === 'fly' && m.reachable(); if (sw && n && !armed && n.d > m.pilot.reach * .8 && n.d > (sw.d || 9)) swipeDone(true); if (sw && !armed && !n && m.phase === 'fly' && m.late() && m.t - m.spot.t > .16) swipeDone(true); if (sw) sw.d = n ? n.d : 9; swipeDraw(); } // палець ще на екрані, а м'яч уже за спиною: б'ємо тим, що є
   if (tut) sp = tutorPace(sp);
   if ((!$('sens').hidden || !$('ask').hidden) && !m.net) sp = 0; // проти ботів чекаємо, поки налаштуєш
   if (!sp) scale = 0; else scale += (sp - scale) * .3;

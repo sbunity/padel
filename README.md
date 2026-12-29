@@ -11,7 +11,7 @@
 - `src/room.js` – лобі, прокачка, раунди
 - `src/worker.js` – Cloudflare, кожне лобі у своєму Durable Object
 
-Тести: `node test/schedule.js` і `node test/room.js`, `node test/swipe.js`, `node test/glass.js`, `node test/mesh.js`, `node test/serve.js`, `node test/rules.js`.
+Тести: `node test/schedule.js` і `node test/room.js`, `node test/swipe.js`, `node test/glass.js`, `node test/mesh.js`, `node test/serve.js`, `node test/rules.js`, `node test/volley.js`.
 Вигляд: `public/look.js` (камера, гравці), фон зали `public/arena-blue.webp` малює `python3 art/arena.py`.
 
 Локально: `npx wrangler dev`. Кожен push у `main` викладається на Cloudflare.
@@ -32,3 +32,4 @@
 - Зібрати: `python3 art/3d/build.py`, картинка головного екрана: `python3 art/3d/home.py`.
 - 0.9.0: оформлення корту описане в `public/court.js` (кольори, покриття, сітки, лінії, готові набори). Щоб додати варіант, допиши рядок у список і, для нової текстури чи сітки, малювання в `art/3d/view.js` та `public/look.js`. Нові варіанти додавай у кінець: коди збережених турнірів це номери.
 - Таблички з іменем того, хто забив: `plates` у `art/3d/view.js`.
+- 0.9.1: біля сітки зараховуємо свайп до 0,5 с раніше за удар суперника (`early` в `public/index.html`) і запізнілий на 0,24 с гри (`late` у `public/engine.js`, на сервері `LATE` в `src/arena.js`).

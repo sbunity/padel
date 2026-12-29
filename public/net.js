@@ -35,11 +35,12 @@
       const q = { ...C.at(this.tr, Math.min(this.t, this.tr.end)) }; if (this.blend) for (const k of ['x', 'y', 'z']) q[k] = q[k] + this.blend[k] * this.blend.a; q.z = Math.max(0, q.z); return q;
     }
     reachable() { const p = this.pilot; if (this.phase !== 'fly' || !this.last || !this.last.team || this.tr.fault) return null; const q = C.at(this.tr, this.t), d = Math.hypot(q.x - p.x, q.y - p.y); return q.y > C.N + 0.2 && q.z < 2.7 && d <= p.reach + (p.extra || 0) ? { d, q } : null; }
-    pilotContact() { const r = this.reachable(); return r && { p: this.pilot, from: { ...r.q }, q: 1, r: 0.55 * this.pilot.acc }; }
+    late() { return C.late(this); }
+    pilotContact() { const r = this.reachable() || this.late(); return r && { p: this.pilot, from: { ...r.q }, q: 1, r: 0.55 * this.pilot.acc }; }
     // удар спрацював у нас раніше, ніж дійшла відповідь: тримаємо м'яч на ракетці мить
-    hitNow() { this.pilot.flip = this.ball().x < this.pilot.x - 0.2; this.freeze = { t: this.t, until: performance.now() + 350 }; }
+    hitNow() { this.pilot.flip = this.ball().x < this.pilot.x - 0.2; const s = this.late(); this.freeze = { t: s ? s.t : this.t, until: performance.now() + 350 }; }
     step(dt) {
-      if (this.phase === 'fly') { const t = this.since(); if (this.freeze && performance.now() < this.freeze.until) this.t = this.freeze.t; else { this.freeze = null; this.t = t; } }
+      if (this.phase === 'fly') { const t = this.since(); if (this.freeze && performance.now() < this.freeze.until) this.t = this.freeze.t; else { this.freeze = null; this.t = t; C.watch(this); } }
       if (this.blend && (this.blend.a -= dt * 7) <= 0) this.blend = null;
       for (const p of this.ps) {
         const ox = p.x, oy = p.y;
