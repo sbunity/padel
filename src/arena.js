@@ -31,19 +31,19 @@ class Arena extends C.Match {
     if (p.human) { this.guide = [r3(g.x), r3(g.y), r3(g.t || tr.end * 0.85)]; if (!mate.human) { mate.tx = k ? -1.7 : 1.7; mate.ty = side(t, clamp(Math.abs(g.y - N), 3, 7.5)); } }
     else { this.plan = pl[k]; p.flip = g.x < -3.4; p.tx = clamp(g.x + (p.flip ? 0.75 : -0.75), -W + 0.3, W - 0.3); p.ty = g.y + 0.12; if (!mate.human) { mate.tx = k ? -1.7 : 1.7; mate.ty = side(t, clamp(Math.abs(g.y - N), 3, 7.5)); } }
   }
-  near(p) { if (this.phase !== 'fly' || this.last.team === p.team || this.tr.fault) return null; const q = at(this.tr, this.t), d = Math.hypot(q.x - p.x, q.y - p.y); return (q.y - N) * (p.team ? -1 : 1) > 0.2 && q.z < 2.75 && d <= p.reach + SLACK + (p.armed && p.armed.glass ? 0.6 : 0) ? { d, q } : null; }
+  near(p) { if (this.phase !== 'fly' || this.last.team === p.team || this.tr.fault) return null; const q = at(this.tr, this.t), d = Math.hypot(q.x - p.x, q.y - p.y); return (q.y - N) * (p.team ? -1 : 1) > 0.2 && q.z < 2.75 && d <= p.reach + SLACK + (p.armed && p.armed.back && depth(p) > 7 ? 0.6 : 0) ? { d, q } : null; }
   catchFor(p) {
     const n = this.near(p); if (!n) return false; if (n.d > 0.65 && n.d < p.lastD - 0.001) { p.lastD = n.d; return false; }
     const to = p.armed; p.flip = n.q.x < p.x - 0.2; this.plan = { p, t: this.t, slack: 1, pos: { x: n.q.x, y: n.q.y, z: Math.max(0.15, n.q.z), t: this.t }, q: 1 }; this.aimed = to; this.strike(); return true;
   }
-  arm(i, x, y, lob) { const p = this.ps[i]; if (!p.human || this.phase !== 'fly' || this.last.team === p.team || !isFinite(x) || !isFinite(y)) return; const d = clamp(Math.abs(y - N), 0.8, 9.6); p.armed = { x: clamp(x, -4.7, 4.7), y: side(1 - p.team, d), lob: lob === 1, flat: lob === 2, glass: lob === 3 }; }
+  arm(i, x, y, lob) { const p = this.ps[i]; if (!p.human || this.phase !== 'fly' || this.last.team === p.team || !isFinite(x) || !isFinite(y)) return; const d = clamp(Math.abs(y - N), 0.8, 9.6); p.armed = { x: clamp(x, -4.7, 4.7), y: side(1 - p.team, d), lob: lob === 1, flat: lob === 2, back: lob === 3 }; }
   // телефон сам рухає свого гравця, сервер лише не дає бігати швидше, ніж можна
-  move(i, x, y, dt) { const p = this.ps[i]; if (!p.human || !isFinite(x) || !isFinite(y)) return; x = clamp(x, -4.8, 4.8); y = p.team ? clamp(y, 0.4, 9.3) : clamp(y, 10.7, 19.6); const d = Math.hypot(x - p.x, y - p.y), top = Math.max(5.6, p.speed * 1.25) * Math.min(dt, 1) + 0.35, k = d > top ? top / d : 1; p.x += (x - p.x) * k; p.y += (y - p.y) * k; }
+  move(i, x, y, dt) { const p = this.ps[i]; if (!p.human || !isFinite(x) || !isFinite(y)) return; x = clamp(x, -4.8, 4.8); y = p.team ? clamp(y, 0.4, 9.3) : clamp(y, 10.7, 19.6); if (this.held(p) && depth(p) >= 7) y = side(p.team, Math.max(7, Math.abs(y - N))); const d = Math.hypot(x - p.x, y - p.y), top = Math.max(5.6, p.speed * 1.25) * Math.min(dt, 1) + 0.35, k = d > top ? top / d : 1; p.x += (x - p.x) * k; p.y += (y - p.y) * k; }
   setHuman(i, on, stats) { const p = this.ps[i]; if (p.human === on) return; p.human = on; p.armed = null; Object.assign(p, stats); p.tx = p.x; p.ty = p.y; if (this.phase === 'fly' && this.last.team !== p.team) this.replan(Math.max(this.t, 0.01)); }
   step(dt) {
     this.clock += dt; const fly = this.phase === 'fly';
     for (const p of this.ps) { if (p.human) continue; if (fly && this.t < p.react && p.team !== this.last.team) continue; const dx = p.tx - p.x, dy = p.ty - p.y, d = Math.hypot(dx, dy), v = Math.min(d, (fly ? p.speed : 5.5) * dt); if (d > 0.001) { p.x += dx / d * v; p.y += dy / d * v; } }
-    if (this.phase === 'ready') { if ((this.wait -= dt) <= 0 && this.ps.every((p) => p.human || Math.hypot(p.tx - p.x, p.ty - p.y) < 0.4)) this.begin(); return; }
+    if (this.phase === 'ready') return this.ready(dt);
     if (this.phase === 'dead') { if ((this.wait -= dt) <= 0) { if (this.score[0] + this.score[1] >= this.sum) this.phase = 'over'; else this.next(); } return; }
     if (!fly) return;
     this.t += dt; if (this.meshed()) { this.hit.o = this.owner ? this.owner.id : -1; this.hit.g = this.guide; this.ev.push({ e: 'mesh', o: this.hit.o, g: this.guide }); }

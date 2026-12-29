@@ -1,7 +1,7 @@
 // Фізика паделу в метрах: x -5..5, y 0 (далеке скло) .. 20 (ближнє), сітка y=10. Без графіки.
 (function (root) {
   const W = 5, L = 20, N = 10, g = 9.8, DT = 0.03, NETH = 0.95;
-  const LOB = 1.95, GLASS_T = 1.9; // секунд у польоті: лоб злітає метрів на п'ять
+  const LOB = 1.95, GLASS_T = 1.9, BACK = 7; /* задня лінія, метрів від сітки */ // секунд у польоті: лоб злітає метрів на п'ять
   const MESH = 6, KICK = 1.5; // бокове скло займає 4 м від задньої стіни, решта сітка; KICK: поштовх, м/с
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const near = (t) => t === 0;                       // команда 0 внизу
@@ -54,6 +54,8 @@
     return best;
   }
   const quality = (pl) => clamp(0.3 + pl.slack / 0.5, 0.3, 1) * (pl.pos.z < 0.4 ? 0.75 : 1) * (pl.deep ? 0.8 : 1); // з-під скла після лоба бити незручно
+  // точка в квадраті подачі: g половина корту (-1 ліва, 1 права), d метрів за сітку
+  const box = (g, t, x, d) => ({ x: g * clamp(x * g, 0.6, 4.4), y: side(t, clamp(d, 2, 6.4)) });
   const spread = (p, q) => (0.55 + (1 - q) * 1.7) * p.acc;
 
   // Який саме удар вийде, якщо бити з from у to: сильний повз, перекинути, смеш чи м'який
@@ -87,12 +89,27 @@
     team(t) { return this.ps.filter((p) => p.team === t); }
     mul(t) { return this.fx[t].dash > this.clock ? 1.7 : 1; }
     next() {
-      const s = this.serve % 2, right = Math.floor(this.serve / 2) % 2; this.phase = 'ready'; this.wait = 0.9; this.hits = 0; this.aimed = null; this.plan = null; this.tr = null;
+      const s = this.serve % 2, right = Math.floor(this.serve / 2) % 2; this.phase = 'ready'; this.wait = 0.9; this.hold = 0.8; this.sAim = null; this.sGo = false; this.hits = 0; this.aimed = null; this.plan = null; this.tr = null;
       const A = this.team(s), B = this.team(1 - s), sx = right ? 2.3 : -2.3; this.server = A[right];
-      A[0].tx = -2.4; A[1].tx = 2.4; A[right].ty = side(s, 7); A[1 - right].ty = side(s, 3);
+      A[0].tx = -2.4; A[1].tx = 2.4; A[right].ty = side(s, 7.4); this.sSide = right ? 1 : -1; A[1 - right].ty = side(s, 3);
       B[0].tx = -2.5; B[1].tx = 2.5; B.forEach((p) => p.ty = side(1 - s, 7.4)); this.sTo = { x: -sx * 0.95, y: side(1 - s, 5.6) };
     }
-    begin() { const p = this.server; this.last = p; const f = { x: p.x, y: p.y, z: 1 }; this.launch(p, f, this.sTo, { type: 'serve', T: clear(f, this.sTo, 1.05) }); }
+    human(p) { return p === this.pilot || !!p.human; }
+    // на подачі приймаючі й той, хто подає, стоять за задньою лінією, доки м'яч не введено
+    held(p) { return this.phase === 'ready' && (p.team !== this.server.team || p === this.server); }
+    // людина обирає точку в квадраті по діагоналі; go: палець відпущено, можна подавати
+    serveTo(x, y, go) { if (this.phase !== 'ready' || !isFinite(x) || !isFinite(y)) return; this.sAim = box(-this.sSide, 1 - this.server.team, x, Math.abs(y - N)); if (go) this.sGo = true; }
+    // усі на місцях? людині-подавачу ще мить на вибір
+    ready(dt) {
+      this.wait -= dt; if (this.wait > 0) return; const late = this.wait < -4;
+      if (!late && !this.ps.every((p) => this.human(p) ? !this.held(p) || depth(p) >= BACK : Math.hypot(p.tx - p.x, p.ty - p.y) < 0.4)) return;
+      if (this.human(this.server) && !this.sGo && (this.hold -= dt) > 0) return; this.begin();
+    }
+    begin() {
+      const p = this.server, t = 1 - p.team; this.last = p; const f = { x: p.x, y: p.y, z: 1 }; let to = this.sTo;
+      if (this.human(p)) { const c = this.sAim || box(-this.sSide, t, -this.sSide * 2.5, 3.5), a = this.rnd() * 6.283, k = Math.sqrt(this.rnd()) * spread(p, 1), g = -this.sSide; to = { x: g * clamp((c.x + Math.cos(a) * k) * g, 0.15, 4.7), y: side(t, clamp(Math.abs(c.y + Math.sin(a) * k - N), 1, 6.85)) }; }
+      this.launch(p, f, to, { type: 'serve', T: clear(f, to, 1.05) });
+    }
     setPath(from, to, T, net, w, j, type) {
       const tr = this.tr = path(from, to, T, net, w, j); tr.high = type === 'lob' || type === 'glass'; if (tr.mesh && !tr.fault) { tr.plain = path(from, to, T, net, w); tr.plain.high = tr.high; }
     }
@@ -128,9 +145,10 @@
     left() { return this.plan && this.phase === 'fly' ? this.plan.t - this.t : Infinity; }
     contact() { const pl = this.plan, q = pl.q ?? Math.max(0.3, quality(pl) * (1 - this.heavy * 0.7)); /* сильний удар важче прийняти */ return { p: pl.p, from: { x: pl.pos.x, y: pl.pos.y, z: pl.pos.z }, q, r: spread(pl.p, q) }; }
     strike() {
-      const c = this.contact(), p = c.p, f = this.fx[p.team], foes = this.team(1 - p.team), rnd = this.rnd; let { q, r } = c; const viaGlass = this.aimed && this.aimed.glass && L / 2 - Math.abs(c.from.y - N) < 7.1; if (viaGlass) r *= 1.35;
+      const c = this.contact(), p = c.p, f = this.fx[p.team], foes = this.team(1 - p.team), rnd = this.rnd; let { q, r } = c; const back = this.aimed && this.aimed.back, viaGlass = back && depth(p) > BACK; if (viaGlass) r *= 1.35;
       if (f.sniper) { q = 1; r = 0.12; } 
-      let to0 = this.aimed || aim(p, c.from, q, foes, rnd, f.sniper ? 0 : p.noise), s = this.aimed && this.aimed.lob ? { type: 'lob', T: LOB } : viaGlass ? { type: 'glass', T: GLASS_T } : shot(p, c.from, to0, q, this.aimed && this.aimed.flat ? [] : foes); // короткий і середній летять низько, довгий свайп завжди перекидає
+      if (back) this.aimed = { ...this.aimed, y: side(1 - p.team, viaGlass ? clamp(Math.abs(this.aimed.y - N), 5, 8) : clamp(Math.abs(this.aimed.y - N), 1.8, 3.4)) };
+      let to0 = this.aimed || aim(p, c.from, q, foes, rnd, f.sniper ? 0 : p.noise), s = this.aimed && this.aimed.lob ? { type: 'lob', T: LOB } : viaGlass ? { type: 'glass', T: GLASS_T } : back ? { type: 'soft', T: Math.max(0.75, Math.abs(c.from.y - N) / 8) } : shot(p, c.from, to0, q, this.aimed && this.aimed.flat ? [] : foes); // короткий і середній летять низько, довгий свайп завжди перекидає
       if (!this.aimed && s.type === 'lob' && rnd() < clamp((p.noise - 0.3) * 0.65, 0.2, 0.8)) to0 = { x: to0.x * 0.8, y: side(1 - p.team, 3.2 + rnd() * 1.8) }; // бот не завжди докидає лоб до скла: такий можна забити смешем
       if (f.sniper && s.type !== 'lob') s.T = clear(c.from, to0, s.T * 0.72); 
       const a = rnd() * 6.283, k = Math.sqrt(rnd()) * r, to = { x: to0.x + Math.cos(a) * k, y: to0.y + Math.sin(a) * k };
@@ -149,7 +167,7 @@
         if (this.phase === 'fly' && p !== this.pilot && this.t < p.react && p.team !== this.last.team) continue;
         const dx = p.tx - p.x, dy = p.ty - p.y, d = Math.hypot(dx, dy), v = Math.min(d, (this.phase === 'fly' ? p.speed * this.mul(p.team) : 5.5) * dt); p.v = d > 0.05 ? v / dt : 0; if (d > 0.001) { p.x += dx / d * v; p.y += dy / d * v; }
       }
-      if (this.phase === 'ready') { if ((this.wait -= dt) <= 0 && this.ps.every((p) => p === this.pilot || Math.hypot(p.tx - p.x, p.ty - p.y) < 0.4)) this.begin(); return; }
+      if (this.phase === 'ready') return this.ready(dt);
       if (this.phase === 'dead') { if ((this.wait -= dt) <= 0) { if (this.sum ? this.score[0] + this.score[1] >= this.sum : Math.max(...this.score) >= this.to) { this.phase = 'over'; this.ev.push({ e: 'over' }); } else this.next(); } this.t += dt; return; }
       if (this.phase !== 'fly') return;
       this.t += dt; this.meshed();
@@ -163,5 +181,5 @@
     winner() { const c = this.contact(), foes = this.team(1 - c.p.team), to = aim(c.p, c.from, 1, foes, () => 0.5, 0), s = shot(c.p, c.from, to, 1, foes); if (s.type !== 'lob') s.T = clear(c.from, to, s.T * 0.72); return plan(path(c.from, to, s.T), foes) ? null : to; }
     dash(t) { this.fx[t].dash = this.clock + 2; if (this.phase === 'fly' && this.last.team !== t) this.replan(Math.max(this.t, 0.01)); }
   }
-  root.Court = { Match, path, plan, shot, aim, spread, quality, side, depth, at, W, L, N, clamp };
+  root.Court = { Match, path, plan, shot, aim, spread, quality, side, depth, at, W, L, N, clamp, box, BACK };
 })(typeof window === 'undefined' ? module.exports : window);
