@@ -48,13 +48,13 @@
   }
   // з'єднання з лобі: само перепідключається й тримає спільний годинник
   class Link {
-    constructor(code, o) { this.code = code; this.o = o; this.off = 0; this.pings = []; this.tries = 0; this.dead = false; this.open(!!o.fresh); }
-    open(fresh) {
-      const ws = (this.ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws?room=${this.code}${fresh ? '&new=1' : ''}`));
+    constructor(code, o) { this.code = code; this.o = o; this.off = 0; this.pings = []; this.tries = 0; this.dead = false; this.fresh = !!o.fresh; this.open(); }
+    open() {
+      const ws = (this.ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws?room=${this.code}${this.fresh ? '&new=1' : ''}`));
       ws.onopen = () => { this.send({ k: 'join', ...this.o.hello() }); for (const d of [0, 250, 600, 1200]) setTimeout(() => this.ping(), d); };
-      ws.onmessage = (e) => { let m; try { m = JSON.parse(e.data); } catch { return; } this.heard = Date.now(); if (m.k === 'pong') return this.pong(m); if (m.k === 'no' || m.k === 'bye') { this.dead = true; return this.o.fail(m.t); } this.tries = 0; this.o.on(m); };
-      ws.onclose = () => { if (this.dead || ws !== this.ws) return; this.o.lost(); this.timer = setTimeout(() => this.open(false), Math.min(4000, 400 * 2 ** this.tries++)); };
-      clearInterval(this.beat); this.beat = setInterval(() => { this.ping(); if (Date.now() - (this.heard || Date.now()) > 7000) { this.heard = Date.now(); const w = this.ws; this.ws = null; try { w.close(); } catch {} if (!this.dead) { this.o.lost(); this.open(false); } } }, 2000);
+      ws.onmessage = (e) => { let m; try { m = JSON.parse(e.data); } catch { return; } this.heard = Date.now(); if (m.k === 'pong') return this.pong(m); if (m.k === 'no' || m.k === 'bye') { this.dead = true; return this.o.fail(m.t); } this.tries = 0; this.fresh = false; this.o.on(m); };
+      ws.onclose = () => { if (this.dead || ws !== this.ws) return; this.o.lost(); this.timer = setTimeout(() => this.open(), Math.min(4000, 400 * 2 ** this.tries++)); };
+      clearInterval(this.beat); this.beat = setInterval(() => { this.ping(); if (Date.now() - (this.heard || Date.now()) > 7000) { this.heard = Date.now(); const w = this.ws; this.ws = null; try { w.close(); } catch {} if (!this.dead) { this.o.lost(); this.open(); } } }, 2000);
     }
     ping() { this.send({ k: 'ping', t: Date.now() }); }
     pong(m) { const now = Date.now(), rtt = now - m.t; this.rtt = rtt; this.pings.push([rtt, m.s + rtt / 2 - now]); if (this.pings.length > 10) this.pings.shift(); this.off = this.pings.reduce((a, b) => (b[0] < a[0] ? b : a))[1]; }
