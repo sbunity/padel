@@ -41,16 +41,17 @@ h1{font-size:34px}h2{font-size:18px}
 .back{background:#22323a;color:#fff;padding:0 14px;font-weight:700;font-size:14px}
 .dim{color:#46565d;font-size:14px}
 #home .poster{position:relative;padding:26px 18px 0;min-height:max(300px,44dvh);overflow:hidden}#home .poster svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1}#home .poster{isolation:isolate}#home .poster::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(rgb(7 13 16/.86),rgb(7 13 16/.55) 34%,transparent 52%)}
+#home .poster #mute svg{position:static;width:24px;height:24px;z-index:auto}#mute{position:absolute;right:12px;top:14px;z-index:2;width:48px;height:48px;padding:0;background:rgb(6 12 15/.72);color:#fff;display:grid;place-items:center}
 #home .poster svg{filter:none}#home .poster::after{content:'';position:absolute;left:0;right:0;top:0;height:170px;background:linear-gradient(rgb(6 12 15/.9),rgb(6 12 15/.72) 60%,rgb(6 12 15/0));pointer-events:none}#home .poster h1,#home .poster p{position:relative;z-index:1}
 #home .poster p{font-size:17px;margin-top:10px;max-width:30ch}
 #resume{display:grid;grid-template-columns:1fr 56px;gap:8px}#resume[hidden]{display:none}#resume.sure{grid-template-columns:1fr 1fr}#resume button{padding:0 6px}#resume.sure #rDel{background:var(--me)}
 #home ol{margin:0;padding-left:20px;display:grid;gap:7px;font-size:16px}
 </style>
 <main id="home" class="view">
-  <div class="poster"><h1>Капучино Падел</h1><p>Американо, але смачніше: щораунду новий напарник, очки в кожного свої.</p><svg id="art" viewBox="17 122 356 316" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Четверо гравців на падел-корті, навколо глядачі"></svg></div>
+  <div class="poster"><button id="mute"></button><h1>Капучино Падел</h1><p>Американо, але смачніше: щораунду новий напарник, очки в кожного свої.</p><svg id="art" viewBox="17 122 356 316" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Четверо гравців на падел-корті, навколо глядачі"></svg></div>
   <div class="sheet" style="border-radius:0"><h2>Як це працює</h2>
     <ol><li>Створи лобі й скинь друзям посилання. Порожні місця займуть боти.</li><li>Розкидай 4 очки між силою, точністю та швидкістю.</li><li>Зіграй з кожним у парі рівно раз.</li><li>Після кожного раунду всі отримують ще 1 очко прокачки.</li></ol>
-    <div class="end"><button class="main" id="friends">Грати з друзями</button><button class="main quiet" id="create">Грати з ботами</button><button class="main quiet" id="train">Тренування</button><div id="resume" hidden><button class="main quiet" id="rGo">Продовжити турнір</button><button class="main quiet" id="rDel" aria-label="Видалити збережений турнір">✕</button></div><p class="dim" style="text-align:center">Версія 0.9.1</p></div></div>
+    <div class="end"><button class="main" id="friends">Грати з друзями</button><button class="main quiet" id="create">Грати з ботами</button><button class="main quiet" id="train">Тренування</button><div id="resume" hidden><button class="main quiet" id="rGo">Продовжити турнір</button><button class="main quiet" id="rDel" aria-label="Видалити збережений турнір">✕</button></div><p class="dim" style="text-align:center">Версія 0.10.0</p></div></div>
 </main>
 
 <style>
@@ -128,7 +129,7 @@ details{background:#fff;border:3px solid var(--soft);border-radius:16px;padding:
 #say.good{background:var(--ball);color:var(--ink)}#say.bad{background:var(--me);color:var(--ink)}#say:empty{display:none}
 #game{position:relative}#game.play{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #game.play *{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-#pad{height:clamp(134px,100dvh - 565px,205px);display:grid;place-items:start center}#tune{background:#22323a;width:44px;padding:0;display:grid;place-items:center;flex:none}#sens{position:absolute;left:0;right:0;bottom:0;z-index:4;background:#eef1f0;color:var(--ink);border-radius:24px 24px 0 0;padding:14px 16px 16px;display:grid;gap:10px}#sens[hidden],#ask[hidden]{display:none}#sens.see{background:none}#sens.see>:not(.sens),#sens.see .sens>:not(.cam){opacity:0}.cam{display:grid;grid-template-columns:auto auto 1fr auto;align-items:center;gap:8px;margin-top:10px;font-size:13px;background:#eef1f0;border-radius:14px;padding:2px 0}#sens.see .cam{padding:2px 12px;margin:10px -12px 0}.cam b{font-size:16px;margin-right:4px}#cam{width:100%;height:44px;accent-color:#ea7352;touch-action:none;margin:0}#ask{position:absolute;inset:0;z-index:6;background:rgb(6 12 15/.6);display:grid;align-items:end}#ask>div{background:#eef1f0;color:var(--ink);border-radius:24px 24px 0 0;padding:20px 16px 16px;display:grid;gap:10px}#ask p{font-size:15px;color:#46565d;margin-bottom:4px}.sens .row{display:flex;justify-content:space-between;font-size:13px;margin-top:4px}.sens p{font-weight:700}details .sens p{font-weight:400}
+#pad{height:clamp(134px,100dvh - 565px,205px);display:grid;place-items:start center}#tune{background:#22323a;width:44px;padding:0;display:grid;place-items:center;flex:none}#sens{position:absolute;left:0;right:0;bottom:0;z-index:4;background:#eef1f0;color:var(--ink);border-radius:24px 24px 0 0;padding:14px 16px 16px;display:grid;gap:10px}#sens[hidden],#ask[hidden]{display:none}#sens{max-height:100%;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}#sens.see{background:none}#sens.see>:not(.sens),#sens.see .sens>:not(.cam){opacity:0}.cam{display:grid;grid-template-columns:auto auto 1fr auto;align-items:center;gap:8px;margin-top:10px;font-size:13px;background:#eef1f0;border-radius:14px;padding:2px 0}#sens.see .cam{padding:2px 12px;margin:10px -12px 0}.cam b{font-size:16px;margin-right:4px}#cam{width:100%;height:44px;accent-color:#ea7352;touch-action:none;margin:0}#ask{position:absolute;inset:0;z-index:6;background:rgb(6 12 15/.6);display:grid;align-items:end}#ask>div{background:#eef1f0;color:var(--ink);border-radius:24px 24px 0 0;padding:20px 16px 16px;display:grid;gap:10px}#ask p{font-size:15px;color:#46565d;margin-bottom:4px}.sens .row{display:flex;justify-content:space-between;font-size:13px;margin-top:4px}.sens p{font-weight:700}details .sens p{font-weight:400}
 #pad{position:relative;z-index:1}#pad p{font-size:14px;font-weight:500;color:#e3ecef;background:rgb(6 12 15/.72);border-radius:10px;padding:5px 8px;text-align:center;max-width:13ch;line-height:1.3}
 #hit,#joy{position:absolute;left:0;top:0;border-radius:50%;pointer-events:none;display:grid;place-items:center;margin:-56px 0 0 -56px;width:112px;height:112px;z-index:2}
 #hit{background:rgb(6 12 15/.78);color:#fff;font-family:Oswald,Rubik,sans-serif;font-weight:600;font-size:18px;border:3px solid #5a7078}
@@ -176,6 +177,7 @@ td:nth-child(n+3),th:nth-child(n+3){text-align:right}tr.you>*{background:var(--m
 <script src="engine.js"></script>
 <script src="cup.js"></script>
 <script src="court.js"></script>
+<script src="sound.js"></script>
 <script src="net.js"></script>
 <script src="look.js"></script>
 <script>
@@ -193,8 +195,8 @@ const phi = () => 1.12 - clamp(set.cam, 0, 100) / 100 * .48; // 0: камера 
 function view() { v3 = !!V && set.v3 === 1; $('game').classList.toggle('v3', v3); if (v3) { V.tilt(phi()); place3(); if (m) { V.style(m.skin); V.title(S.title || ''); } if (m) V.squad(m.ps.map((p) => [m.who[p.id], p.team])); } else if (m) m.ps.forEach((p) => Look.load(m.who[p.id], p.team ? 'them' : 'us')); }
 function flat2(why) { set.v3 = 2; mem.put('padel-cup-set', set); view(); toast(why); }
 function load3() { if (V || load3.on || set.v3 !== 1) return; load3.on = 1; const e = document.createElement('script'); e.src = '3d.js'; e.onload = () => setTimeout(() => { try { V = View3D.create($('gl'), { level: mem.get('padel-q') || 0, quality: (l) => mem.put('padel-q', l), slow: () => { if (!window.__keep3d) flat2('Телефону важко з 3D, увімкнув 2D'); } }); view(); } catch { V = null; load3.bad = 1; if (m) toast('3D тут не працює, граємо у 2D'); } }, 30); e.onerror = () => { load3.on = 0; }; document.head.append(e); }
-let doorGo = null, sw = null, ME = 0, link = null, code = '', T = null, aimSent = 0, S = null, m = null, m2 = null, scale = 1, hold = 0, armed = false, lastD = 9, wasNear = false, sent = null, drag = null, shake = 0, aimAt = null, joy = null, hitId = null, aimId = null, keys = {}, actx, tags = [], hot = null, joyR = 1, pause = 0;
-const set = { n: 4, pts: 8, skill: 1, side: 1, joy: 1, pause: 0, hit: 0, swS: 3, joyS: 3, v3: 1, cam: 43, court: '', name: '' };
+let doorGo = null, sw = null, ME = 0, link = null, code = '', T = null, aimSent = 0, S = null, m = null, m2 = null, scale = 1, hold = 0, armed = false, lastD = 9, wasNear = false, sent = null, drag = null, shake = 0, aimAt = null, joy = null, hitId = null, aimId = null, keys = {}, tags = [], hot = null, joyR = 1, pause = 0;
+const set = { n: 4, pts: 8, skill: 1, side: 1, joy: 1, pause: 0, hit: 0, swS: 3, joyS: 3, v3: 1, mus: 3, snd: 3, cam: 43, court: '', name: '' };
 const mem = { get: (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, put: (k, v) => { try { v ? localStorage.setItem(k, JSON.stringify(v)) : localStorage.removeItem(k); } catch {} } };
 Object.assign(set, mem.get('padel-cup-set') || {});
 const esc = (t) => String(t).replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';');
@@ -228,7 +230,8 @@ function draw(dt) {
   const b = m.ball(), q = pr(b.x, b.y, b.z), g = pr(b.x, b.y);
   // тінь на підлозі показує, де м'яч насправді; бліда, коли він зависоко
   if (!v3) $('shG').innerHTML = `<ellipse cx="${g.x}" cy="${g.y}" rx="${10 * g.k}" ry="${5 * g.k}" fill="#050d12" opacity="${b.z > 2.7 ? .3 : .85}"/>`;
-  if (m.phase === 'fly' && m.tr && m.tr.mesh && !m.tr.rang && m.t >= m.tr.mesh) { m.tr.rang = rattle = 1; beep(1900, .05, .1, 'square'); setTimeout(() => beep(1500, .07, .07, 'square'), 45); }
+  if (m.phase === 'fly' && m.tr && m.tr.mesh && !m.tr.rang && m.t >= m.tr.mesh) { m.tr.rang = rattle = 1; Sound.at('mesh', b); }
+  if (m.phase === 'fly' && m.tr) { const q = C.at(m.tr, m.t), n = q.b || 0; if (n > (m.tr.bn || 0)) { m.tr.bn = n; Sound.at('bounce', q); } if (m.tr.glass && m.tr.glass !== m.tr.mesh && !m.tr.gl && m.t >= m.tr.glass) { m.tr.gl = 1; Sound.at('glass', q); } if (m.tr.wall && !m.tr.wl && m.t >= m.tr.wall) { m.tr.wl = 1; Sound.at('glass', q, 1.1); } }
   if (m.phase === 'fly' && b.y > 19.6 && !(m.tr.thud > 0)) { m.tr.thud = 1; glow = 1; } glow = Math.max(0, glow - dt * 3); $('glow').setAttribute('opacity', (glow * .12).toFixed(2)); // м'яч торкнувся нашого скла
   rattle = Math.max(0, rattle - dt * 2.5); $('fence').setAttribute('opacity', (rattle * .8).toFixed(2)); $('fence').setAttribute('transform', `translate(${(Math.sin(rattle * 45) * rattle * 4).toFixed(1)} 0)`);
   shake = Math.max(0, shake - dt * 2); $('netG').setAttribute('transform', `translate(0 ${(Math.sin(shake * 40) * shake * 5).toFixed(1)})`);
@@ -259,7 +262,6 @@ function drawPilot() {
   if (hold && aimAt) { const c = m.pilotContact(); if (c) { const sh = C.shot(c.p, c.from, aimAt, 1, m.team(1)), tr = C.path(c.from, aimAt, sh.T), t = pr(aimAt.x, aimAt.y); a += `<path d="M${tr.pts.filter((o) => !o.b).map((o) => s2(o.x, o.y, o.z)).join('L')}" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="3 9" stroke-linecap="round"/>`; } }
   $('aimG').innerHTML = a;
 }
-function beep(f, d = .07, v = .16, type = 'triangle') { try { actx ||= new AudioContext(); const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime; o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * .55, t + d); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g).connect(actx.destination); o.start(); o.stop(t + d); } catch {} }
 const say = (t = '', c = '') => { if ($('say').textContent !== t) $('say').textContent = t; $('say').className = c; };
 
 
@@ -274,7 +276,9 @@ function home() { m = m2 = null; ME = 0; let old = mem.get('padel-cup-1'); if (o
   $('rGo').onclick = () => { S = old; S.phase === 'build' ? build() : table(); }; show('home'); }
 // ---------- чутливість: 1 довгий рух пальця, 5 короткий ----------
 const SENS = [.4, .64, 1, 1.6, 2.5], gain = (k) => SENS[set[k] - 1] || 1;
-function sens() { document.querySelectorAll('.sens').forEach((el) => { el.innerHTML = [['swS', set.hit ? 'Чутливість свайпу' : 'Чутливість удару'], ['joyS', 'Чутливість джойстика']].map(([k, t]) => `<p>${t}</p><div class="opt" data-k="${k}">${SENS.map((_, i) => `<button aria-label="${t}: ${i + 1} з 5" aria-pressed="${set[k] === i + 1}">${i + 1}</button>`).join('')}</div>`).join('') + '<div class="row"><span>1: довший рух пальця</span><span>5: коротший</span></div>' + (load3.bad ? '' : `<p>Вигляд</p><div class="opt" data-k="v3">${['3D', '2D'].map((t, i) => `<button aria-pressed="${set.v3 === i + 1}">${t}</button>`).join('')}</div>`) + (el.closest('#sens') && v3 ? `<label class="cam"><b>Камера</b><span>нижче</span><input id="cam" type="range" min="0" max="100" value="${set.cam}" aria-label="Нахил камери: від нижчого до вищого"><span>вище</span></label>` : ''); el.querySelectorAll('.opt').forEach((o) => [...o.children].forEach((b, i) => (b.onclick = () => { set[o.dataset.k] = i + 1; mem.put('padel-cup-set', set); sens(); if (o.dataset.k === 'v3') { load3(); view(); sens(); } }))); });
+const hush = () => { Sound.set(set.mus, set.snd); const off = set.mus < 2 && set.snd < 2; $('mute').setAttribute('aria-pressed', off); $('mute').setAttribute('aria-label', off ? 'Увімкнути звук' : 'Вимкнути звук'); $('mute').innerHTML = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.500v5h3.500L13 19V5L7.500 9.500Z" fill="currentColor"/>${off ? '<path d="M17 9.500l5 5M22 9.500l-5 5"/>' : '<path d="M16.500 9a4.500 4.500 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/>'}</svg>`; };
+$('mute').onclick = () => { if (set.mus < 2 && set.snd < 2) [set.mus, set.snd] = set.was || [3, 3]; else { set.was = [set.mus, set.snd]; set.mus = set.snd = 1; } mem.put('padel-cup-set', set); hush(); };
+function sens() { document.querySelectorAll('.sens').forEach((el) => { el.innerHTML = [['swS', set.hit ? 'Чутливість свайпу' : 'Чутливість удару'], ['joyS', 'Чутливість джойстика']].map(([k, t]) => `<p>${t}</p><div class="opt" data-k="${k}">${SENS.map((_, i) => `<button aria-label="${t}: ${i + 1} з 5" aria-pressed="${set[k] === i + 1}">${i + 1}</button>`).join('')}</div>`).join('') + '<div class="row"><span>1: довший рух пальця</span><span>5: коротший</span></div>' + [['mus', 'Музика'], ['snd', 'Звуки гри']].map(([k, t]) => `<p>${t}</p><div class="opt" data-k="${k}">${['Вимкнено', 'Тихо', 'Гучно'].map((l, i) => `<button aria-pressed="${set[k] === i + 1}">${l}</button>`).join('')}</div>`).join('') + (load3.bad ? '' : `<p>Вигляд</p><div class="opt" data-k="v3">${['3D', '2D'].map((t, i) => `<button aria-pressed="${set.v3 === i + 1}">${t}</button>`).join('')}</div>`) + (el.closest('#sens') && v3 ? `<label class="cam"><b>Камера</b><span>нижче</span><input id="cam" type="range" min="0" max="100" value="${set.cam}" aria-label="Нахил камери: від нижчого до вищого"><span>вище</span></label>` : ''); el.querySelectorAll('.opt').forEach((o) => [...o.children].forEach((b, i) => (b.onclick = () => { set[o.dataset.k] = i + 1; mem.put('padel-cup-set', set); sens(); hush(); if (o.dataset.k === 'v3') { load3(); view(); sens(); } }))); });
   const c = $('cam'); if (c) { let off; c.oninput = () => { set.cam = +c.value; V.tilt(phi()); $('sens').classList.add('see'); clearTimeout(off); off = setTimeout(() => $('sens').classList.remove('see'), 900); mem.put('padel-cup-set', set); }; } }
 $('tune').onclick = () => { sens(); $('sensP').textContent = m && m.net ? 'Гра з друзями не зупиняється' : 'Гра на паузі'; $('sens').hidden = false; };
 $('tuned').onclick = () => ($('sens').hidden = true);
@@ -335,7 +339,7 @@ function build() {
 }
 let demo = null;
 function demoBall(dt) { const lv = S.ps[ME].lv; if (!demo || demo.t > 1.35) { const a = R() * 6.283, k = Math.sqrt(R()) * build.r; demo = { t: 0, x: 300 + Math.cos(a) * k * 1.35, y: 104 + Math.sin(a) * k * .95 }; } demo.t += dt * (.55 + .4 * U.val('pow', lv.pow)); const u = Math.min(1, demo.t), b = $('demo'); b.setAttribute('cx', 142 + (demo.x - 142) * u); b.setAttribute('cy', 100 + (demo.y - 100) * u - 4 * 55 * u * (1 - u)); }
-$('stats').onclick = (e) => { const b = e.target.closest('button'); if (!b || b.disabled) return; const d = +b.dataset.d; S.ps[ME].lv[b.dataset.k] += d; S.free -= d; if (link) link.send({ k: 'lv', lv: S.ps[ME].lv }); beep(d > 0 ? 700 : 300, .1); save(); const id = b.id; build(); if (!$(id).disabled) $(id).focus({ preventScroll: true }); };
+$('stats').onclick = (e) => { const b = e.target.closest('button'); if (!b || b.disabled) return; const d = +b.dataset.d; S.ps[ME].lv[b.dataset.k] += d; S.free -= d; if (link) link.send({ k: 'lv', lv: S.ps[ME].lv }); Sound.play(d > 0 ? 'up' : 'down'); save(); const id = b.id; build(); if (!$(id).disabled) $(id).focus({ preventScroll: true }); };
 $('ready').onclick = () => { if (!link) return begin(); link.send({ k: 'ready' }); S.ps[ME].ready = true; build(); };
 
 // ---------- матч ----------
@@ -355,17 +359,18 @@ $('aStay').onclick = () => ($('ask').hidden = true); $('aKeep').onclick = () => 
 // «Удар» можна натиснути, щойно м'яч летить до тебе
 const mayArm = () => m && m.phase === 'fly' && !hold && !armed && m.last && m.last.team && !m.tr.fault, canArm = () => mayArm() && (m.mine || m.reachable() || m.late()); // свайп приймаємо й на м'яч напарника: раптом він летить повз тебе
 let early = null; // свайп трохи раніше за удар суперника: {a, t}
-function press(any) { if (!(any ? mayArm() : canArm())) return; armed = true; lastD = 9; aimAt = { x: 0, y: 4.5 }; aimSent = 0; if (drag) { drag.x0 = drag.x; drag.y0 = drag.y; } beep(420, .05); }
+function press(any) { if (!(any ? mayArm() : canArm())) return; armed = true; lastD = 9; aimAt = { x: 0, y: 4.5 }; aimSent = 0; if (drag) { drag.x0 = drag.x; drag.y0 = drag.y; } }
 // тягнеш палець від «Удару», і коло їде по їхній половині
 function pull() { if (!drag || !(armed || hold)) return; const g = gain('swS'), dx = (drag.x - drag.x0) * g, dy = (drag.y - drag.y0) * g; if (Math.hypot(dx, dy) > 6) aimAt = target({ x: dx / 62 * 4.7, y: 4.5 + dy / 55 * 4.4 }); }
 // ракетка заведена: ловимо м'яч у найзручнішу мить
 function catchBall() {
   const n = m.reachable() || m.late(); if (!n) return; if (n.d > .65 && n.d < lastD - .001) { lastD = n.d; return; }
-  armed = false; m.pilot.swing = 1; beep(520, .06); if (m.net) { sent = aimAt; m.hitNow(); } else if (pause) hold = .001; else shoot(aimAt);
+  armed = false; m.pilot.swing = 1; if (m.net) { sent = aimAt; m.hitNow(); Sound.hit(above() ? 'smash' : aimAt && aimAt.lob ? 'lob' : aimAt && aimAt.back && !aimAt.glass ? 'soft' : 'hit', m.pilot); m.rung = performance.now(); } else if (pause) hold = .001; else shoot(aimAt);
 }
 function shoot(to) { const c = m.pilotContact(); hold = 0; armed = false; aimAt = aimId = null; if (!m.pilotHit(to)) return; sent = to; }
 
 function finish() {
+  Sound.play(m.score[0] > m.score[1] ? 'win' : 'lose', .9); if (m.score[0] > m.score[1]) Sound.cheer(1, true); else Sound.claps(.6);
   if (tut) return tutorDone();
   if (m2) { let k = 0; m2.beat = 0; while (m2.phase !== 'over' && k++ < 200000) m2.step(1 / 60); U.settle(S.ps, m2.c, m2.score); }
   const cs = U.schedule(S.n, S.round), nm = (t) => t.map((i) => S.ps[i].name).join(' + '); U.settle(S.ps, cs[0], m.score);
@@ -388,12 +393,13 @@ function table() {
 function events() {
   for (const e of m.ev.splice(0)) {
     if (tut && tut.d) tutorEvent(e);
-    if (e.e === 'hit') { if (e.type === 'serve' && e.p === m.pilot) { sw = drag = hitId = null; rest('hit'); } if (e.p !== m.pilot) sent = null; e.p.swing = 1; if (e.type === 'smash') e.p.kind = 'smash'; else if (e.p.kind === 'smash' || !e.p.kind || e.type === 'serve') e.p.kind = 'swing'; armed = wasNear = false; beep({ smash: 640, lob: 330, soft: 380 }[e.type] || 450, .08); if (e.type === 'smash') tags.push({ p: e.p, text: 'Смеш!', life: .7 }); if (e.type === 'lob') tags.push({ p: e.p, text: 'Лоб', life: .6 }); if (e.type === 'glass') { e.p.turn = (m.tr.wall || 0) / .8 + .45; tags.push({ p: e.p, text: 'Через скло!', life: .9 }); setTimeout(() => beep(980, .09, .16, 'sine'), (m.tr.wall || 0) * 1250); }
+    if (e.e === 'hit') { if (e.type === 'serve' && e.p === m.pilot) { sw = drag = hitId = null; rest('hit'); } if (e.p !== m.pilot) sent = null; e.p.swing = 1; if (e.type === 'smash') e.p.kind = 'smash'; else if (e.p.kind === 'smash' || !e.p.kind || e.type === 'serve') e.p.kind = 'swing'; armed = wasNear = false; if (!(m.net && e.p === m.pilot && performance.now() - (m.rung || 0) < 900)) Sound.hit(e.type, e.p); /* свій удар у грі з друзями вже прозвучав, не чекаючи сервера */ Sound.rally(m.hits || 0); if (e.type === 'smash') tags.push({ p: e.p, text: 'Смеш!', life: .7 }); if (e.type === 'lob') tags.push({ p: e.p, text: 'Лоб', life: .6 }); if (e.type === 'glass') { e.p.turn = (m.tr.wall || 0) / .8 + .45; tags.push({ p: e.p, text: 'Через скло!', life: .9 }); }
       if (e.team) say(m.tr.fault ? 'Це аут, не чіпай' : m.mine ? '' : `Бере ${S.ps[m.who[m.taker ? m.taker.id : 1 - m.pilot.id]].name}`); else say(e.danger ? 'Не дістануть!' : '', 'good'); }
     if (e.e === 'stop') tags.push({ p: e.p, text: '…', life: pause });
-    if (e.e === 'fault') { beep(240, .16, .16, 'sine'); say((e.p.team ? 'Їхня подача' : e.p === m.pilot ? 'Твоя подача' : 'Наша подача') + (e.why === 'mesh' ? ' в бокову сітку. ' : ' не влучила. ') + 'Ще раз!', e.p.team ? 'good' : 'bad'); }
+    if (e.e === 'fault') { if (e.why === 'mesh') Sound.play('mesh', .6); Sound.ooh(.45); say((e.p.team ? 'Їхня подача' : e.p === m.pilot ? 'Твоя подача' : 'Наша подача') + (e.why === 'mesh' ? ' в бокову сітку. ' : ' не влучила. ') + 'Ще раз!', e.p.team ? 'good' : 'bad'); }
     if (e.e === 'hit' && set.hit) { const q = early; early = null; if (q && e.p.team && performance.now() - q.t < 500 && !(tut && tut.d) && mayArm()) { press(true); aimAt = q.a; } } // свайпнув на мить раніше: удар уже готовий
-    if (e.e === 'point') { if (e.why === 'net') shake = 1; if (v3) { V.cheer(); if (e.why === 'win') V.plates(S.ps[m.who[e.p.id]].name, e.p.team); } const ok = !e.w, they = e.p.team; score(); beep(ok ? 660 : 200, .22, .2, 'sine');
+    if (e.e === 'point') { if (e.why === 'net') shake = 1; if (v3) { V.cheer(); if (e.why === 'win') V.plates(S.ps[m.who[e.p.id]].name, e.p.team); } const ok = !e.w, they = e.p.team; score(); const h = e.hits || m.hits || 0; if (e.why === 'net') Sound.play('net', .8, 0); if (e.why === 'glass') Sound.play('glass', .8);
+      if (e.why === 'win') Sound.cheer(Math.min(1, .25 + h * .05 + (m.type === 'smash' ? .35 : 0)), ok); else { Sound.ooh(ok ? .5 : .7); if (h > 5 || ok) setTimeout(() => Sound.claps(h > 5 ? .5 : .32), 350); } if (ok) Sound.play('good', .8);
       say(e.why === 'mesh' ? (they ? 'Їхня друга подача в бокову сітку' : 'Друга подача в бокову сітку') : e.why === 'glass' ? (they ? 'Вони одразу в скло' : 'Наш м’яч одразу в скло') : e.why === 'net' ? (they ? 'Вони в сітку' : 'Наш м’яч у сітку') : e.why === 'out' ? (they ? 'Вони в аут' : 'Наш м’яч в аут') : ok ? 'Очко! Не добігли' : m.mine ? (wasNear ? 'Ти був поруч, але не вдарив' : 'Не дотягнувся: тінь пройшла повз коло') : 'Напарник не дістав', ok ? 'good' : 'bad'); }
     if (e.e === 'over') return finish();
   }
@@ -405,7 +411,7 @@ const rest = (w) => { $('hit').innerHTML = set.hit ? '<span>Свайп<br>сюд
 function steer(e) { const JR = 46 / gain('joyS'); let dx = e.x - joy.x, dy = e.y - joy.y; const d = Math.hypot(dx, dy); if (d > JR * 1.5) { joy.x = e.x - dx / d * JR * 1.5; joy.y = e.y - dy / d * JR * 1.5; dx = e.x - joy.x; dy = e.y - joy.y; put('joy', joy.x, joy.y); } const c = Math.min(d, JR) / (d || 1); joy.dx = dx * c / JR; joy.dy = dy * c / JR; $('joy').firstChild.style.transform = `translate(${dx * c}px,${dy * c}px)`; }
 const local = (e) => { const b = $('game').getBoundingClientRect(); return { x: e.clientX - b.left, y: e.clientY - b.top, w: b.width }; };
 // iOS: без цього на подвійний дотик чи довге натискання вилазить лупа для тексту
-for (const t of ['touchstart', 'touchmove', 'touchend']) $('game').addEventListener(t, (e) => { if (e.cancelable && !e.target.closest('button,input')) e.preventDefault(); }, { passive: false });
+for (const t of ['touchstart', 'touchmove', 'touchend']) $('game').addEventListener(t, (e) => { if (e.cancelable && !e.target.closest('button,input,#sens')) e.preventDefault(); }, { passive: false });
 for (const t of ['contextmenu', 'selectstart', 'gesturestart']) $('game').addEventListener(t, (e) => e.preventDefault());
 $('game').addEventListener('pointerdown', (e) => {
   if (!m || m.phase === 'over' || e.target.closest('button,#sens,#ask,#coach')) return; e.preventDefault(); const q = local(e);
@@ -463,6 +469,7 @@ function drive() {
 let last = 0;
 function frame(t) {
   const wait = t - last, dt = Math.min(.05, wait / 1000 || .016); last = t; requestAnimationFrame(frame);
+  Sound.scene(!m || $('game').hidden ? 'menu' : m.phase === 'fly' && !(tut && tut.d) ? 'rally' : 'wait');
   if (pk) pickFrame(dt); if (!$('build').hidden) demoBall(dt); if (!m || $('game').hidden) return;
   let sp = .8; drive(); if (armed && aimAt && aimAt.back) back(aimAt); { const a = armed ? aimAt : sw && swipeAim(); m.pilot.extra = a && a.glass ? .6 : 0; } // через скло дістаєш і м'яч, що вже за спиною
   if (m.phase === 'fly') {
@@ -504,7 +511,7 @@ function sync() {
   S = { court: d.court, title: d.title, n: d.n, pts: d.pts, skill: d.skill, round: d.round, phase: d.phase, free, floor: d.floor, ps: d.ps.map((p) => ({ ...p, lv: { ...p.lv } })) }; if (mineLv) S.ps[ME].lv = mineLv; if (said) S.ps[ME].ready = true; S.until = performance.now() + d.left;
   if (d.res) { const c = d.res.find((x) => x.c.flat().includes(ME)), a = c.c[0].includes(ME), nm = (t) => t.map((i) => S.ps[i].name).join(' + '), o = d.res.find((x) => x !== c); S.res = { s: a ? c.s : [c.s[1], c.s[0]], o: o ? `Інший корт: ${nm(o.c[0])} ${o.s[0]} : ${o.s[1]} ${nm(o.c[1])}` : '' }; }
   if (d.phase === 'lobby') { m = null; seenRes = 0; return lounge(); }
-  if (d.phase === 'play') return; m = null;
+  if (d.phase === 'play') return; if (m && d.res) { const c = d.res.find((x) => x.c.flat().includes(ME)), a = c && c.c[0].includes(ME) ? 0 : 1; if (c) { const won = c.s[a] > c.s[1 - a]; Sound.play(won ? 'win' : 'lose', .9); won ? Sound.cheer(1, true) : Sound.claps(.6); } } m = null;
   if (d.phase === 'final' || (d.round > 0 && seenRes < d.round)) return table(); build();
 }
 function lounge() {
@@ -584,7 +591,7 @@ function tutor(dt) {
 }
 function tutorEvent(e) {
   if (tut.wait) return; const d = tut.d; let end = false; if (e.e === 'hit' && e.p === m.pilot) { end = true; tut.won = d.k === 'get' || d.k === e.type; } else if (e.e === 'point') end = true; if (!end) return;
-  tut.wait = e.e === 'point' ? 1.3 : 1.9; coach(); if (tut.won) { beep(880, .12, .2, 'sine'); tags.push({ p: m.pilot, text: 'Є!', life: 1 }); }
+  tut.wait = e.e === 'point' ? 1.3 : 1.9; coach(); if (tut.won) { Sound.play('good'); Sound.claps(.35); tags.push({ p: m.pilot, text: 'Є!', life: 1 }); }
 }
 function tutorNext(skip) {
   const L = DRILLS(), { i, n, won, d } = tut; tut.wait = 0; let next = true;
@@ -604,6 +611,7 @@ setInterval(() => { if (link && S && S.phase === 'build' && !$('build').hidden) 
 addEventListener('visibilitychange', () => { if (!document.hidden && link) link.ping(); });
 $('tArt').innerHTML = $('art').innerHTML = '<image href="home.webp" x="17" y="122" width="356" height="316" preserveAspectRatio="xMidYMid slice"/>';
 setTimeout(load3, 400);
+hush(); addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('button'); if (b && !b.closest('#stats') && b.id !== 'mute') Sound.play('tick'); });
 requestAnimationFrame(frame); home(); { const c = (new URLSearchParams(location.search).get('t') || '').toUpperCase(); if (/^[A-Z2-9]{5}$/.test(c)) { if (set.name && mem.get('padel-last') === c) connect(c); else door(() => { mem.put('padel-last', c); connect(c); }, 'Тебе кличуть у гру'); } }
 }
 </script>
