@@ -114,7 +114,7 @@
     strike() {
       const c = this.contact(), p = c.p, f = this.fx[p.team], foes = this.team(1 - p.team), rnd = this.rnd; let { q, r } = c;
       if (f.sniper) { q = 1; r = 0.12; } 
-      const to0 = this.aimed || aim(p, c.from, q, foes, rnd, f.sniper ? 0 : p.noise), s = shot(p, c.from, to0, q, foes);
+      const to0 = this.aimed || aim(p, c.from, q, foes, rnd, f.sniper ? 0 : p.noise), s = this.aimed && this.aimed.lob ? { type: 'lob', T: 1.62 } : shot(p, c.from, to0, q, this.aimed && this.aimed.flat ? [] : foes); // короткий і середній летять низько, довгий свайп завжди перекидає
       if (f.sniper && s.type !== 'lob') s.T = clear(c.from, to0, s.T * 0.72); 
       const a = rnd() * 6.283, k = Math.sqrt(rnd()) * r, to = { x: to0.x + Math.cos(a) * k, y: to0.y + Math.sin(a) * k };
       if (f.jam) { to.x = clamp(to0.x, -3, 3); to.y = side(1 - p.team, 15); s.T = 1.15; s.type = 'jam'; }

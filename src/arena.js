@@ -35,7 +35,7 @@ class Arena extends C.Match {
     const n = this.near(p); if (!n) return false; if (n.d > 0.65 && n.d < p.lastD - 0.001) { p.lastD = n.d; return false; }
     const to = p.armed; p.flip = n.q.x < p.x - 0.2; this.plan = { p, t: this.t, slack: 1, pos: { x: n.q.x, y: n.q.y, z: Math.max(0.15, n.q.z), t: this.t }, q: 1 }; this.aimed = to; this.strike(); return true;
   }
-  arm(i, x, y) { const p = this.ps[i]; if (!p.human || this.phase !== 'fly' || this.last.team === p.team || !isFinite(x) || !isFinite(y)) return; const d = clamp(Math.abs(y - N), 0.8, 9.6); p.armed = { x: clamp(x, -4.7, 4.7), y: side(1 - p.team, d) }; }
+  arm(i, x, y, lob) { const p = this.ps[i]; if (!p.human || this.phase !== 'fly' || this.last.team === p.team || !isFinite(x) || !isFinite(y)) return; const d = clamp(Math.abs(y - N), 0.8, 9.6); p.armed = { x: clamp(x, -4.7, 4.7), y: side(1 - p.team, d), lob: lob === 1, flat: lob === 2 }; }
   // телефон сам рухає свого гравця, сервер лише не дає бігати швидше, ніж можна
   move(i, x, y, dt) { const p = this.ps[i]; if (!p.human || !isFinite(x) || !isFinite(y)) return; x = clamp(x, -4.8, 4.8); y = p.team ? clamp(y, 0.4, 9.3) : clamp(y, 10.7, 19.6); const d = Math.hypot(x - p.x, y - p.y), top = Math.max(5.6, p.speed * 1.25) * Math.min(dt, 1) + 0.35, k = d > top ? top / d : 1; p.x += (x - p.x) * k; p.y += (y - p.y) * k; }
   setHuman(i, on, stats) { const p = this.ps[i]; if (p.human === on) return; p.human = on; p.armed = null; Object.assign(p, stats); p.tx = p.x; p.ty = p.y; if (this.phase === 'fly' && this.last.team !== p.team) this.replan(Math.max(this.t, 0.01)); }

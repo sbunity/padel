@@ -11,6 +11,6 @@
 - `src/room.js` – лобі, прокачка, раунди
 - `src/worker.js` – Cloudflare, кожне лобі у своєму Durable Object
 
-Тести: `node test/schedule.js` і `node test/room.js`.
+Тести: `node test/schedule.js` і `node test/room.js`, `node test/swipe.js`.
 
 Локально: `npx wrangler dev`. Кожен push у `main` викладається на Cloudflare.

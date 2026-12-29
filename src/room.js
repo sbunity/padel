@@ -37,7 +37,7 @@ class Room {
 
   on(token, m) {
     const d = this.d, p = d.ps.find((q) => q.token === token); if (!p) return; const boss = p.id === this.host();
-    if (m.k === 'mv' || m.k === 'arm') { const g = this.ms.find((x) => x.who.includes(p.id)); if (!g || d.phase !== 'play') return; const i = g.who.indexOf(p.id); if (m.k === 'arm') g.arm(i, +m.x, +m.y); else { const t = this.now(); g.move(i, +m.x, +m.y, (t - (p.mt || t - 70)) / 1000); p.mt = t; } return; }
+    if (m.k === 'mv' || m.k === 'arm') { const g = this.ms.find((x) => x.who.includes(p.id)); if (!g || d.phase !== 'play') return; const i = g.who.indexOf(p.id); if (m.k === 'arm') g.arm(i, +m.x, +m.y, m.l); else { const t = this.now(); g.move(i, +m.x, +m.y, (t - (p.mt || t - 70)) / 1000); p.mt = t; } return; }
     this.touch();
     if (m.k === 'set' && boss && d.phase === 'lobby') { if ([4, 8].includes(m.n) && m.n >= d.ps.length) d.n = m.n; if ([8, 12, 16].includes(m.pts)) d.pts = m.pts; if ([0, 1, 2].includes(m.skill)) d.skill = m.skill; }
     else if (m.k === 'start' && boss && d.phase === 'lobby') this.start();
