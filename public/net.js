@@ -16,7 +16,7 @@
       if (e.e === 'next') { this.phase = 'ready'; this.second = !!e.r; this.tr = null; this.mine = false; this.guide = null; this.server = this.ps[this.ix(e.s)]; e.tx.forEach((q, i) => { const p = this.ps[this.ix(i)]; [p.tx, p.ty] = this.xy(q); }); this.sSide = this.server.tx > 0 ? 1 : -1; return; }
       if (e.e === 'hit') {
         const old = this.tr && this.phase === 'fly' ? this.ball() : null, p = this.ps[this.ix(e.i)], [fx, fy] = this.xy(e.f), [tx, ty] = this.xy(e.to);
-        this.tr = C.path({ x: fx, y: fy, z: e.f[2] }, { x: tx, y: ty }, e.T, !!e.n, e.w ? { x: this.flip ? -e.w[0] : e.w[0], z: e.w[1], t: e.w[2] } : null, e.j ? { a: this.flip ? -e.j[0] : e.j[0], b: e.j[1] } : null); this.t0 = e.at; this.type = e.type; this.last = p; this.phase = 'fly'; this.hits = e.h; this.freeze = null; this.t = this.since(); this.blend = null;
+        this.tr = C.path({ x: fx, y: fy, z: e.f[2] }, { x: tx, y: ty }, e.T, !!e.n, e.w ? { x: this.flip ? -e.w[0] : e.w[0], z: e.w[1], t: e.w[2] } : null, e.j ? { a: this.flip ? -e.j[0] : e.j[0], b: e.j[1] } : null, e.type === 'slice'); this.tr.cut = e.type === 'slice'; this.t0 = e.at; this.type = e.type; this.last = p; this.phase = 'fly'; this.hits = e.h; this.freeze = null; this.t = this.since(); this.blend = null;
         if (old) { const n = this.ball(); this.blend = { x: old.x - n.x, y: old.y - n.y, z: old.z - n.z, a: 1 }; }
         this.own(e);
         if (p === this.pilot || p.team === 0) this.home(e, p); if (!late) this.ev.push({ e: 'hit', p, type: e.type, team: p.team, danger: !!e.d }); return;

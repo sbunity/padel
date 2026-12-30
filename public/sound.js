@@ -30,7 +30,7 @@
   root.Sound = {
     play, set(m, s) { mix = { mus: m, snd: s }; levels(); }, scene(s) { if (s !== scene) { scene = s; if (cx && s === 'rally') quiet(1.2); levels(); } },
     // p: хто б'є (y 0..20, ближчий гучніший)
-    hit(type, p) { const v = .5 + p.y / 40, x = p.x / 9; if (type === 'smash') { play('whoosh', v, x, 1.1); play('smash', v * 1.1, x, vary()); } else play({ soft: 'soft', lob: 'lob', glass: 'hit' }[type] || 'hit', v, x, vary() * (p.team ? .96 : 1)); },
+    hit(type, p) { const v = .5 + p.y / 40, x = p.x / 9; if (type === 'smash') { play('whoosh', v, x, 1.1); play('smash', v * 1.1, x, vary()); } else if (type === 'slice') { play('whoosh', v * .5, x, 1.5); play('soft', v, x, vary()); } else play({ soft: 'soft', lob: 'lob', glass: 'hit' }[type] || 'hit', v, x, vary() * (p.team ? .96 : 1)); },
     at(n, b, v = 1) { play(n, v * (.45 + b.y / 36), b.x / 7, vary()); },
     // k 0..1: наскільки гарне очко. Наше: крики; чуже: стримані оплески; дуже гарне: ще й уся зала
     cheer(k, ours) { quiet(.3); people(ours ? 'cheer' : 'clap', ours ? .45 + k * .4 : .4 + k * .3); if (k > .6) people('crowd', ours ? .5 : .35); },

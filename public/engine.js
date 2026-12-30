@@ -1,7 +1,7 @@
 // Фізика паделу в метрах: x -5..5, y 0 (далеке скло) .. 20 (ближнє), сітка y=10. Без графіки.
 (function (root) {
   const W = 5, L = 20, N = 10, g = 9.8, DT = 0.03, NETH = 0.95;
-  const LOB = 1.95, GLASS_T = 1.9, BACK = 7; /* задня лінія, метрів від сітки */ // секунд у польоті: лоб злітає метрів на п'ять
+  const LOB = 1.95, GLASS_T = 1.9, BACK = 7, /* задня лінія, метрів від сітки */ SLICE = 4; /* куди падає слайс, метрів за сіткою */ // секунд у польоті: лоб злітає метрів на п'ять
   const MESH = 6, KICK = 1.5; // бокове скло займає 4 м від задньої стіни, решта сітка; KICK: поштовх, м/с
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const near = (t) => t === 0;                       // команда 0 внизу
@@ -11,7 +11,8 @@
   // Політ від from до точки приземлення за T секунд, далі відскоки до другого торкання підлоги
   // w: спершу м'яч іде у своє скло (точка x, z за t секунд), а від нього вже через сітку
   // j: випадковий поштовх від бокової сітки, a вздовж корту, b сила відскоку (обидва -1..1)
-  function path(from, to, T, net, w, j) {
+  // cut: зрізаний м'яч. Після відскоку стелиться: низько, але швидко їде вперед
+  function path(from, to, T, net, w, j, cut) {
     if (w) {
       const wy = from.y > N ? L - 0.1 : 0.1, n = Math.max(1, Math.round(w.t / DT)), a = []; for (let i = 0; i < n; i++) { const u = i / n; a.push({ t: i * DT, x: from.x + (w.x - from.x) * u, y: from.y + (wy - from.y) * u, z: from.z + (w.z - from.z) * u, b: 0 }); }
       const r = path({ x: w.x, y: wy, z: w.z }, to, T, false, null, j), k = n * DT; return { ...r, wall: k, mesh: r.mesh && r.mesh + k, pts: a.concat(r.pts.map((q) => ({ ...q, t: q.t + k }))), end: r.end + k, land: r.land && { ...r.land, t: r.land.t + k }, glass: r.glass && r.glass + k };
@@ -26,7 +27,7 @@
       if (z <= 0) {
         b++; z = 0; if (b === 1) { land = { x, y, t }; if (Math.abs(x) > W || y < 0 || y > L) return { pts, land, end: t, fault: 'out' }; }
         if (b === 2) { pts.push({ t: t + DT, x, y, z: 0, b }); return { pts, land, glass, mesh, end: t + DT }; }
-        vz = Math.abs(vz) * 0.72; vx *= 0.72; vy *= 0.72;
+        vz = Math.abs(vz) * (cut ? 0.32 : 0.72); vx *= cut ? 0.8 : 0.72; vy *= cut ? 0.8 : 0.72;
       }
       if (b && (y < 0.1 || y > L - 0.1)) { y = clamp(y, 0.1, L - 0.1); vy *= -0.62; glass = glass || t; }
       if (b && Math.abs(x) > W - 0.1) { x = clamp(x, -W + 0.1, W - 0.1); glass = glass || t;
@@ -66,11 +67,11 @@
       if (slack < 0) continue;
       const high = q.z > 0.55 && q.z < 1.5 ? 0.25 : q.z >= 1.5 ? 0.35 : -0.1;
       const score = Math.min(slack, 0.45) * 2 + high + (q.b ? 0 : 0.35) - q.t * 0.12;
-      if (!best || score > best.score) best = { p, t: q.t, slack, score, pos: q, deep };
+      if (!best || score > best.score) best = { p, t: q.t, slack, score, pos: q, deep, cut: !!tr.cut && q.b > 0 };
     }
     return best;
   }
-  const quality = (pl) => clamp(0.3 + pl.slack / 0.5, 0.3, 1) * (pl.pos.z < 0.4 ? 0.75 : 1) * (pl.deep ? 0.8 : 1); // з-під скла після лоба бити незручно
+  const quality = (pl) => clamp(0.3 + pl.slack / 0.5, 0.3, 1) * (pl.pos.z < 0.4 ? 0.75 : 1) * (pl.deep ? 0.8 : 1) * (pl.cut ? 0.7 : 1); // з-під скла після лоба бити незручно
   // точка в квадраті подачі: g половина корту (-1 ліва, 1 права), d метрів за сітку
   const box = (g, t, x, d) => ({ x: g * clamp(x * g, 0.6, 4.4), y: side(t, clamp(d, 2, 6.4)) });
   const spread = (p, q) => (0.55 + (1 - q) * 1.7) * p.acc;
@@ -128,7 +129,7 @@
       this.launch(p, f, to, { type: 'serve', T: clear(f, to, 1.05) });
     }
     setPath(from, to, T, net, w, j, type) {
-      const tr = this.tr = path(from, to, T, net, w, j); tr.high = type === 'lob' || type === 'glass'; if (tr.mesh && !tr.fault) { tr.plain = path(from, to, T, net, w); tr.plain.high = tr.high; }
+      const tr = this.tr = path(from, to, T, net, w, j, type === 'slice'); tr.cut = type === 'slice'; tr.high = type === 'lob' || type === 'glass'; if (tr.mesh && !tr.fault) { tr.plain = path(from, to, T, net, w, null, tr.cut); tr.plain.high = tr.high; tr.plain.cut = tr.cut; }
     }
     // м'яч щойно відбився від сітки: тепер видно, куди він летить насправді
     meshed() { const tr = this.tr; if (!tr.plain || tr.seen || this.t < tr.mesh) return false; tr.seen = true; this.replan(this.t); return true; }
@@ -169,11 +170,11 @@
     left() { return this.plan && this.phase === 'fly' ? this.plan.t - this.t : Infinity; }
     contact() { const pl = this.plan, q = pl.q ?? Math.max(0.3, quality(pl) * (1 - this.heavy * 0.7)); /* сильний удар важче прийняти */ return { p: pl.p, from: { x: pl.pos.x, y: pl.pos.y, z: pl.pos.z }, q, r: spread(pl.p, q) }; }
     strike() {
-      const c = this.contact(), p = c.p, f = this.fx[p.team], foes = this.team(1 - p.team), rnd = this.rnd; let { q, r } = c; const back = this.aimed && this.aimed.back, viaGlass = back && depth(p) > BACK; if (viaGlass) r *= 1.35;
+      const c = this.contact(), p = c.p, f = this.fx[p.team], foes = this.team(1 - p.team), rnd = this.rnd; let { q, r } = c; const back = this.aimed && this.aimed.back, viaGlass = back && depth(p) > BACK; if (viaGlass) r *= 1.35; else if (back) r *= 1.2; if (this.human(p) && this.tr && this.tr.cut && at(this.tr, this.t).b) r *= 1.3; // зрізаний м'яч важче повернути точно
       const high = !!this.aimed && !back && depth(p) < 5 && over(c.from.z, depth(p)); if (high) this.aimed = { ...this.aimed, y: side(1 - p.team, Math.min(8, Math.abs(this.aimed.y - N))) }; // біля сітки м'яч над головою завжди забиваємо, хоч би як далеко цілились
       if (f.sniper) { q = 1; r = 0.12; } 
-      if (back) this.aimed = { ...this.aimed, y: side(1 - p.team, viaGlass ? clamp(Math.abs(this.aimed.y - N), 5, 8) : clamp(Math.abs(this.aimed.y - N), 1.8, 3.4)) };
-      let to0 = this.aimed || aim(p, c.from, q, foes, rnd, f.sniper ? 0 : p.noise), s = high ? { type: 'smash', T: Math.hypot(this.aimed.x - c.from.x, this.aimed.y - c.from.y) / (19 * p.pow) } : this.aimed && this.aimed.lob ? { type: 'lob', T: LOB } : viaGlass ? { type: 'glass', T: GLASS_T } : back ? { type: 'soft', T: Math.max(0.75, Math.abs(c.from.y - N) / 8) } : shot(p, c.from, to0, q, this.aimed && this.aimed.flat ? [] : foes); // короткий і середній летять низько, довгий свайп завжди перекидає
+      if (back) this.aimed = { ...this.aimed, y: side(1 - p.team, viaGlass ? clamp(Math.abs(this.aimed.y - N), 5, 8) : SLICE) };
+      let to0 = this.aimed || aim(p, c.from, q, foes, rnd, f.sniper ? 0 : p.noise), s = high ? { type: 'smash', T: Math.hypot(this.aimed.x - c.from.x, this.aimed.y - c.from.y) / (19 * p.pow) } : this.aimed && this.aimed.lob ? { type: 'lob', T: LOB } : viaGlass ? { type: 'glass', T: GLASS_T } : back ? { type: 'slice', T: Math.hypot(this.aimed.x - c.from.x, this.aimed.y - c.from.y) / (12 * (0.8 + 0.2 * p.pow)) } : shot(p, c.from, to0, q, this.aimed && this.aimed.flat ? [] : foes); // короткий і середній летять низько, довгий свайп завжди перекидає
       if (!this.aimed && s.type === 'lob' && rnd() < clamp((p.noise - 0.3) * 0.65, 0.2, 0.8)) to0 = { x: to0.x * 0.8, y: side(1 - p.team, 3.2 + rnd() * 1.8) }; // бот не завжди докидає лоб до скла: такий можна забити смешем
       if (f.sniper && s.type !== 'lob') s.T = clear(c.from, to0, s.T * 0.72); 
       const a = rnd() * 6.283, k = Math.sqrt(rnd()) * r, to = { x: to0.x + Math.cos(a) * k, y: to0.y + Math.sin(a) * k };
@@ -205,5 +206,5 @@
     winner() { const c = this.contact(), foes = this.team(1 - c.p.team), to = aim(c.p, c.from, 1, foes, () => 0.5, 0), s = shot(c.p, c.from, to, 1, foes); if (s.type !== 'lob') s.T = clear(c.from, to, s.T * 0.72); return plan(path(c.from, to, s.T), foes) ? null : to; }
     dash(t) { this.fx[t].dash = this.clock + 2; if (this.phase === 'fly' && this.last.team !== t) this.replan(Math.max(this.t, 0.01)); }
   }
-  root.Court = { Match, path, plan, shot, over, risky, aim, spread, quality, side, depth, at, watch, late, NEAR, W, L, N, clamp, box, BACK };
+  root.Court = { Match, path, plan, shot, over, risky, aim, spread, quality, side, depth, at, watch, late, NEAR, W, L, N, clamp, box, BACK, SLICE, netZ };
 })(typeof window === 'undefined' ? module.exports : window);

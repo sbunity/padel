@@ -34,8 +34,8 @@
         g.setTransform(k * sx, 0, 0, k * sy, ox + x * k, oy + y * k); g.fillStyle = 'rgba(5,13,18,.3)'; g.fill(SHADE[0]); g.fillStyle = 'rgba(5,13,18,.45)'; g.fill(SHADE[1]);
         const im = load[src(i, team)]; if (im && im.complete && im.naturalWidth) g.drawImage(im, n % COLS * FW, Math.floor(n / COLS) * FH, FW, FH, -FW / 2 * U, -(FH - 26) * U, FW * U, FH * U);
       },
-      ball(x, y, r, trail, smash) {
-        g.setTransform(k, 0, 0, k, ox, oy); if (trail.length > 1) { g.beginPath(); trail.forEach((t, i) => (i ? g.lineTo(t[0], t[1]) : g.moveTo(t[0], t[1]))); g.lineCap = g.lineJoin = 'round'; g.lineWidth = smash ? 9 : 5; g.globalAlpha = .45; g.strokeStyle = smash ? '#ea7352' : '#d9f24b'; g.stroke(); }
+      ball(x, y, r, trail, smash, slice) {
+        g.setTransform(k, 0, 0, k, ox, oy); if (trail.length > 1) { g.beginPath(); trail.forEach((t, i) => (i ? g.lineTo(t[0], t[1]) : g.moveTo(t[0], t[1]))); g.lineCap = g.lineJoin = 'round'; g.lineWidth = smash ? 9 : 5; g.globalAlpha = slice ? .8 : .45; g.strokeStyle = smash ? '#ea7352' : slice ? '#ffffff' : '#d9f24b'; g.stroke(); }
         g.globalAlpha = .2; g.fillStyle = '#e4fb55'; g.beginPath(); g.arc(x, y, 10, 0, 7); g.fill(); g.globalAlpha = 1; g.fillStyle = '#dcf53f'; g.strokeStyle = '#1b260a'; g.lineWidth = 1.2; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.stroke();
       }
     };

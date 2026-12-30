@@ -1,0 +1,9 @@
+// Слайс: свайп назад перед лінією. Низький відскок, однаково сам і онлайн; за лінією лишається удар через скло. Запуск: node test/slice.js
+const { Arena } = require('../src/arena.js'), { Court: C } = require('../public/engine.js'), { Cup: U } = require('../public/cup.js'); const lv = { pow: 2, acc: 3, spd: 3 }; let n = 0, glass = 0, bad = 0, top = 0, out = 0;
+for (let g = 0; g < 80; g++) { const m = new Arena({ sum: 8, human: [false, true, false, false], each: [0, 1, 2, 3].map((i) => (i === 1 ? U.human(lv) : U.bot(lv, 1))) }); let k = 0;
+  while (m.phase !== 'over' && k++ < 60000) { if (m.phase === 'fly' && m.owner === m.ps[1] && m.guide) { m.move(1, m.guide[0] - .4, m.guide[1], 1 / 60); if (!m.ps[1].armed) m.arm(1, Math.random() * 7 - 3.5, C.N - C.SLICE, 3); } const y = m.ps[1].y; m.step(1 / 60);
+    for (const e of m.ev.splice(0)) if (e.e === 'hit' && e.i === 1 && e.type !== 'serve') { const deep = Math.abs(y - C.N) > C.BACK + .05, near = Math.abs(Math.abs(y - C.N) - C.BACK) < .1; if (e.type === 'glass') { glass++; if (!deep && !near) bad++; continue; } n++; if (e.type !== 'slice' || deep && !near) bad++; if (m.tr.fault) { out++; continue; }
+      const z = Math.max(...m.tr.pts.filter((p) => p.b === 1).map((p) => p.z)); top = Math.max(top, z); if (z > .5) bad++;
+      const w = C.path({ x: e.f[0], y: e.f[1], z: e.f[2] }, { x: e.to[0], y: e.to[1] }, e.T, false, null, e.j ? { a: e.j[0], b: e.j[1] } : null, true); if (Math.abs(w.end - m.tr.end) > .001) bad++; // телефон малює той самий політ
+      if (C.netZ({ x: e.f[0], y: e.f[1], z: e.f[2] }, { x: e.to[0], y: e.to[1] }, e.T) < .95) bad++; } } }
+console.log(`слайсів ${n} (повз ${out}), через скло ${glass}, найвищий відскок ${top.toFixed(2)} м:`, bad || !n || !glass ? 'ПОМИЛКА ' + bad : 'гаразд'); if (bad || !n || !glass) process.exitCode = 1;

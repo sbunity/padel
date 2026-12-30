@@ -13,7 +13,7 @@
   // гравець-людина: точні правила двох кіл
   const human = (l) => ({ speed: 3.75 + 0.13 * (l.spd - 1), react: 0.2, reach: val('spd', l.spd), acc: val('acc', l.acc) / 0.55, pow: val('pow', l.pow), hv: Math.max(0, val('pow', l.pow) - 1) });
   // бот має ті самі рівні, але грає через власні рішення: складність змінює реакцію й помилки у виборі
-  const SKILL = [{ name: 'Легкі', react: 0.3, noise: 1.6, sp: 0 }, { name: 'Середні', react: 0.25, noise: 1.2, sp: 0.15 }, { name: 'Сильні', react: 0.18, noise: 0.8, sp: 0.3 }];
+  const SKILL = [{ name: 'Легкі', react: 0.5, noise: 1.6, sp: 0 }, { name: 'Середні', react: 0.42, noise: 1.2, sp: 0.15 }, { name: 'Сильні', react: 0.32, noise: 0.8, sp: 0.3 }];
   const bot = (l, sk) => ({ speed: 2.95 + 0.08 * (l.spd - 1) + SKILL[sk].sp, react: SKILL[sk].react, reach: 0.92 + 0.045 * (l.spd - 1), acc: [1.4, 1.2, 1.02, 0.88, 0.76, 0.66][l.acc - 1], pow: 0.86 + 0.06 * (l.pow - 1), hv: 0.1 * (l.pow - 1), noise: SKILL[sk].noise });
   // дати n очок: вертає, скільки лишилось розкидати. Якщо вистачає на все, піднімає все саме
   const space = (lv) => KEYS.reduce((a, k) => a + MAX - lv[k], 0);
