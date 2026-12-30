@@ -41,16 +41,16 @@ h1{font-size:34px}h2{font-size:18px}
 .back{background:#22323a;color:#fff;padding:0 14px;font-weight:700;font-size:14px}
 .dim{color:#46565d;font-size:14px}
 #home .poster{position:relative;padding:26px 18px 0;min-height:max(300px,44dvh);overflow:hidden}#home .poster svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1}#home .poster{isolation:isolate}#home .poster::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(rgb(7 13 16/.86),rgb(7 13 16/.55) 34%,transparent 52%)}
-#home .poster #mute svg{position:static;width:24px;height:24px;z-index:auto}#mute{position:absolute;right:12px;top:14px;z-index:2;width:48px;height:48px;padding:0;background:rgb(6 12 15/.72);color:#fff;display:grid;place-items:center}
+#home .poster #gear svg{position:static;width:24px;height:24px;z-index:auto}#gear{position:absolute;right:12px;top:14px;z-index:2;width:48px;height:48px;padding:0;background:rgb(6 12 15/.72);color:#fff;display:grid;place-items:center}
 #home .poster svg{filter:none}#home .poster::after{content:'';position:absolute;left:0;right:0;top:0;height:170px;background:linear-gradient(rgb(6 12 15/.9),rgb(6 12 15/.72) 60%,rgb(6 12 15/0));pointer-events:none}#home .poster h1,#home .poster p{position:relative;z-index:1}
 #home .poster p{font-size:17px;margin-top:10px;max-width:30ch}
 #resume{display:grid;grid-template-columns:1fr 56px;gap:8px}#resume[hidden]{display:none}#resume.sure{grid-template-columns:1fr 1fr}#resume button{padding:0 6px}#resume.sure #rDel{background:var(--me)}
 #goCamp{background:var(--me);color:var(--ink);display:flex;justify-content:space-between;align-items:center;gap:10px;padding:0 18px}#goCamp small{font-size:14px;font-weight:500}.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pair .main{padding:0 4px;font-size:16px}#home ol{margin:0;padding-left:20px;display:grid;gap:7px;font-size:16px}
 </style>
 <main id="home" class="view">
-  <div class="poster"><button id="mute"></button><h1>Капучино Падел</h1><p>Американо, але смачніше: щораунду новий напарник, очки в кожного свої.</p><svg id="art" viewBox="17 122 356 316" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Четверо гравців на падел-корті, навколо глядачі"></svg></div>
+  <div class="poster"><button id="gear" aria-label="Налаштування"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round" aria-hidden="true"><path d="M10.300 2.500h3.400l.5 2.700 1.700.7 2.300-1.600 2.400 2.400-1.600 2.300.7 1.700 2.700.5v3.400l-2.700.5-.7 1.700 1.600 2.300-2.400 2.400-2.300-1.600-1.700.7-.5 2.700h-3.400l-.5-2.700-1.700-.7-2.300 1.600-2.400-2.400L5 16.800l-.7-1.700-2.700-.5v-3.400l2.700-.5L5 9 3.400 6.700l2.400-2.400 2.300 1.600 1.700-.7Z" transform="translate(.4 -.9)"/><circle cx="12.400" cy="12" r="3.200"/></svg></button><h1>Капучино Падел</h1><p>Американо, але смачніше: щораунду новий напарник, очки в кожного свої.</p><svg id="art" viewBox="17 122 356 316" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Четверо гравців на падел-корті, навколо глядачі"></svg></div>
   <div class="sheet" style="border-radius:0"><button id="rank"></button>
-    <div class="end"><button class="main" id="goCamp"><span>Iași Cup</span><small id="campAt"></small></button><button class="main" id="friends">Грати з друзями</button><div class="pair"><button class="main quiet" id="create">Гра з ботами</button><button class="main quiet" id="train">Тренування</button></div><div id="resume" hidden><button class="main quiet" id="rGo">Продовжити турнір</button><button class="main quiet" id="rDel" aria-label="Видалити збережений турнір">✕</button></div><p class="dim" style="text-align:center">Версія 0.18.0</p></div></div>
+    <div class="end"><button class="main" id="goCamp"><span>Iași Cup</span><small id="campAt"></small></button><button class="main" id="friends">Грати з друзями</button><div class="pair"><button class="main quiet" id="create">Гра з ботами</button><button class="main quiet" id="train">Тренування</button></div><div id="resume" hidden><button class="main quiet" id="rGo">Продовжити турнір</button><button class="main quiet" id="rDel" aria-label="Видалити збережений турнір">✕</button></div><p class="dim" style="text-align:center">Версія 0.18.1</p></div></div>
 </main>
 
 <style>
@@ -60,6 +60,17 @@ h1{font-size:34px}h2{font-size:18px}
 #name{width:100%;height:48px;border:3px solid var(--soft);border-radius:16px;padding:0 14px;font:500 16px Rubik,sans-serif;background:#fff;color:var(--ink);margin-top:8px}#name:focus,.txt:focus{outline:0;border-color:var(--me)}.txt{width:100%;height:48px;border:3px solid var(--soft);border-radius:16px;padding:0 14px;font:500 16px Rubik,sans-serif;background:#fff;color:var(--ink);margin-top:8px}.cup{display:grid;gap:14px}.cup[hidden]{display:none}.pickBtn{width:100%;margin-top:8px;background:#fff;border:3px solid var(--soft);padding:6px 14px 6px 8px;display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;text-align:left;min-height:56px;font-weight:700}.pickBtn b{color:#a8431f;font-size:15px}.pickBtn i{width:48px;height:36px;border-radius:9px;background:var(--c);border:2px solid var(--l);position:relative}.pickBtn i::after{content:'';position:absolute;left:0;right:0;top:14px;height:4px;background:var(--n)}
 details{background:#fff;border:3px solid var(--soft);border-radius:16px;padding:0 12px}summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}details[open]{padding-bottom:12px}details p{margin-top:10px}
 </style>
+<style>
+#opts .sheet{gap:12px}.set{background:#fff;border-radius:20px;padding:14px}.set h2{font-size:20px;margin-bottom:4px}.set p{margin-top:12px;font-weight:700}.set p.dim{font-weight:400;margin-top:6px}.set p.dim b{font-weight:700}.set .sens>p:first-child{margin-top:12px}.mSet[hidden]{display:none}.sens .opt+p{margin-top:12px}.ind svg{display:block;height:46px;margin:2px auto 3px}
+</style>
+<main id="opts" class="view" hidden>
+  <div class="head"><button class="back" id="oBack">Назад</button><h1>Налаштування</h1></div>
+  <div class="sheet">
+    <section class="set"><h2>Звук</h2><button class="mSet" id="oVol" style="margin-top:8px"><span><b>Гучність</b><small id="oVolT"></small></span><em>Змінити</em></button></section>
+    <section class="set"><h2>Керування</h2><p>Як бити</p><div class="opt" id="o-hit"></div><p class="dim" id="hitTip"></p><p>Джойстик під пальцем</p><div class="opt" id="o-joy"></div><div class="sens" data-part="ctl"></div><div><p>Пауза перед ударом</p><div class="opt" id="o-pause"></div><p class="dim">Працює лише в іграх з ботами.</p></div></section>
+    <section class="set"><h2>Вигляд</h2><div class="sens" data-part="look"></div><p>Емоції інших гравців</p><div class="opt" id="o-emo"></div></section>
+    <div class="end"><button class="main" id="oOk">Готово</button></div></div>
+</main>
 <main id="lobby" class="view" hidden>
   <div class="head"><button class="back" id="lBack">Назад</button><h1>Лобі</h1></div>
   <div style="padding:0 16px 16px"><div class="seats" id="seats"></div></div>
@@ -73,8 +84,8 @@ details{background:#fff;border:3px solid var(--soft);border-radius:16px;padding:
     <div><h2>Очок прокачки після раунду</h2><div class="opt" id="o-gain"></div></div>
     <div><h2>Ранг ботів</h2><div class="opt" id="o-skill"></div></div>
     <label><b>Твоє ім’я</b><input id="name" maxlength="10" autocomplete="off" placeholder="Ти"></label>
-    <div><h2>Як бити</h2><div class="opt" id="o-hit"></div><p class="dim" id="hitTip" style="margin-top:8px"></p></div>
-    <details><summary>Керування</summary><p>Грати з боку</p><div class="opt" id="o-side"></div><p>Джойстик під пальцем</p><div class="opt" id="o-joy"></div><div class="sens"></div><p>Емоції інших гравців</p><div class="opt" id="o-emo"></div><p>Пауза перед ударом</p><div class="opt" id="o-pause"></div></details>
+    <div><h2>Твій бік корту</h2><div class="opt" id="o-side"></div></div>
+    <button class="mSet" id="gOpts"><span><b>Налаштування гри</b><small>Керування, вигляд, звук</small></span><em>Відкрити</em></button>
     <div class="end"><p class="dim" id="len" style="text-align:center"></p><button class="main" id="toBuild">Далі: мій гравець</button></div></div>
 </main>
 
@@ -117,7 +128,7 @@ details{background:#fff;border:3px solid var(--soft);border-radius:16px;padding:
     <button class="mode" id="mDuo"><svg viewBox="0 0 350 148" preserveAspectRatio="xMidYMid meet" style="background:#2d6ebb" aria-hidden="true"><path d="M20 14H330V134H20ZM20 74H330" fill="none" stroke="#fff" stroke-width="3" opacity=".7"/><path d="M175 0V148" stroke="#0b1519" stroke-width="9"/><path d="M173 0V148" stroke="#fff" stroke-width="3"/><g stroke="#fff" stroke-width="4"><g fill="#ea7352"><circle cx="98" cy="44" r="21"/><circle cx="98" cy="104" r="21"/></g><circle cx="252" cy="44" r="21" fill="#174a80"/><circle cx="252" cy="104" r="21" fill="#0d2f55" stroke-width="3" stroke-dasharray="6 5"/><path d="M252 95V113M243 104H261" stroke-linecap="round"/></g></svg><span><b>Матч 2×2</b><em id="mTx"></em></span></button>
     <button class="mode" id="mCup"><svg viewBox="0 0 350 148" preserveAspectRatio="xMidYMid meet" style="background:#6e1f33" aria-hidden="true"><path d="M34 118H316" stroke="#fff" stroke-width="3" opacity=".6"/><path d="M60 118V88H102V118ZM124 118V58H166V118ZM188 118V74H230V118ZM252 118V98H294V118Z" fill="#fff" opacity=".9"/><g stroke="#fff" stroke-width="3"><circle cx="81" cy="70" r="13" fill="#5b7fd0"/><circle cx="145" cy="40" r="13" fill="#d9f24b"/><circle cx="209" cy="56" r="13" fill="#ea7352"/><circle cx="273" cy="80" r="13" fill="#3f8557"/></g></svg><span><b>Американо</b>Турнір на 4 або 8 гравців. Щораунду новий напарник, очки в кожного свої.</span></button>
     <label><b>Твоє ім’я</b><input id="mName" class="txt" maxlength="10" autocomplete="off" placeholder="Як тебе звати"></label>
-    <div class="end"><button class="mSet" id="mTune"><span><b>Налаштування</b><small id="mSum"></small></span><em>Змінити</em></button><button class="main" id="mGo"></button></div></div>
+    <div class="end"><button class="mSet" id="mTune"><span><b id="mSetT"></b><small id="mSum"></small></span><em>Змінити</em></button><button class="main" id="mGo"></button></div></div>
 </main>
 <main id="duo" class="view" hidden>
   <div class="head"><button class="back" id="dLeave">Вийти</button><h1>Матч 2×2</h1><span class="left" id="dN"></span></div>
@@ -264,7 +275,7 @@ function view() { v3 = !!V && set.v3 === 1; $('game').classList.toggle('v3', v3)
 function flat2(why) { set.v3 = 2; mem.put('padel-cup-set', set); view(); toast(why); }
 function load3() { if (V || load3.on || set.v3 !== 1) return; load3.on = 1; const e = document.createElement('script'); e.src = '3d.js'; e.onload = () => setTimeout(() => { try { V = View3D.create($('gl'), { level: mem.get('padel-q2') || 0, quality: (l) => mem.put('padel-q2', l), slow: () => { if (!window.__keep3d) flat2('Телефону важко з 3D, увімкнув 2D'); } }); view(); } catch { V = null; load3.bad = 1; if (m) toast('3D тут не працює, граємо у 2D'); } }, 30); e.onerror = () => { load3.on = 0; }; document.head.append(e); }
 let doorGo = null, sw = null, ME = 0, link = null, code = '', T = null, aimSent = 0, S = null, m = null, m2 = null, scale = 1, hold = 0, armed = false, lastD = 9, wasNear = false, sent = null, drag = null, shake = 0, aimAt = null, joy = null, hitId = null, aimId = null, keys = {}, tags = [], hot = null, joyR = 1, pause = 0;
-const set = { ind: 1, /* смужка сили: 1 більша, 2 тонша */ emo: 1, to: 7, dg: 5, /* матч 2×2: до скількох і прокачка */ n: 4, pts: 8, skill: 1, gift: 4, gain: 1, side: 1, joy: 1, pause: 0, hit: 0, swS: 3, joyS: 3, inv: 1, /* слайс убік: 1 куди свайп, 2 навпаки, як рогатка */ v3: 1, vm: 100, vs: 100, off: false, /* гучність музики й звуків */ cam: 43, court: '', name: '' };
+const set = { ind: 1, /* смужка сили: 1 смужка, 2 тонша, 3 кружок навколо гравця */ emo: 1, to: 7, dg: 5, /* матч 2×2: до скількох і прокачка */ n: 4, pts: 8, skill: 1, gift: 4, gain: 1, side: 1, joy: 1, pause: 0, hit: 0, swS: 3, joyS: 3, inv: 1, /* слайс убік: 1 куди свайп, 2 навпаки, як рогатка */ v3: 1, vm: 100, vs: 100, off: false, /* гучність музики й звуків */ cam: 43, court: '', name: '' };
 const mem = { get: (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, put: (k, v) => { try { v ? localStorage.setItem(k, JSON.stringify(v)) : localStorage.removeItem(k); } catch {} } };
 { const o = mem.get('padel-cup-set') || {}; if (o.vm == null && o.mus) { o.vm = [0, 62, 100][o.mus - 1]; o.vs = [0, 62, 100][(o.snd || 3) - 1]; } for (const k of ['mus', 'snd', 'was']) delete o[k]; if (!o.v18) { if (o.dg === 15) o.dg = 20; if (o.gift === 15) o.gift = 20; o.v18 = 1; } Object.assign(set, o); } // раніше гучність мала три кнопки
 const esc = (t) => String(t).replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';');
@@ -323,7 +334,9 @@ function drawPilot() {
   let h = v3 ? '' : oval(me.x, me.y, me.reach + (me.extra || 0), `fill="#d9f24b" fill-opacity="${got ? .3 : ok ? .18 : .08}" stroke="#d9f24b" stroke-opacity="${got ? .9 : ok ? .7 : .55}" stroke-width="${got ? 3.500 : 2.500}"`);
   if (c && !v3) { const k = pr(c.x, c.y), w = 9 * k.k; h += `<path d="M${k.x - w} ${k.y - w * .6}L${k.x + w} ${k.y + w * .6}M${k.x + w} ${k.y - w * .6}L${k.x - w} ${k.y + w * .6}" stroke="#10181b" stroke-width="7" stroke-linecap="round"/><path d="M${k.x - w} ${k.y - w * .6}L${k.x + w} ${k.y + w * .6}M${k.x + w} ${k.y - w * .6}L${k.x - w} ${k.y + w * .6}" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>`; }
   if (serving() && !v3) h += `<polygon points="${poly([0, 3], [-m.sSide * 5, 3], [-m.sSide * 5, 10], [0, 10])}" fill="#d9f24b" fill-opacity=".22"/>`; if (T && !v3) { h += oval(T.x, T.y, aimR(T), `fill="${pow && pow.near ? pow.c : m.skin.warm ? '#8fd6f2' : '#ea7352'}" fill-opacity=".55" stroke="#fff" stroke-width="3"`) + oval(T.x, T.y, .12, 'fill="#fff"'); }
-  if (!v3) $('marks').innerHTML = h; let a = ''; if (pow) { const P = pr(me.x, me.y), s = P.x > 288 ? -1 : 1; a += bar(P.x + s * 26, P.y - 2, set.ind, pow, s); }
+  if (pow && pow.ring && !v3) { const R = me.reach + (me.extra || 0), at = (u, r) => { const q = u * Math.PI * 2, P = pr(me.x - Math.sin(q) * r * R, me.y + Math.cos(q) * r * R); return `${P.x.toFixed(1)} ${P.y.toFixed(1)}`; }, arc = (u) => 'M' + Array.from({ length: Math.max(2, Math.ceil(u * 60)) + 1 }, (_, i, n = Math.max(2, Math.ceil(u * 60))) => at(u * i / n, 1.195)).join('L');
+    h += `<g fill="none"><path d="${arc(1)}" stroke="#10181b" stroke-opacity=".85" stroke-width="8"/><path d="${arc(Math.max(.02, Math.min(1, pow.f)))}" stroke="${pow.c}" stroke-width="5"/>${pow.at ? `<path d="${[0, ...pow.at].map((u) => `M${at(u, 1.07)}L${at(u, 1.32)}`).join('')}" stroke="#fff" stroke-width="2.5"/>` : ''}</g>`; }
+  if (!v3) $('marks').innerHTML = h; let a = ''; if (pow && !pow.ring) { const P = pr(me.x, me.y), s = P.x > 288 ? -1 : 1; a += bar(P.x + s * 26, P.y - 2, set.ind, pow, s); }
   const tg = pr(me.x, me.y); tg.y -= 80 * tg.k; if (m.phase !== 'over') a += `<g transform="translate(${tg.x} ${tg.y})"><path d="M-8 -6H8L0 5z" fill="#d9f24b" stroke="#10181b" stroke-width="2"/></g>`;
     if (sw && T && tut && tut.d) a += label(pr(T.x, T.y).x, pr(T.x, T.y).y - 22, T.name || '');
   if (serving() && T && C.risky(me, T)) a += label(pr(T.x, T.y).x, pr(T.x, T.y).y - 24, 'Ризик: сітка');
@@ -334,7 +347,7 @@ const say = (t = '', c = '') => { if ($('say').textContent !== t) $('say').textC
 
 
 // ---------- екрани ----------
-const show = (id) => { for (const v of ['home', 'lobby', 'room', 'build', 'game', 'table', 'tutor', 'pick', 'camp', 'cEnd', 'mode', 'duo', 'dEnd']) $(v).hidden = v !== id; scrollTo(0, 0); };
+const show = (id) => { for (const v of ['home', 'lobby', 'room', 'build', 'game', 'table', 'tutor', 'pick', 'camp', 'cEnd', 'mode', 'duo', 'dEnd', 'opts']) $(v).hidden = v !== id; scrollTo(0, 0); };
 const inCamp = () => !!S && S.camp != null && !tut;
 const save = () => { if (!link && !inCamp() && !(S && S.duo)) mem.put('padel-cup-1', S); };
 const toast = (t, ms = 3500) => { $('toast').textContent = t; $('toast').hidden = !t; clearTimeout(toast.t); if (t && ms) toast.t = setTimeout(() => ($('toast').hidden = true), ms); };
@@ -347,18 +360,19 @@ function home() { m = m2 = null; ME = 0; let old = mem.get('padel-cup-1'); if (o
 const SENS = [.4, .64, 1, 1.6, 2.5], gain = (k) => SENS[set[k] - 1] || 1;
 const quietNow = () => set.off || !set.vm && !set.vs;
 const hush = () => {
-  const off = quietNow(); Sound.set(set.off ? 0 : set.vm / 100, set.off ? 0 : set.vs / 100); $('mute').setAttribute('aria-label', off ? 'Гучність: вимкнено' : 'Гучність'); $('mute').innerHTML = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.500v5h3.500L13 19V5L7.500 9.500Z" fill="currentColor"/>${off ? '<path d="M17 9.500l5 5M22 9.500l-5 5"/>' : '<path d="M16.500 9a4.500 4.500 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/>'}</svg>`;
+  const off = quietNow(); Sound.set(set.off ? 0 : set.vm / 100, set.off ? 0 : set.vs / 100); $('oVolT').textContent = off ? 'Звук вимкнено' : `Музика ${set.vm}, звуки гри ${set.vs}`;
   document.querySelectorAll('[data-vol]').forEach((e) => { const v = set[e.dataset.vol]; if (+e.value !== v) e.value = v; e.style.setProperty('--v', v + '%'); e.closest('.vol').classList.toggle('off', set.off); e.closest('.vol').querySelector('output').textContent = set.off ? '0' : v; }); $('vOff').textContent = off ? 'Увімкнути' : 'Вимкнути все';
 };
 // повзунки гучності: ті самі у віконці на головній і в налаштуваннях гри
 const vols = () => [['vm', 'Музика'], ['vs', 'Звуки гри']].map(([k, t]) => `<label class="vol"><span>${t}</span><output></output><input type="range" class="range" min="0" max="100" data-vol="${k}" value="${set[k]}" aria-label="Гучність: ${t.toLowerCase()}"></label>`).join('');
-$('vRows').innerHTML = vols(); const volShut = () => { $('vol').hidden = true; $('mute').focus({ preventScroll: true }); };
+$('vRows').innerHTML = vols(); const volShut = () => { $('vol').hidden = true; $('oVol').focus({ preventScroll: true }); };
 addEventListener('input', (e) => { const k = e.target.dataset && e.target.dataset.vol; if (!k) return; set[k] = +e.target.value; set.off = false; hush(); });
 addEventListener('change', (e) => { const k = e.target.dataset && e.target.dataset.vol; if (!k) return; mem.put('padel-cup-set', set); if (k === 'vs') Sound.play('hit', .9); });
-$('mute').onclick = () => { $('vol').hidden = false; hush(); $('vOk').focus({ preventScroll: true }); }; $('vOk').onclick = volShut;
+$('oVol').onclick = () => { $('vol').hidden = false; hush(); $('vOk').focus({ preventScroll: true }); }; $('vOk').onclick = volShut;
 $('vOff').onclick = () => { if (quietNow()) { set.off = false; if (!set.vm && !set.vs) set.vm = set.vs = 70; } else set.off = true; mem.put('padel-cup-set', set); hush(); };
 $('vol').onclick = (e) => { if (e.target === $('vol')) volShut(); }; addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('vol').hidden) volShut(); });
-function sens() { document.querySelectorAll('.sens').forEach((el) => { el.innerHTML = [['swS', set.hit ? 'Чутливість свайпу' : 'Чутливість удару'], ['joyS', 'Чутливість джойстика']].map(([k, t]) => `<p>${t}</p><div class="opt" data-k="${k}">${SENS.map((_, i) => `<button aria-label="${t}: ${i + 1} з 5" aria-pressed="${set[k] === i + 1}">${i + 1}</button>`).join('')}</div>`).join('') + '<div class="row"><span>1: довший рух пальця</span><span>5: коротший</span></div>' + (set.hit ? `<label class="sw"><span><b>Інвертувати слайс</b><small>Тягнеш униз і вправо, а м’яч летить уліво</small></span><input type="checkbox" role="switch" ${set.inv === 2 ? 'checked' : ''}></label>` : '') + vols() + (set.hit ? `<p>Індикатор удару</p><div class="opt" data-k="ind">${[1, 2].map((i) => `<button aria-pressed="${set.ind === i}" aria-label="${i === 1 ? 'Більша' : 'Тонша'} смужка"><svg viewBox="0 0 60 96" style="height:52px" aria-hidden="true">${bar(22, 92, i, { f: .62, near: 1, out: 0 }, 1)}</svg></button>`).join('')}</div>` : '') + (load3.bad ? '' : `<p>Вигляд</p><div class="opt" data-k="v3">${['3D', '2D'].map((t, i) => `<button aria-pressed="${set.v3 === i + 1}">${t}</button>`).join('')}</div>`) + (el.closest('#sens') && v3 ? `<label class="cam"><b>Камера</b><span>нижче</span><input id="cam" type="range" min="0" max="100" value="${set.cam}" aria-label="Нахил камери: від нижчого до вищого"><span>вище</span></label>` : ''); const sw = el.querySelector('.sw input'); if (sw) sw.onchange = () => { set.inv = sw.checked ? 2 : 1; mem.put('padel-cup-set', set); Sound.play('tick'); }; el.querySelectorAll('.opt').forEach((o) => [...o.children].forEach((b, i) => (b.onclick = () => { set[o.dataset.k] = i + 1; mem.put('padel-cup-set', set); sens(); if (o.dataset.k === 'v3') { load3(); view(); sens(); } }))); });
+const RINGI = '<svg viewBox="0 0 60 60" fill="none" aria-hidden="true"><circle cx="30" cy="30" r="22" stroke="#10181b" stroke-width="10"/><path d="M30 52A22 22 0 1 1 47 16" stroke="#4fd367" stroke-width="6"/><circle cx="30" cy="30" r="5" fill="#ea7352"/></svg>';
+function sens() { document.querySelectorAll('.sens').forEach((el) => { const part = el.dataset.part, is = (k) => !part || part === k; el.innerHTML = (!is('ctl') ? '' : [['swS', set.hit ? 'Чутливість свайпу' : 'Чутливість удару'], ['joyS', 'Чутливість джойстика']].map(([k, t]) => `<p>${t}</p><div class="opt" data-k="${k}">${SENS.map((_, i) => `<button aria-label="${t}: ${i + 1} з 5" aria-pressed="${set[k] === i + 1}">${i + 1}</button>`).join('')}</div>`).join('') + '<div class="row"><span>1: довший рух пальця</span><span>5: коротший</span></div>' + (set.hit ? `<label class="sw"><span><b>Інвертувати слайс</b><small>Тягнеш униз і вправо, а м’яч летить уліво</small></span><input type="checkbox" role="switch" ${set.inv === 2 ? 'checked' : ''}></label>` : '')) + (part ? '' : vols()) + (set.hit && is('look') ? `<p>Індикатор удару</p><div class="opt" data-k="ind">${[[3, 'Кружок'], [1, 'Смужка'], [2, 'Тонша']].map(([i, n]) => `<button class="ind" data-v="${i}" aria-pressed="${set.ind === i}">${i === 3 ? RINGI : `<svg viewBox="0 0 60 96" aria-hidden="true">${bar(22, 92, i, { f: .62, near: 1, out: 0 }, 1)}</svg>`}${n}</button>`).join('')}</div>` : '') + (load3.bad || !is('look') ? '' : `<p>${part ? 'Графіка' : 'Вигляд'}</p><div class="opt" data-k="v3">${['3D', '2D'].map((t, i) => `<button aria-pressed="${set.v3 === i + 1}">${t}</button>`).join('')}</div>`) + (el.closest('#sens') && v3 ? `<label class="cam"><b>Камера</b><span>нижче</span><input id="cam" type="range" min="0" max="100" value="${set.cam}" aria-label="Нахил камери: від нижчого до вищого"><span>вище</span></label>` : ''); const sw = el.querySelector('.sw input'); if (sw) sw.onchange = () => { set.inv = sw.checked ? 2 : 1; mem.put('padel-cup-set', set); Sound.play('tick'); }; el.querySelectorAll('.opt').forEach((o) => [...o.children].forEach((b, i) => (b.onclick = () => { set[o.dataset.k] = +b.dataset.v || i + 1; mem.put('padel-cup-set', set); sens(); if (o.dataset.k === 'v3') { load3(); view(); sens(); } }))); });
   hush(); const c = $('cam'); if (c) { let off; const fill = () => c.style.setProperty('--v', c.value + '%'); fill(); c.oninput = () => { set.cam = +c.value; fill(); V.tilt(phi()); $('sens').classList.add('see'); clearTimeout(off); off = setTimeout(() => $('sens').classList.remove('see'), 900); mem.put('padel-cup-set', set); }; } }
 $('tune').onclick = () => { sens(); $('sensP').textContent = m && m.net ? 'Гра з друзями не зупиняється' : 'Гра на паузі'; $('sens').hidden = false; };
 $('tuned').onclick = () => ($('sens').hidden = true);
@@ -403,17 +417,20 @@ $('qTitle').onchange = () => link && room && link.send({ k: 'set', n: room.n, pt
 let mode = 'duo', pal = true; // pal: з друзями чи з ботами
 function lobby() {
   const g = !!doorGo, duo = mode === 'duo', on = (id, v) => ($(id).hidden = !v), par = (k, v) => ($('o-' + k).parentElement.hidden = !v);
-  $('lobby').querySelector('h1').textContent = g ? 'Тебе кличуть у гру' : duo ? 'Матч 2×2' : 'Американо'; on('cupSet', !g); on('cName', !duo); $('seats').parentElement.hidden = g || duo || pal; for (const k of ['n', 'pts', 'gift', 'gain']) par(k, !g && !duo); par('to', !g && duo); par('dg', !g && duo); par('skill', !g);
+  $('lobby').querySelector('h1').textContent = g ? 'Тебе кличуть у гру' : duo ? 'Матч 2×2' : 'Американо'; on('cupSet', !g); on('cName', !duo); $('seats').parentElement.hidden = g || duo || pal; for (const k of ['n', 'pts', 'gift', 'gain']) par(k, !g && !duo); par('to', !g && duo); par('dg', !g && duo); par('skill', !g); par('side', !g && !(duo && pal)); on('gOpts', g);
   $('name').placeholder = g || pal ? 'Як тебе звати' : 'Ти'; $('toBuild').textContent = g ? 'Увійти в лобі' : goText(); $('len').hidden = !g && duo;
   pickLabel($('cPick'), set.court); if (duo && !set.court) $('cPick').querySelector('span').textContent = 'Щоразу інший';
   for (const k in SL) slide('o-' + k, k, set[k], (v) => { set[k] = v; lobby(); });
   for (const k in OPT) { $('o-' + k).innerHTML = OPT[k].map(([v, t], i) => `<button id="${k}-${i}" aria-pressed="${set[k] === v}">${t}</button>`).join(''); [...$('o-' + k).children].forEach((b, i) => (b.onclick = () => { set[k] = OPT[k][i][0]; lobby(); $(k + '-' + i).focus({ preventScroll: true }); })); }
   $('seats').innerHTML = NAMES.slice(0, set.n).map((n, i) => `<div class="seat ${i ? '' : 'you'}">${face(i, i ? '#eef1f0' : '#fff')}${esc(i ? n : set.name || n)}<small>${i ? 'бот' : 'готовий'}</small></div>`).join('');
   $('hitTip').textContent = set.hit ? 'Куди свайпнув, туди й летить. Короткий: одразу за сітку. Середній: сильний удар. Довгий: лоб до заднього скла. Свайп униз: за задньою лінією удар через своє скло, перед нею слайс: м’яч майже не відскакує. М’яч над головою: будь-який не довгий свайп угору буде смешем.' : 'Затисни «Удар» і тягни палець: коло на їхній половині їде за ним.';
-  sens(); $('o-pause').hidden = $('o-pause').previousElementSibling.hidden = !!set.hit || g || pal;
+  sens(); $('o-pause').parentElement.hidden = !!set.hit;
   $('len').textContent = g ? 'Так тебе побачать друзі' : `Приблизно ${Math.round(U.rounds(set.n) * set.pts * 18 / 60 + U.rounds(set.n) * .4)} хв. Кожен зіграє з кожним у парі.`;
   if (document.activeElement !== $('name')) $('name').value = set.name; mem.put('padel-cup-set', set);
 }
+// налаштування гри: відкриваються шестернею з головної або з входу за посиланням
+let optsFrom = 'home'; const opts = (from) => { optsFrom = from; lobby(); show('opts'); };
+$('gear').onclick = () => opts('home'); $('gOpts').onclick = () => opts('lobby'); $('oBack').onclick = $('oOk').onclick = () => (optsFrom === 'home' ? home() : (lobby(), show('lobby')));
 $('name').oninput = () => { set.name = $('name').value.trim(); lobby(); };
 document.querySelectorAll('[data-go]').forEach((b) => (b.onclick = home));
 function solo(o) {
@@ -568,7 +585,7 @@ const SOFT = .78 * 2 / 6.4, HIGH = .78;
 const ZC = ['#ffd84a', '#4fd367', '#ff9a3d', '#ff3b47'], ZF = [0, SOFT, HIGH, 1.15, 1.5];
 function power() {
   if (!set.hit || !m || serving() || m.phase === 'over') return null; const a = armed ? aimAt : sw ? swipeAim() : early && performance.now() - early.t < 500 ? early.a : null; if (!a || a.f == null) return null;
-  const f = Math.min(1.499, a.f), i = a.back ? 0 : f < ZF[1] ? 0 : f < ZF[2] ? 1 : f < ZF[3] ? 2 : 3; return { f, near: m.mine, out: !!a.out, smash: !!a.smash, back: !!a.back, c: a.back ? (a.glass ? '#ffffff' : '#7fe9ff') : a.out ? ZC[3] : a.smash ? ZC[2] : ZC[i] };
+  const f = Math.min(1.499, a.f), i = a.back ? 0 : f < ZF[1] ? 0 : f < ZF[2] ? 1 : f < ZF[3] ? 2 : 3; return { f, near: m.mine, out: !!a.out, smash: !!a.smash, back: !!a.back, ring: set.ind === 3, at: a.back || a.smash ? null : [SOFT, HIGH], c: a.back ? (a.glass ? '#ffffff' : '#7fe9ff') : a.out ? ZC[3] : a.smash ? ZC[2] : ZC[i] };
 }
 // смужка збоку від гравця: знизу вузька, вгорі широка. Коротко, сильно, лоб, аут; порожня частина напівпрозора
 function bar(x, y, size, q, s) {
@@ -704,7 +721,7 @@ const gives = (n) => (n ? n === U.GIFT ? 'прокачка вся' : `прока
 let pend = null; // налаштування, вибрані до створення: шлемо їх, щойно лобі відкрилось
 function modes(p) {
   if (typeof p === 'boolean') pal = p; doorGo = null; const duo = mode === 'duo'; for (const [b, k] of [['mDuo', 'duo'], ['mCup', 'cup']]) $(b).setAttribute('aria-pressed', mode === k);
-  $('mT').textContent = pal ? 'Грати з друзями' : 'Гра з ботами'; $('mTx').textContent = pal ? 'Один матч. Кожен сам обирає, з ким грати й проти кого. Порожні місця займуть боти.' : 'Один матч: ти з ботом у парі проти двох ботів.'; $('mGo').textContent = goText(); $('mName').placeholder = pal ? 'Як тебе звати' : 'Ти';
+  $('mT').textContent = pal ? 'Грати з друзями' : 'Гра з ботами'; $('mSetT').textContent = duo ? 'Параметри матчу' : 'Параметри турніру'; $('mTx').textContent = pal ? 'Один матч. Кожен сам обирає, з ким грати й проти кого. Порожні місця займуть боти.' : 'Один матч: ти з ботом у парі проти двох ботів.'; $('mGo').textContent = goText(); $('mName').placeholder = pal ? 'Як тебе звати' : 'Ти';
   $('mSum').textContent = (duo ? `До ${set.to} очок, ${gives(set.dg)}` : `${set.n} гравців, до ${set.pts} очок у раунді, прокачка: ${set.gift === U.GIFT ? 'вся' : points(set.gift)} на старті${set.gain ? `, +${set.gain} після раунду` : ''}`.replace('4 гравців', '4 гравці').replace(/до (\d+ очок у раунді)/, '$1')) + `, боти: ${U.SKILL[set.skill].name.toLowerCase()}`;
   if (document.activeElement !== $('mName')) $('mName').value = set.name; if ($('mode').hidden) show('mode');
 }
@@ -730,7 +747,7 @@ function duoEnd() {
   const c = link ? room.res[0] : S.res, a = c.c[0].includes(ME) ? 0 : 1, [x, y] = S.res.s, boss = !link || host();
   $('fT').textContent = x > y ? S.promo ? 'Підвищення!' : 'Ви виграли матч!' : S.promo ? 'Поки не вийшло' : 'Матч програно'; $('fS').textContent = `${x} : ${y}`;
   $('fW').innerHTML = [a, 1 - a].map((t) => `<div>${c.c[t].map((i) => face(i)).join('')}<p>${c.c[t].map((i) => (i === ME ? 'Ти' : esc(S.ps[i].name) + (S.ps[i].bot ? ' (бот)' : ''))).join('<br>')}</p></div>`).join('');
-  rankLine('fR'); $('fUp').hidden = !!link || !Rank.promo(RD); $('fUp').textContent = upText(); $('fMore').hidden = !link && !!S.promo; $('fMore').disabled = !boss; $('fMore').textContent = boss ? 'Реванш' : `Реванш може почати ${room.ps[room.host] ? room.ps[room.host].name : 'господар'}`; $('fSeat').hidden = !boss; $('fSeat').textContent = S.promo ? 'Грати далі' : link ? 'Змінити місця або прокачку' : 'Змінити налаштування'; if ($('dEnd').hidden) show('dEnd');
+  rankLine('fR'); $('fUp').hidden = !!link || !Rank.promo(RD); $('fUp').textContent = upText(); $('fMore').hidden = !link && !!S.promo; $('fMore').disabled = !boss; $('fMore').textContent = boss ? 'Реванш' : `Реванш може почати ${room.ps[room.host] ? room.ps[room.host].name : 'господар'}`; $('fSeat').hidden = !boss; $('fSeat').textContent = S.promo ? 'Грати далі' : link ? 'Змінити місця або прокачку' : 'Змінити параметри матчу'; if ($('dEnd').hidden) show('dEnd');
 }
 $('fMore').onclick = () => (link ? link.send({ k: 'more' }) : begin()); $('fSeat').onclick = () => { if (link) return link.send({ k: 'again' }); pal = false; mode = 'duo'; if (S.promo) return modes(false); lobby(); show('lobby'); };
 // ---------- кампанія: дані й правила в camp.js ----------
@@ -865,7 +882,7 @@ setInterval(() => { if (link && S && S.phase === 'build' && !$('build').hidden) 
 addEventListener('visibilitychange', () => { if (!document.hidden && link) link.ping(); });
 $('tArt').innerHTML = $('art').innerHTML = '<image href="home.webp" x="17" y="122" width="356" height="316" preserveAspectRatio="xMidYMid slice"/>';
 setTimeout(load3, 400);
-hush(); addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('button'); if (b && !b.closest('#stats') && b.id !== 'mute') Sound.play('tick'); });
+hush(); addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('button'); if (b && !b.closest('#stats') && b.id !== 'oVol') Sound.play('tick'); });
 requestAnimationFrame(frame); home(); { const c = (new URLSearchParams(location.search).get('t') || '').toUpperCase(); if (/^[A-Z2-9]{5}$/.test(c)) { if (set.name && mem.get('padel-last') === c) connect(c); else door(() => { mem.put('padel-last', c); connect(c); }); } }
 }
 </script>
