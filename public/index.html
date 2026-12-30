@@ -51,7 +51,7 @@ h1{font-size:34px}h2{font-size:18px}
   <div class="poster"><button id="mute"></button><h1>Капучино Падел</h1><p>Американо, але смачніше: щораунду новий напарник, очки в кожного свої.</p><svg id="art" viewBox="17 122 356 316" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Четверо гравців на падел-корті, навколо глядачі"></svg></div>
   <div class="sheet" style="border-radius:0"><h2>Як це працює</h2>
     <ol><li>Виграй Iași Cup: три клуби, п’ятнадцять матчів, прокачка з нуля.</li><li>Або збери друзів на американо: щораунду новий напарник, очки в кожного свої.</li><li>Прокачуй силу, точність і швидкість.</li></ol>
-    <div class="end"><button class="main" id="goCamp"><span>Iași Cup</span><small id="campAt"></small></button><button class="main" id="friends">Грати з друзями</button><div class="pair"><button class="main quiet" id="create">Турнір з ботами</button><button class="main quiet" id="train">Тренування</button></div><div id="resume" hidden><button class="main quiet" id="rGo">Продовжити турнір</button><button class="main quiet" id="rDel" aria-label="Видалити збережений турнір">✕</button></div><p class="dim" style="text-align:center">Версія 0.14.3</p></div></div>
+    <div class="end"><button class="main" id="goCamp"><span>Iași Cup</span><small id="campAt"></small></button><button class="main" id="friends">Грати з друзями</button><div class="pair"><button class="main quiet" id="create">Турнір з ботами</button><button class="main quiet" id="train">Тренування</button></div><div id="resume" hidden><button class="main quiet" id="rGo">Продовжити турнір</button><button class="main quiet" id="rDel" aria-label="Видалити збережений турнір">✕</button></div><p class="dim" style="text-align:center">Версія 0.14.4</p></div></div>
 </main>
 
 <style>
@@ -432,6 +432,8 @@ function table() {
 }
 
 // ---------- події ----------
+// таблички з іменем стоять там, де напис: опускаємо напис під борт, доки їх тримають
+let lowT = 0; const lowSay = (q) => { clearTimeout(lowT); $('say').style.top = q ? Math.round(q.y - $('box').offsetTop) + 'px' : ''; if (q) lowT = setTimeout(lowSay, q.ms); };
 function events() {
   for (const e of m.ev.splice(0)) {
     if (tut && tut.d) tutorEvent(e); if (inCamp()) campEvent(e);
@@ -440,7 +442,7 @@ function events() {
     if (e.e === 'stop') tags.push({ p: e.p, text: '…', life: pause });
     if (e.e === 'fault') { if (e.why === 'mesh') Sound.play('mesh', .6); Sound.ooh(.45); say((e.p.team ? 'Їхня подача' : e.p === m.pilot ? 'Твоя подача' : 'Наша подача') + (e.why === 'mesh' ? ' в бокову сітку. ' : ' не влучила. ') + 'Ще раз!', e.p.team ? 'good' : 'bad'); }
     if (e.e === 'hit' && set.hit) { const q = early; early = null; if (q && e.p.team && performance.now() - q.t < 500 && !(tut && tut.d) && mayArm()) { press(true); aimAt = q.a; } } // свайпнув на мить раніше: удар уже готовий
-    if (e.e === 'point') { if (e.why === 'net') shake = 1; if (v3) { V.cheer(); if (e.why === 'win') V.plates(S.ps[m.who[e.p.id]].name, e.p.team); } const ok = !e.w, they = e.p.team; score(); const h = e.hits || m.hits || 0; if (e.why === 'net') Sound.play('net', .8, 0); if (e.why === 'glass') Sound.play('glass', .8);
+    if (e.e === 'point') { if (e.why === 'net') shake = 1; if (v3) { V.cheer(); if (e.why === 'win') lowSay(V.plates(S.ps[m.who[e.p.id]].name, e.p.team)); } const ok = !e.w, they = e.p.team; score(); const h = e.hits || m.hits || 0; if (e.why === 'net') Sound.play('net', .8, 0); if (e.why === 'glass') Sound.play('glass', .8);
       if (e.why === 'win') Sound.cheer(Math.min(1, .25 + h * .05 + (m.type === 'smash' ? .35 : 0)), ok); else { Sound.ooh(ok ? .5 : .7); if (h > 5 || ok) setTimeout(() => Sound.claps(h > 5 ? .5 : .32), 350); } if (ok) Sound.play('good', .8);
       say(e.why === 'mesh' ? (they ? 'Їхня друга подача в бокову сітку' : 'Друга подача в бокову сітку') : e.why === 'glass' ? (they ? 'Вони одразу в скло' : 'Наш м’яч одразу в скло') : e.why === 'net' ? (they ? 'Вони в сітку' : 'Наш м’яч у сітку') : e.why === 'out' ? (they ? 'Вони в аут' : 'Наш м’яч в аут') : ok ? 'Очко! Не добігли' : m.mine ? (wasNear ? 'Ти був поруч, але не вдарив' : 'Не дотягнувся: тінь пройшла повз коло') : 'Напарник не дістав', ok ? 'good' : 'bad'); }
     if (e.e === 'over') return finish();
