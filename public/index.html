@@ -49,9 +49,8 @@ h1{font-size:34px}h2{font-size:18px}
 </style>
 <main id="home" class="view">
   <div class="poster"><button id="mute"></button><h1>Капучино Падел</h1><p>Американо, але смачніше: щораунду новий напарник, очки в кожного свої.</p><svg id="art" viewBox="17 122 356 316" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Четверо гравців на падел-корті, навколо глядачі"></svg></div>
-  <div class="sheet" style="border-radius:0"><h2>Як це працює</h2>
-    <ol><li>Виграй Iași Cup: три клуби, п’ятнадцять матчів, прокачка з нуля.</li><li>Або поклич друзів: матч 2×2 чи турнір американо.</li><li>Прокачуй силу, точність і швидкість.</li></ol>
-    <div class="end"><button class="main" id="goCamp"><span>Iași Cup</span><small id="campAt"></small></button><button class="main" id="friends">Грати з друзями</button><div class="pair"><button class="main quiet" id="create">Гра з ботами</button><button class="main quiet" id="train">Тренування</button></div><div id="resume" hidden><button class="main quiet" id="rGo">Продовжити турнір</button><button class="main quiet" id="rDel" aria-label="Видалити збережений турнір">✕</button></div><p class="dim" style="text-align:center">Версія 0.15.2</p></div></div>
+  <div class="sheet" style="border-radius:0"><button id="rank"></button>
+    <div class="end"><button class="main" id="goCamp"><span>Iași Cup</span><small id="campAt"></small></button><button class="main" id="friends">Грати з друзями</button><div class="pair"><button class="main quiet" id="create">Гра з ботами</button><button class="main quiet" id="train">Тренування</button></div><div id="resume" hidden><button class="main quiet" id="rGo">Продовжити турнір</button><button class="main quiet" id="rDel" aria-label="Видалити збережений турнір">✕</button></div><p class="dim" style="text-align:center">Версія 0.16.0</p></div></div>
 </main>
 
 <style>
@@ -65,14 +64,14 @@ details{background:#fff;border:3px solid var(--soft);border-radius:16px;padding:
   <div class="head"><button class="back" id="lBack">Назад</button><h1>Лобі</h1></div>
   <div style="padding:0 16px 16px"><div class="seats" id="seats"></div></div>
   <div class="sheet">
-    <div><h2>Прокачка перед матчем</h2><div class="opt" id="o-dg"></div><p class="dim" style="margin-top:8px">Стільки очок сили, точності й швидкості кожен розкидає перед матчем. «Без»: усі новачки. «Уся»: в усіх максимум.</p></div>
+    <div><h2>Прокачка перед матчем</h2><div class="opt" id="o-dg"></div><p class="dim" style="margin-top:8px">Стільки очок сили, точності й швидкості кожен розкидає перед матчем. 0: усі новачки. 15: в усіх максимум.</p></div>
     <div><h2>До скількох очок</h2><div class="opt" id="o-to"></div></div>
     <div id="cupSet" class="cup"><label id="cName"><b>Назва турніру</b><input id="cTitle" class="txt" maxlength="24" autocomplete="off" placeholder="Кубок капучино"></label><div><h2>Корт</h2><button class="pickBtn" id="cPick"><i></i><span></span><b>Змінити</b></button></div></div>
     <div><h2>Скільки гравців</h2><div class="opt" id="o-n"></div></div>
     <div><h2>Очок у раунді</h2><div class="opt" id="o-pts"></div></div>
-    <div><h2>Очок прокачки на старті</h2><div class="opt" id="o-gift"></div><p class="dim" style="margin-top:8px">Сила, точність і швидкість у всіх починаються з 1. «Усі» одразу піднімає їх до максимуму.</p></div>
+    <div><h2>Очок прокачки на старті</h2><div class="opt" id="o-gift"></div><p class="dim" style="margin-top:8px">Сила, точність і швидкість у всіх починаються з 1. 15 очок одразу піднімають їх до максимуму.</p></div>
     <div><h2>Очок прокачки після раунду</h2><div class="opt" id="o-gain"></div></div>
-    <div><h2>Боти</h2><div class="opt" id="o-skill"></div></div>
+    <div><h2>Ранг ботів</h2><div class="opt" id="o-skill"></div></div>
     <label><b>Твоє ім’я</b><input id="name" maxlength="10" autocomplete="off" placeholder="Ти"></label>
     <div><h2>Як бити</h2><div class="opt" id="o-hit"></div><p class="dim" id="hitTip" style="margin-top:8px"></p></div>
     <details><summary>Керування</summary><p>Грати з боку</p><div class="opt" id="o-side"></div><p>Джойстик під пальцем</p><div class="opt" id="o-joy"></div><div class="sens"></div><p>Пауза перед ударом</p><div class="opt" id="o-pause"></div></details>
@@ -89,13 +88,18 @@ details{background:#fff;border:3px solid var(--soft);border-radius:16px;padding:
   <div style="padding:0 16px 16px"><div class="seats" id="rSeats"></div></div>
   <div class="sheet">
     <div><h2 style="margin-bottom:8px">Поклич друзів</h2><div class="share"><output id="link"></output><button id="copy">Надіслати</button></div></div>
-    <div id="hostSet" style="display:grid;gap:14px"><div id="qSet" class="cup"><label><b>Назва турніру</b><input id="qTitle" class="txt" maxlength="24" autocomplete="off" placeholder="Кубок капучино"></label><div><h2>Корт</h2><button class="pickBtn" id="qPick"><i></i><span></span><b>Змінити</b></button></div></div><div><h2>Скільки місць</h2><div class="opt" id="q-n"></div></div><div><h2>Очок у раунді</h2><div class="opt" id="q-pts"></div></div><div><h2>Очок прокачки на старті</h2><div class="opt" id="q-gift"></div><p class="dim" style="margin-top:8px">Сила, точність і швидкість у всіх починаються з 1. «Усі» одразу піднімає їх до максимуму.</p></div><div><h2>Очок прокачки після раунду</h2><div class="opt" id="q-gain"></div></div><div><h2>Боти на порожніх місцях</h2><div class="opt" id="q-skill"></div></div></div>
+    <div id="hostSet" style="display:grid;gap:14px"><div id="qSet" class="cup"><label><b>Назва турніру</b><input id="qTitle" class="txt" maxlength="24" autocomplete="off" placeholder="Кубок капучино"></label><div><h2>Корт</h2><button class="pickBtn" id="qPick"><i></i><span></span><b>Змінити</b></button></div></div><div><h2>Скільки місць</h2><div class="opt" id="q-n"></div></div><div><h2>Очок у раунді</h2><div class="opt" id="q-pts"></div></div><div><h2>Очок прокачки на старті</h2><div class="opt" id="q-gift"></div><p class="dim" style="margin-top:8px">Сила, точність і швидкість у всіх починаються з 1. 15 очок одразу піднімають їх до максимуму.</p></div><div><h2>Очок прокачки після раунду</h2><div class="opt" id="q-gain"></div></div><div><h2>Ранг ботів на порожніх місцях</h2><div class="opt" id="q-skill"></div></div></div>
     <p class="dim" id="rInfo" style="text-align:center;font-size:16px"></p>
     <div class="end"><button class="main" id="rStart">Почати</button></div></div>
 </main>
 
 <style>
 .mode{padding:0;border:4px solid var(--soft);border-radius:24px;background:#fff;overflow:hidden;text-align:left;display:flex;align-items:stretch;width:100%}.mode[aria-pressed=true]{border-color:var(--me)}.mode>svg{flex:none;width:38%;height:auto;padding:0 6px}.mode span{flex:1;padding:12px 14px 14px;font-size:15px;line-height:1.35}.mode b{display:block;font:600 23px/1.2 Oswald,Rubik,sans-serif;margin-bottom:3px}
+.bdg{display:inline-block!important;width:1.25em!important;height:1.25em!important;flex:none;vertical-align:-.25em}
+#rank{display:grid;grid-template-columns:52px 1fr;gap:12px;align-items:center;text-align:left;background:#fff;border:3px solid var(--soft);padding:10px 14px 10px 10px;line-height:1.3}#rank .bdg{width:52px!important;height:52px!important}#rank b{font:600 22px/1.15 Oswald,Rubik,sans-serif;display:block}#rank small{font-size:14px;color:#46565d;display:block}.pb{display:block;height:8px;border-radius:4px;background:var(--soft);margin:6px 0 4px;overflow:hidden}.pb i{display:block;height:100%;border-radius:4px;background:var(--rc)}
+.pop{position:fixed;inset:0;z-index:8;background:rgb(6 12 15/.66);display:grid;place-items:center;padding:16px;overflow:auto}.pop[hidden]{display:none}.pop section{background:var(--paper);color:var(--ink);border-radius:24px;padding:20px 18px 18px;width:min(100%,380px);display:grid;gap:12px}.pop h2{font-size:24px}#lList{list-style:none;margin:0;padding:0;display:grid;gap:5px}#lList li{display:flex;align-items:center;gap:10px;font-weight:700;background:#fff;border:2px solid transparent;border-radius:12px;padding:6px 10px}#lList li.me{border-color:var(--me);background:#fbe6df}#lList .bdg{width:28px!important;height:28px!important}#lList small{margin-left:auto;font-size:14px;font-weight:400;color:#46565d}
+.rr{display:flex;align-items:center;justify-content:center;gap:8px;font-weight:700;margin-top:12px}.rr[hidden]{display:none}.rr .bdg{width:26px!important;height:26px!important}.rr.up{background:var(--ball);color:var(--ink);border-radius:14px;padding:8px 14px;width:max-content;max-width:100%;margin:12px auto 0}
+.sl{display:grid;grid-template-columns:1fr;margin-top:2px}.sl output{font-weight:700;color:#a8431f;order:-1}#o-skill,#q-skill,#d-skill{grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr))}#o-skill .bdg,#q-skill .bdg,#d-skill .bdg{display:block!important;width:24px!important;height:24px!important;margin:0 auto 2px}
 .mode em{font-style:normal}.mSet{width:100%;background:#fff;border:3px solid var(--soft);padding:9px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;line-height:1.35}.mSet b,.mSet small{display:block}.mSet small{font-size:14px;color:#46565d}.mSet span{flex:1}.mSet em{flex:none;font-style:normal;font-weight:700;font-size:15px;color:#a8431f}
 .ct{position:relative;height:clamp(326px,50dvh,430px);margin:0 16px 14px;background:var(--c,#2d6ebb);border:4px solid rgb(255 255 255/.55);border-radius:6px;padding:38px 0;display:grid;grid-template:1fr 1fr/1fr 1fr;--w:rgb(255 255 255/.72)}
 .ct::before{content:'';position:absolute;left:0;right:0;top:36px;bottom:36px;border:solid var(--w);border-width:3px 0;background:linear-gradient(var(--w),var(--w)) center/3px 100% no-repeat}.ct::after{content:'';position:absolute;left:-12px;right:-12px;top:calc(50% - 6px);height:12px;background:linear-gradient(#fff 4px,#0b1519 4px)}
@@ -118,12 +122,12 @@ details{background:#fff;border:3px solid var(--soft);border-radius:16px;padding:
   <div class="ct" id="dCt"><p>Команда 2</p><p>Команда 1</p><button class="sp" id="sp2"></button><button class="sp" id="sp3"></button><button class="sp t1" id="sp0"></button><button class="sp t1" id="sp1"></button></div>
   <div class="sheet" style="gap:12px"><p id="dHint" style="font-weight:500"></p>
     <div class="share"><output id="dLink"></output><button id="dCopy">Покликати</button></div>
-    <details id="dSet"><summary><span id="dSum"></span><b>Змінити</b></summary><div><h2>До скількох очок</h2><div class="opt" id="d-to"></div></div><div><h2>Прокачка перед матчем</h2><div class="opt" id="d-gift"></div><p class="dim">Очки сили, точності й швидкості, порівну кожному. «Без» означає, що всі новачки, «Уся» означає, що в усіх максимум.</p></div><div><h2>Боти на порожніх місцях</h2><div class="opt" id="d-skill"></div></div><div><h2>Корт</h2><button class="pickBtn" id="dPick"><i></i><span></span><b>Змінити</b></button></div></details>
+    <details id="dSet"><summary><span id="dSum"></span><b>Змінити</b></summary><div><h2>До скількох очок</h2><div class="opt" id="d-to"></div></div><div><h2>Прокачка перед матчем</h2><div class="opt" id="d-gift"></div><p class="dim">Очки сили, точності й швидкості, порівну кожному. 0: усі новачки. 15: в усіх максимум.</p></div><div><h2>Ранг ботів на порожніх місцях</h2><div class="opt" id="d-skill"></div></div><div><h2>Корт</h2><button class="pickBtn" id="dPick"><i></i><span></span><b>Змінити</b></button></div></details>
     <p class="dim" id="dInfo"></p>
     <div class="end"><button class="main" id="dGo"></button></div></div>
 </main>
 <main id="dEnd" class="view" hidden>
-  <div style="padding:34px 16px 22px;text-align:center"><h1 id="fT" style="font-size:30px"></h1><div class="big" id="fS" style="font-size:72px;margin-top:10px"></div></div>
+  <div style="padding:34px 16px 22px;text-align:center"><h1 id="fT" style="font-size:30px"></h1><div class="big" id="fS" style="font-size:72px;margin-top:10px"></div><div class="rr" id="fR"></div></div>
   <div class="sheet"><div class="duel2" id="fW"></div><div class="end"><button class="main" id="fMore">Реванш</button><button class="main quiet" id="fSeat">Змінити місця або прокачку</button><button class="main quiet" id="fOut">Вийти</button></div></div>
 </main>
 
@@ -139,6 +143,7 @@ details{background:#fff;border:3px solid var(--soft);border-radius:16px;padding:
   <div id="pBar"><h2>Готові набори</h2><div class="chips" id="k-sets"></div><h2>Колір</h2><div class="chips" id="k-0"></div><h2>Покриття</h2><div class="chips" id="k-1"></div><h2>Сітка</h2><div class="chips" id="k-2"></div><h2>Лінії</h2><div class="chips" id="k-3"></div></div>
 </main>
 <div id="toast" role="status" hidden></div>
+<div id="ladder" class="pop" hidden><section role="dialog" aria-modal="true" aria-label="Ранги"><h2>Ранги</h2><p class="dim" id="lTop"></p><ul id="lList"></ul><p class="dim">Рахуються матчі 2×2 і кожен раунд американо, з ботами й друзями. За перемогу над сильнішими дають більше. Iași Cup і тренування на ранг не впливають, недограні матчі теж.</p><button class="main" id="lOk">Зрозуміло</button></section></div>
 <div id="vol" hidden><section role="dialog" aria-modal="true" aria-label="Гучність"><h2>Гучність</h2><div id="vRows"></div><div class="two"><button class="main quiet" id="vOff"></button><button class="main" id="vOk">Готово</button></div></section></div>
 
 <style>
@@ -228,12 +233,13 @@ td:nth-child(n+3),th:nth-child(n+3){text-align:right}tr.you>*{background:var(--m
 .next{background:var(--court);color:#fff;border-radius:16px;padding:11px 14px;display:grid;grid-template-columns:1fr 4px 1fr;gap:12px;align-items:center;font-weight:700}.next i{background:#fff;height:42px}.next div:last-child{text-align:right}
 </style>
 <main id="table" class="view" hidden>
-  <div id="res"><p class="lite" id="rN" style="font-weight:700"></p><h1 id="rT"></h1><div class="big" id="rS"></div><p class="lite" id="rX"></p></div>
+  <div id="res"><p class="lite" id="rN" style="font-weight:700"></p><h1 id="rT"></h1><div class="big" id="rS"></div><p class="lite" id="rX"></p><div class="rr" id="tR"></div></div>
   <div class="sheet"><table><thead><tr><th scope="col" style="width:16%">Місце</th><th scope="col">Гравець</th><th scope="col">Перемоги</th><th scope="col">Очки</th></tr></thead><tbody id="rows"></tbody></table><p class="dim" id="oth"></p><div id="nx"></div><div class="end"><button class="main" id="cont"></button></div></div>
 </main>
 
 <script src="engine.js"></script>
 <script src="cup.js"></script>
+<script src="rank.js"></script>
 <script src="court.js"></script>
 <script src="camp.js"></script>
 <script src="sound.js"></script>
@@ -335,7 +341,7 @@ const face = (i) => `<svg viewBox="-30 -96 60 52" aria-hidden="true">${body(i, '
 function home() { m = m2 = null; ME = 0; let old = mem.get('padel-cup-1'); if (old && old.phase !== 'build' && old.round >= U.rounds(old.n)) { old = null; mem.put('padel-cup-1', null); } /* дограний турнір продовжувати нема чого */ $('resume').hidden = !old; $('resume').className = ''; $('rDel').textContent = '✕';
   $('rDel').onclick = () => { if ($('resume').className) { mem.put('padel-cup-1', null); return home(); } $('resume').className = 'sure'; $('rDel').textContent = 'Видалити?'; };
   $('rGo').textContent = old && old.title ? `Продовжити: ${old.title}` : 'Продовжити турнір';
-  $('rGo').onclick = () => { S = old; S.phase === 'build' ? build() : table(); }; { const n = Camp.next(CD), g = Camp.GAMES[n]; $('campAt').textContent = g ? `${Camp.CLUBS[g.club].name}, матч ${g.j + 1}` : Camp.wins(CD) === Camp.GAMES.length ? 'Чемпіон Ясс' : `★ ${Camp.total(CD)} з 45`; } show('home'); }
+  rankCard(); $('rGo').onclick = () => { lastR = null; S = old; S.phase === 'build' ? build() : table(); }; { const n = Camp.next(CD), g = Camp.GAMES[n]; $('campAt').textContent = g ? `${Camp.CLUBS[g.club].name}, матч ${g.j + 1}` : Camp.wins(CD) === Camp.GAMES.length ? 'Чемпіон Ясс' : `★ ${Camp.total(CD)} з 45`; } show('home'); }
 // ---------- чутливість: 1 довгий рух пальця, 5 короткий ----------
 const SENS = [.4, .64, 1, 1.6, 2.5], gain = (k) => SENS[set[k] - 1] || 1;
 const quietNow = () => set.off || !set.vm && !set.vs;
@@ -356,10 +362,18 @@ function sens() { document.querySelectorAll('.sens').forEach((el) => { el.innerH
 $('tune').onclick = () => { sens(); $('sensP').textContent = m && m.net ? 'Гра з друзями не зупиняється' : 'Гра на паузі'; $('sens').hidden = false; };
 $('tuned').onclick = () => ($('sens').hidden = true);
 const CUP = ['n', 'pts', 'gift', 'gain', 'skill'], points = (n) => `${n} ${n % 10 === 1 && n !== 11 ? 'очко' : n % 10 > 1 && n % 10 < 5 && (n < 12 || n > 14) ? 'очки' : 'очок'}`;
+// знак рангу: щит, що з кожним рангом отримує ще одну смужку, а Майстер корону
+const bdg = (i) => { const c = Rank.COLOR[i], v = [...Array(Math.min(3, i > 3 ? i - 3 : i))].map((_, k, a) => `M9 ${20 - a.length * 2 + k * 5}l7 4 7-4`).join(''); return `<svg class="bdg" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 1.500 28.500 5v11c0 7.500-5.500 12-12.500 14.500C9 28 3.500 23.500 3.500 16V5Z" fill="${c}" stroke="#10181b" stroke-width="1.500"/>${i ? i === 6 ? '<path d="M8 21l-1-10 5 4 4-7 4 7 5-4-1 10Z" fill="#fff"/>' : `<path d="${v}" fill="none" stroke="#fff" stroke-width="2.800" stroke-linecap="round" stroke-linejoin="round"/>${i > 3 ? '<circle cx="16" cy="9" r="2.600" fill="#fff"/>' : ''}` : '<path d="M10 16h12" stroke="#fff" stroke-width="3" stroke-linecap="round"/>'}</svg>`; };
+// повзунки: скільки очок прокачки. Поки палець на повзунку, значення з сервера його не смикає
+const SL = { dg: U.GIFT, gift: U.GIFT, gain: U.GAIN }, slText = (k, n) => (k === 'gain' ? n ? `+${points(n)}` : 'Нічого не додається' : n ? n === U.GIFT ? '15: усе на максимум' : points(n) : '0: без прокачки');
+function slide(id, k, v, live, done) {
+  const el = $(id); let i = el.querySelector('input'); if (!i) { el.className = 'sl'; el.innerHTML = `<input type="range" class="range" min="0" max="${SL[k]}" step="1" aria-label="Очок прокачки"><output></output>`; i = el.querySelector('input'); }
+  const paint = () => { i.style.setProperty('--v', i.value / SL[k] * 100 + '%'); el.querySelector('output').textContent = slText(k, +i.value); };
+  i.oninput = () => { i.drag = 1; paint(); live && live(+i.value); }; i.onchange = () => { i.drag = 0; done && done(+i.value); }; if (!i.drag) { i.value = v; paint(); }
+}
 const OPT = {
-  to: [[5, '5'], [7, '7'], [11, '11']], dg: [[0, 'Без'], [5, '5 очок'], [10, '10 очок'], [15, 'Уся']],
-  gift: U.GIFT.map((n) => [n, n === 15 ? 'Усі' : String(n)]), gain: U.GAIN.map((n) => [n, n ? '+' + n : '0']),
-  n: [[4, '4 гравці<small>1 корт, 3 раунди</small>'], [8, '8 гравців<small>2 корти, 7 раундів</small>']], pts: [[8, '8'], [12, '12'], [16, '16']], skill: U.SKILL.map((s, i) => [i, s.name]),
+  to: [[5, '5'], [7, '7'], [11, '11']],
+  n: [[4, '4 гравці<small>1 корт, 3 раунди</small>'], [8, '8 гравців<small>2 корти, 7 раундів</small>']], pts: [[8, '8'], [12, '12'], [16, '16']], skill: U.SKILL.map((s, i) => [i, bdg(i + 1) + s.name]),
   hit: [[0, 'Кнопка<small>затисни й тягни</small>'], [1, 'Свайп<small>один рух</small>']],
   side: [[0, 'Зліва'], [1, 'Справа']], joy: [[0, 'Лівим'], [1, 'Правим']], pause: [[0, 'Без паузи'], [.5, '½ с у всіх'], [1, '1 с у всіх']],
 };
@@ -391,6 +405,7 @@ function lobby() {
   $('lobby').querySelector('h1').textContent = g ? 'Тебе кличуть у гру' : duo ? 'Матч 2×2' : 'Американо'; on('cupSet', !g); on('cName', !duo); $('seats').parentElement.hidden = g || duo || pal; for (const k of ['n', 'pts', 'gift', 'gain']) par(k, !g && !duo); par('to', !g && duo); par('dg', !g && duo); par('skill', !g);
   $('name').placeholder = g || pal ? 'Як тебе звати' : 'Ти'; $('toBuild').textContent = g ? 'Увійти в лобі' : goText(); $('len').hidden = !g && duo;
   pickLabel($('cPick'), set.court); if (duo && !set.court) $('cPick').querySelector('span').textContent = 'Щоразу інший';
+  for (const k in SL) slide('o-' + k, k, set[k], (v) => { set[k] = v; lobby(); });
   for (const k in OPT) { $('o-' + k).innerHTML = OPT[k].map(([v, t], i) => `<button id="${k}-${i}" aria-pressed="${set[k] === v}">${t}</button>`).join(''); [...$('o-' + k).children].forEach((b, i) => (b.onclick = () => { set[k] = OPT[k][i][0]; lobby(); $(k + '-' + i).focus({ preventScroll: true }); })); }
   $('seats').innerHTML = NAMES.slice(0, set.n).map((n, i) => `<div class="seat ${i ? '' : 'you'}">${face(i, i ? '#eef1f0' : '#fff')}${esc(i ? n : set.name || n)}<small>${i ? 'бот' : 'готовий'}</small></div>`).join('');
   $('hitTip').textContent = set.hit ? 'Куди свайпнув, туди й летить. Короткий: одразу за сітку. Середній: сильний удар. Довгий: лоб до заднього скла. Свайп униз: за задньою лінією удар через своє скло, перед нею слайс: м’яч майже не відскакує. М’яч над головою: будь-який не довгий свайп угору буде смешем.' : 'Затисни «Удар» і тягни палець: коло на їхній половині їде за ним.';
@@ -453,7 +468,7 @@ function shoot(to) { const c = m.pilotContact(); hold = 0; armed = false; aimAt 
 
 function finish() {
   Sound.end(m.score[0] > m.score[1]);
-  if (tut) return tutorDone(); if (inCamp()) return campDone(); if (S.duo) { S.res = { s: [...m.score], c: [m.who.slice(0, 2), m.who.slice(2)] }; m = m2 = null; return duoEnd(); }
+  if (tut) return tutorDone(); if (inCamp()) return campDone(); { const e = U.SKILL[S.skill].elo; rated(e, [e, e], ...m.score); } if (S.duo) { S.res = { s: [...m.score], c: [m.who.slice(0, 2), m.who.slice(2)] }; m = m2 = null; return duoEnd(); }
   if (m2) { let k = 0; m2.beat = 0; while (m2.phase !== 'over' && k++ < 200000) m2.step(1 / 60); U.settle(S.ps, m2.c, m2.score); }
   const cs = U.schedule(S.n, S.round), nm = (t) => t.map((i) => S.ps[i].name).join(' + '); U.settle(S.ps, cs[0], m.score);
   S.res = { s: m.score, o: m2 ? `Корт 2: ${nm(m2.c[0])} ${m2.score[0]} : ${m2.score[1]} ${nm(m2.c[1])}` : '' }; S.round++; S.phase = 'table'; m = m2 = null; save(); table();
@@ -463,7 +478,7 @@ function table() {
   const t = U.table(S.ps), me = S.ps[ME], place = t.indexOf(me) + 1, end = S.round >= U.rounds(S.n), [a, b] = S.res.s, nm = (x) => x.map((i) => esc(S.ps[i].name)).join('<br>');
   $('rT').textContent = end ? (place === 1 ? 'Ти виграв турнір!' : `Турнір завершено: ${place} місце`) : a > b ? 'Раунд за вами!' : a === b ? 'Нічия' : 'Раунд програно'; $('rN').textContent = S.title || ''; $('rS').textContent = `${a} : ${b}`; $('rX').textContent = end ? `Усього очок: ${me.pts}` : `Тобі +${a} очок у таблицю`;
   $('rows').innerHTML = t.map((p, i) => `<tr class="${p.id === ME ? 'you' : ''}"><td>${i + 1}</td><th scope="row">${esc(p.name)}</th><td>${p.wins}</td><td>${p.pts}</td></tr>`).join(''); $('oth').textContent = S.res.o; $('oth').hidden = !S.res.o;
-  const c = end ? null : ours(U.schedule(S.n, S.round)); $('nx').innerHTML = c ? `<h2 style="margin-bottom:8px">Далі: раунд ${S.round + 1}</h2><div class="next"><div>${nm(c[0])}</div><i></i><div>${nm(c[1])}</div></div>` : '';
+  rankLine('tR'); const c = end ? null : ours(U.schedule(S.n, S.round)); $('nx').innerHTML = c ? `<h2 style="margin-bottom:8px">Далі: раунд ${S.round + 1}</h2><div class="next"><div>${nm(c[0])}</div><i></i><div>${nm(c[1])}</div></div>` : '';
   const plus = end ? 0 : link ? S.free || U.KEYS.reduce((a, k) => a + me.lv[k] - S.floor[k], 0) : Math.min(S.gain ?? 1, U.space(me.lv)), go = plus ? `Прокачати гравця: +${points(plus)}` : `Далі, раунд ${S.round + 1} з ${U.rounds(S.n)}`;
   $('cont').textContent = end ? 'Нова гра' : go;
   if (link) $('cont').textContent = !end ? go : host() ? 'Ще один турнір' : 'Чекаємо на господаря лобі';
@@ -579,6 +594,17 @@ function frame(t) {
   const tip = serving() ? 'Тягни від кружечка й відпусти' : set.hit ? (armed ? 'Можна свайпнути ще раз' : deep() ? 'Вниз: через скло' : 'Вниз: слайс') : hold || armed ? 'Тягни, куди бити' : joyR ? 'Справа бігаєш, зліва б’єш' : 'Зліва бігаєш, справа б’єш'; if ($('tip').textContent !== tip) $('tip').textContent = tip;
   events(); if (!m) return; if (tut) tutor(dt); if (!m) return; draw(dt * Math.max(scale, .2)); drawPilot(); if (v3) V.render(wait);
 }
+// ---------- ранг ----------
+const RD = Object.assign(Rank.fresh(), mem.get('padel-rank') || {}); let lastR = null; const rankSave = () => mem.put('padel-rank', RD);
+const left = (n) => `${n} ${n === 1 ? 'матч' : n < 5 ? 'матчі' : 'матчів'}`;
+function rated(mate, foes, a, b) { lastR = Rank.apply(RD, mate, foes, a > b ? 1 : a === b ? .5 : 0); RD.on = null; rankSave(); if (link) link.send({ k: 'rt', rt: RD.r, rk: Rank.tier(RD) }); }
+function rankLine(id) { const e = $(id), x = lastR; e.hidden = !x; if (!x) return; const sign = x.d > 0 ? `+${x.d}` : String(x.d).replace('-', '−'), up = x.now > x.was; e.className = 'rr' + (up ? ' up' : ''); e.innerHTML = bdg(x.now) + `<span>${up ? `Новий ранг: ${Rank.NAMES[x.now]}!` : x.now ? `${Rank.NAMES[x.now]}, ${RD.r} (${sign})` : `Ще ${left(x.left)} до рангу`}</span>`; }
+function rankCard() {
+  const t = Rank.tier(RD), next = t && t < 6 ? t * Rank.STEP - RD.r : 0, k = t ? t === 6 ? 1 : (RD.r % Rank.STEP) / Rank.STEP : RD.n / Rank.PLACE; $('rank').style.setProperty('--rc', Rank.COLOR[t]);
+  $('rank').innerHTML = `${bdg(t)}<span><b>${Rank.NAMES[t]}</b><i class="pb"><i style="width:${Math.max(3, k * 100)}%"></i></i><small>${!t ? `Зіграй ще ${left(Rank.PLACE - RD.n)}, щоб отримати ранг` : t === 6 ? `Рейтинг ${RD.r}, вище нікуди` : `Рейтинг ${RD.r}, до наступного ${next}`}</small></span>`;
+  $('lTop').textContent = RD.n ? `Рейтинг ${RD.r}. Матчів: ${RD.n}, перемог: ${RD.w}.` : `Перші ${Rank.PLACE} матчів визначать твій ранг.`; $('lList').innerHTML = [6, 5, 4, 3, 2, 1, 0].map((i) => `<li class="${i === t ? 'me' : ''}">${bdg(i)}${Rank.NAMES[i]}<small>${i ? `від ${(i - 1) * Rank.STEP}` : `перші ${Rank.PLACE} матчів`}</small></li>`).join('');
+}
+$('rank').onclick = () => { $('ladder').hidden = false; $('lOk').focus({ preventScroll: true }); }; $('lOk').onclick = () => ($('ladder').hidden = true); $('ladder').onclick = (e) => { if (e.target === $('ladder')) $('ladder').hidden = true; };
 // ---------- гра з друзями ----------
 let room = null, seenRes = 0;
 const host = () => room && room.host === room.me;
@@ -586,13 +612,13 @@ const token = (() => { let t = mem.get('padel-token'); if (!t) { t = crypto.rand
 const url = () => `${location.origin}/?t=${code}`;
 function connect(c, fresh, duo) {
   code = c; room = null; seenRes = 0; if (link) link.close(); mem.put('padel-last', c); history.replaceState(null, '', '/?t=' + c); toast('Підключаюся…', 0);
-  link = new Link(c, { fresh, duo, hello: () => ({ token, name: set.name, side: set.side }), on: got, lost: () => toast('Зв’язок зник, підключаюся…', 0), fail: (t) => { link = null; if (t === 'retry') return create(duo); toast(t, 6000); history.replaceState(null, '', '/'); home(); } });
+  link = new Link(c, { fresh, duo, hello: () => ({ rt: RD.r, rk: Rank.tier(RD), token, name: set.name, side: set.side }), on: got, lost: () => toast('Зв’язок зник, підключаюся…', 0), fail: (t) => { link = null; if (t === 'retry') return create(duo); toast(t, 6000); history.replaceState(null, '', '/'); home(); } });
 }
 const create = (duo) => connect(Array.from(crypto.getRandomValues(new Uint32Array(5)), (n) => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[n % 32]).join(''), true, duo === true);
 function quit() { pend = null; if (link) link.close(true); link = null; m = null; S = null; room = null; history.replaceState(null, '', '/'); toast(''); home(); }
 function got(d) {
   if (d.k === 'room') { room = d; toast(''); if (pend) { const q = pend; pend = null; if (host() && d.phase === 'lobby') { link.send({ k: 'set', ...q }); Object.assign(d, q); } } sync(); }
-  else if (d.k === 'match') { tut = null; coach(); toast(''); joyR = set.joy; pause = 0; m2 = null; m = new NetMatch(d, () => link ? link.now() : Date.now()); aimAt = joy = hitId = sent = aimId = drag = sw = null; armed = wasNear = false; hold = 0; tags = []; trail.length = 0; keys = {}; T = { mv: 0, aim: 0 }; drawCourt(); score(); show('game'); $('game').classList.add('play'); rest(); const mate = S.ps[m.who[1 - m.pilot.id]]; say(`Ти + ${mate.name}`); }
+  else if (d.k === 'match') { if (!d.over) { RD.on = `${code}:${room.done}`; rankSave(); lastR = null; } tut = null; coach(); toast(''); joyR = set.joy; pause = 0; m2 = null; m = new NetMatch(d, () => link ? link.now() : Date.now()); aimAt = joy = hitId = sent = aimId = drag = sw = null; armed = wasNear = false; hold = 0; tags = []; trail.length = 0; keys = {}; T = { mv: 0, aim: 0 }; drawCourt(); score(); show('game'); $('game').classList.add('play'); rest(); const mate = S.ps[m.who[1 - m.pilot.id]]; say(`Ти + ${mate.name}`); }
   else if (d.k === 's' && m) { const o = m.other && m.other.join(); m.snap(d); if (m.other && m.other.join() !== o) score(); if (d.over && m.phase !== 'over') { m.phase = 'over'; if (room.n === 8) say('Чекаємо на інший корт'); } }
 }
 // сервер каже, де ми зараз: лобі, прокачка, гра чи фінал
@@ -601,16 +627,17 @@ function sync() {
   const said = keep && S.ps[ME].ready, mineLv = keep ? S.ps[ME].lv : null, free = keep ? S.free : d.free;
   S = { duo: !!d.duo, to: d.to, court: d.court, title: d.title, n: d.n, pts: d.pts, skill: d.skill, gift: d.gift, gain: d.gain, round: d.round, phase: d.phase, free, floor: d.floor, ps: d.ps.map((p) => ({ ...p, lv: { ...p.lv } })) }; if (mineLv) S.ps[ME].lv = mineLv; if (said) S.ps[ME].ready = true; S.until = performance.now() + d.left;
   if (d.res) { const c = d.res.find((x) => x.c.flat().includes(ME)), a = c.c[0].includes(ME), nm = (t) => t.map((i) => S.ps[i].name).join(' + '), o = d.res.find((x) => x !== c); S.res = { s: a ? c.s : [c.s[1], c.s[0]], o: o ? `Інший корт: ${nm(o.c[0])} ${o.s[0]} : ${o.s[1]} ${nm(o.c[1])}` : '' }; }
+  if (d.res && RD.on === `${code}:${d.done - 1}`) { const c = d.res.find((x) => x.c.flat().includes(ME)); if (c) { const a = c.c[0].includes(ME) ? 0 : 1, rt = (i) => d.ps[i].rt; rated(rt(c.c[a].find((i) => i !== ME)), c.c[1 - a].map(rt), c.s[a], c.s[1 - a]); } }
   if (d.phase === 'lobby') { m = null; seenRes = 0; return d.duo ? duoRoom() : lounge(); }
   if (d.phase === 'play') return; if (m && d.res) { const c = d.res.find((x) => x.c.flat().includes(ME)), a = c && c.c[0].includes(ME) ? 0 : 1; if (c) { const won = c.s[a] > c.s[1 - a]; Sound.end(won); } } m = null; if (d.duo && d.phase === 'final') return duoEnd();
   if (d.phase === 'final' || (d.round > 0 && seenRes < d.round)) return table(); build();
 }
 function lounge() {
   const d = room, boss = host(), n = Math.max(d.n, d.ps.length);
-  $('rSeats').innerHTML = [...Array(n)].map((_, i) => { const p = d.ps[i]; return p ? `<div class="seat ${p.id === d.me ? 'you' : p.on ? '' : 'off'}">${face(i, p.id === d.me ? '#fff' : '#eef1f0')}${esc(p.name)}<small>${!p.on ? 'не в мережі' : p.id === d.host ? 'господар' : 'у лобі'}</small></div>` : `<div class="seat" style="opacity:.55"><div style="height:58px;display:grid;place-items:center;font-size:26px">+</div>Вільно<small>буде бот</small></div>`; }).join('');
+  $('rSeats').innerHTML = [...Array(n)].map((_, i) => { const p = d.ps[i]; return p ? `<div class="seat ${p.id === d.me ? 'you' : p.on ? '' : 'off'}">${face(i, p.id === d.me ? '#fff' : '#eef1f0')}${bdg(p.rk)} ${esc(p.name)}<small>${!p.on ? 'не в мережі' : p.id === d.host ? 'господар' : 'у лобі'}</small></div>` : `<div class="seat" style="opacity:.55"><div style="height:58px;display:grid;place-items:center;font-size:26px">+</div>Вільно<small>буде бот</small></div>`; }).join('');
   $('link').textContent = url().replace(/^https?:\/\//, ''); $('hostSet').hidden = !boss; $('hostSet').style.display = boss ? 'grid' : 'none';
-  if (boss) for (const k of CUP) { $('q-' + k).innerHTML = OPT[k].map(([v, t], i) => `<button id="q${k}-${i}" aria-pressed="${d[k] === v}" ${k === 'n' && v < d.ps.length ? 'disabled' : ''}>${t}</button>`).join(''); [...$('q-' + k).children].forEach((b, i) => (b.onclick = () => link.send({ k: 'set', [k]: OPT[k][i][0] }))); }
-  const on = d.ps.filter((p) => p.on).length; $('rInfo').textContent = boss ? (on > 1 ? `Живих гравців: ${on}` : 'Поки ти сам. Можна почати й з ботами.') : `Місць: ${d.n}, очок у раунді: ${d.pts}. Прокачка: ${points(d.gift)} на старті, ${d.gain ? `+${d.gain} після раунду` : "після раунду нічого"}. Почне ${d.ps[d.host] ? d.ps[d.host].name : 'господар'}.`;
+  if (boss) for (const k of ['gift', 'gain']) slide('q-' + k, k, d[k], null, (v) => { set[k] = v; if (link) link.send({ k: 'set', [k]: v }); }); if (boss) for (const k of ['n', 'pts', 'skill']) { $('q-' + k).innerHTML = OPT[k].map(([v, t], i) => `<button id="q${k}-${i}" aria-pressed="${d[k] === v}" ${k === 'n' && v < d.ps.length ? 'disabled' : ''}>${t}</button>`).join(''); [...$('q-' + k).children].forEach((b, i) => (b.onclick = () => link.send({ k: 'set', [k]: OPT[k][i][0] }))); }
+  const on = d.ps.filter((p) => p.on).length; $('rInfo').textContent = boss ? (on > 1 ? `Живих гравців: ${on}` : 'Поки ти сам. Можна почати й з ботами.') : `Місць: ${d.n}, очок у раунді: ${d.pts}. Прокачка: ${points(d.gift)} на старті, ${d.gain ? `+${d.gain} після раунду` : "після раунду нічого"}. Боти: ${U.SKILL[d.skill].name.toLowerCase()}. Почне ${d.ps[d.host] ? d.ps[d.host].name : 'господар'}.`;
   if (boss) { pickLabel($('qPick'), d.court); if (document.activeElement !== $('qTitle')) $('qTitle').value = d.title; } $('room').querySelector('h1').textContent = d.title || 'Лобі друзів'; if (!boss) $('rInfo').textContent += ` Корт: ${Courts.name(d.court).toLowerCase()}.`;
   $('rStart').hidden = !boss; if (pk && pk.back === 'room') return; if ($('room').hidden) show('room');
 }
@@ -624,13 +651,13 @@ const named = (id) => { if (set.name) return true; toast('Напиши ім’я
 $('toBuild').onclick = () => { if ((doorGo || pal) && !named('name')) return; const g = doorGo; doorGo = null; g ? g() : pal ? make() : solo(); };
 $('lBack').onclick = () => (doorGo ? home() : modes()); $('create').onclick = () => { afterTut = 'create'; if (!mem.get('padel-tut')) return tutorShow(false, true); modes(false); };
 // ---------- матч 2×2: місця на корті ----------
-const DUO = { to: OPT.to, gift: OPT.dg, skill: OPT.skill };
-const gives = (n) => (n ? n === 15 ? 'прокачка вся' : `прокачка: по ${n} очок` : 'без прокачки'), duoText = (d) => `До ${d.to} очок, ${gives(d.gift)}` + `<br>Боти ${U.SKILL[d.skill].name.toLowerCase()}, корт: ${d.court ? Courts.name(d.court).toLowerCase() : 'щоразу інший'}`;
+const DUO = { to: OPT.to, skill: OPT.skill };
+const gives = (n) => (n ? n === 15 ? 'прокачка вся' : `прокачка: ${points(n)}` : 'без прокачки'), duoText = (d) => `До ${d.to} очок, ${gives(d.gift)}` + `<br>Боти: ${U.SKILL[d.skill].name.toLowerCase()}, корт: ${d.court ? Courts.name(d.court).toLowerCase() : 'щоразу інший'}`;
 let pend = null; // налаштування, вибрані до створення: шлемо їх, щойно лобі відкрилось
 function modes(p) {
   if (typeof p === 'boolean') pal = p; doorGo = null; const duo = mode === 'duo'; for (const [b, k] of [['mDuo', 'duo'], ['mCup', 'cup']]) $(b).setAttribute('aria-pressed', mode === k);
   $('mT').textContent = pal ? 'Грати з друзями' : 'Гра з ботами'; $('mTx').textContent = pal ? 'Один матч. Кожен сам обирає, з ким грати й проти кого. Порожні місця займуть боти.' : 'Один матч: ти з ботом у парі проти двох ботів.'; $('mGo').textContent = goText(); $('mName').placeholder = pal ? 'Як тебе звати' : 'Ти';
-  $('mSum').textContent = duo ? `До ${set.to} очок, ${gives(set.dg)}` : `${set.n} гравців, до ${set.pts} очок у раунді, прокачка: ${set.gift === 15 ? 'вся' : points(set.gift)} на старті${set.gain ? `, +${set.gain} після раунду` : ''}`.replace('4 гравців', '4 гравці').replace(/до (\d+ очок у раунді)/, '$1');
+  $('mSum').textContent = (duo ? `До ${set.to} очок, ${gives(set.dg)}` : `${set.n} гравців, до ${set.pts} очок у раунді, прокачка: ${set.gift === 15 ? 'вся' : points(set.gift)} на старті${set.gain ? `, +${set.gain} після раунду` : ''}`.replace('4 гравців', '4 гравці').replace(/до (\d+ очок у раунді)/, '$1')) + `, боти: ${U.SKILL[set.skill].name.toLowerCase()}`;
   if (document.activeElement !== $('mName')) $('mName').value = set.name; if ($('mode').hidden) show('mode');
 }
 const make = () => { pend = mode === 'duo' ? { to: set.to, gift: set.dg, skill: set.skill, court: set.court } : { n: set.n, pts: set.pts, gift: set.gift, gain: set.gain, skill: set.skill, court: set.court, title: cupTitle }; create(mode === 'duo'); };
@@ -641,10 +668,10 @@ function duoRoom() {
   const d = room, boss = host(), me = d.ps[d.me], on = d.ps.filter((p) => p.on), bots = 4 - on.length, lost = on.filter((p) => p.seat < 0 && p !== me).map((p) => p.name), boss1 = d.ps[d.host] ? d.ps[d.host].name : 'господар';
   $('dN').textContent = `${on.length} з 4`; $('dCt').style.setProperty('--c', d.court ? Courts.look(d.court).seen : '#2d6ebb');
   for (let i = 0; i < 4; i++) { const b = $('sp' + i), p = d.ps.find((q) => q.seat === i), mine = p === me, t = i < 2; b.className = `sp ${t ? 't1' : ''} ${p ? 'on' : ''} ${mine ? 'me' : ''} ${p && !p.on ? 'off' : ''}`; b.disabled = !!p && p.on; b.setAttribute('aria-label', p ? `${mine ? 'Ти' : p.name}, команда ${t ? 1 : 2}` : `Стати на вільне місце, команда ${t ? 1 : 2}`);
-    b.innerHTML = `<i>${p ? face(p.id) : '<svg viewBox="0 0 78 78" aria-hidden="true"><path d="M39 26V52M26 39H52" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg>'}</i><u>${p ? mine ? 'Ти' : p.on ? esc(p.name) : 'Не в мережі' : 'Стати сюди'}</u>`; }
+    b.innerHTML = `<i>${p ? face(p.id) : '<svg viewBox="0 0 78 78" aria-hidden="true"><path d="M39 26V52M26 39H52" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg>'}</i><u>${p && p.on ? bdg(p.rk) + ' ' : ''}${p ? mine ? 'Ти' : p.on ? esc(p.name) : 'Не в мережі' : 'Стати сюди'}</u>`; }
   $('dHint').textContent = me.seat < 0 ? `${boss1} кличе тебе грати. Обери вільне місце: разом чи проти.` : lost.length ? `Ще обирають місце: ${lost.join(', ')}` : bots ? 'Порожні місця займуть боти. Натисни інший плюсик, щоб пересісти.' : 'Усі місця зайняті. Можна починати!';
   $('dLink').textContent = url().replace(/^https?:\/\//, ''); $('dSet').hidden = !boss; $('dInfo').hidden = boss; $('dSum').innerHTML = $('dInfo').innerHTML = duoText(d);
-  if (boss) { pickLabel($('dPick'), d.court); if (!d.court) $('dPick').querySelector('span').textContent = 'Щоразу інший'; for (const k in DUO) { $('d-' + k).innerHTML = DUO[k].map(([v, t]) => `<button aria-pressed="${d[k] === v}">${t}</button>`).join(''); [...$('d-' + k).children].forEach((b, i) => (b.onclick = () => { const v = DUO[k][i][0]; set[k === 'gift' ? 'dg' : k] = v; mem.put('padel-cup-set', set); if (link) link.send({ k: 'set', [k]: v }); })); } }
+  if (boss) { slide('d-gift', 'dg', d.gift, null, (v) => { set.dg = v; mem.put('padel-cup-set', set); if (link) link.send({ k: 'set', gift: v }); }); pickLabel($('dPick'), d.court); if (!d.court) $('dPick').querySelector('span').textContent = 'Щоразу інший'; for (const k in DUO) { $('d-' + k).innerHTML = DUO[k].map(([v, t]) => `<button aria-pressed="${d[k] === v}">${t}</button>`).join(''); [...$('d-' + k).children].forEach((b, i) => (b.onclick = () => { const v = DUO[k][i][0]; set[k] = v; mem.put('padel-cup-set', set); if (link) link.send({ k: 'set', [k]: v }); })); } }
   $('dGo').disabled = !boss; $('dGo').textContent = boss ? bots ? `Почати з ботами: ${bots}` : 'Почати матч' : me.seat < 0 ? 'Обери місце на корті' : `Чекаємо, поки почне ${boss1}`;
   if (pk && pk.back === 'duo') return; if ($('duo').hidden) show('duo');
 }
@@ -655,7 +682,7 @@ function duoEnd() {
   const c = link ? room.res[0] : S.res, a = c.c[0].includes(ME) ? 0 : 1, [x, y] = S.res.s, boss = !link || host();
   $('fT').textContent = x > y ? 'Ви виграли матч!' : 'Матч програно'; $('fS').textContent = `${x} : ${y}`;
   $('fW').innerHTML = [a, 1 - a].map((t) => `<div>${c.c[t].map((i) => face(i)).join('')}<p>${c.c[t].map((i) => (i === ME ? 'Ти' : esc(S.ps[i].name) + (S.ps[i].bot ? ' (бот)' : ''))).join('<br>')}</p></div>`).join('');
-  $('fMore').disabled = !boss; $('fMore').textContent = boss ? 'Реванш' : `Реванш може почати ${room.ps[room.host] ? room.ps[room.host].name : 'господар'}`; $('fSeat').hidden = !boss; $('fSeat').textContent = link ? 'Змінити місця або прокачку' : 'Змінити налаштування'; if ($('dEnd').hidden) show('dEnd');
+  rankLine('fR'); $('fMore').disabled = !boss; $('fMore').textContent = boss ? 'Реванш' : `Реванш може почати ${room.ps[room.host] ? room.ps[room.host].name : 'господар'}`; $('fSeat').hidden = !boss; $('fSeat').textContent = link ? 'Змінити місця або прокачку' : 'Змінити налаштування'; if ($('dEnd').hidden) show('dEnd');
 }
 $('fMore').onclick = () => (link ? link.send({ k: 'more' }) : begin()); $('fSeat').onclick = () => { if (link) return link.send({ k: 'again' }); pal = false; mode = 'duo'; lobby(); show('lobby'); };
 // ---------- кампанія: дані й правила в camp.js ----------

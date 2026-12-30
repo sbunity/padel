@@ -4,7 +4,7 @@ function run(n, people, drop, gift = 4, gain = 1) {
   let t = 1e6; const box = new Map(), last = {}, count = {}; const room = new Room({ now: () => t, send: (c, m) => { count[m.k] = (count[m.k] || 0) + 1; c.on(m); } }); room.create();
   const cl = [...Array(people)].map((_, i) => ({ token: 'token-' + i + '-xxxxxxxxxx', on(m) { if (m.k === 'room') this.room = m; if (m.k === 'match') { this.m = m; this.pos = [...m.pos[m.me]]; this.go(m.ev); } if (m.k === 's') { (m.ev || []).forEach((e) => this.go(e)); } }, go(e) { if (!e) return; if (e.e === 'next') this.tg = e.tx[this.m.me]; if (e.e === 'hit') { this.armed = 0; if (e.o === this.m.me && e.g) { this.tg = e.g; this.hot = t + 300; hits.mine++; } else this.hot = 0; if (e.i === this.m.me) hits.made++; } } }));
   const hits = { mine: 0, made: 0 }; cl.forEach((c, i) => { const e = room.join(c.token, 'Г' + i, c, i % 2); if (e) throw e; });
-  room.on(cl[0].token, { k: 'set', n, pts: 8, skill: 1, gift, gain }); room.on(cl[0].token, { k: 'start' }); let steps = 0, off = false;
+  room.on(cl[0].token, { k: 'set', n, pts: 8, skill: 1, gift, gain, skill: 5 }); room.on(cl[0].token, { k: 'start' }); let steps = 0, off = false;
   while (room.d.phase !== 'final' && steps++ < 4e6) {
     t += 33;
     if (room.d.phase === 'build') cl.forEach((c, i) => { const r = c.room; if (!room.conn.has(c.token) || r.ps[r.me].ready) return; const lv = { ...r.floor }; for (let k = 0; k < r.free; k++) { const q = ['pow', 'acc', 'spd'][(k + i) % 3]; lv[q]++; } room.on(c.token, { k: 'lv', lv: { ...lv, pow: lv.pow + 9 } }); room.on(c.token, { k: 'lv', lv }); room.on(c.token, { k: 'ready' }); });

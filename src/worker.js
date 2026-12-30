@@ -35,7 +35,7 @@ export class Lobby extends DurableObject {
       const t = Date.now(); budget = Math.min(90, budget + (t - stamp) * 0.05); stamp = t; if (--budget < 0 || typeof e.data !== 'string' || e.data.length > 400) return; // не більше ~50 повідомлень на секунду
       let m; try { m = JSON.parse(e.data); } catch { return; } if (!m || typeof m !== 'object') return;
       if (m.k === 'ping') return ws.send(JSON.stringify({ k: 'pong', t: m.t, s: t }));
-      if (m.k === 'join' && !token) { if (!/^[\w-]{16,40}$/.test(m.token || '')) return; const err = this.room.join(m.token, m.name, ws, m.side); if (err) { ws.send(JSON.stringify({ k: 'no', t: err })); return ws.close(1000); } token = m.token; return this.loop(); }
+      if (m.k === 'join' && !token) { if (!/^[\w-]{16,40}$/.test(m.token || '')) return; const err = this.room.join(m.token, m.name, ws, m.side, m.rt, m.rk); if (err) { ws.send(JSON.stringify({ k: 'no', t: err })); return ws.close(1000); } token = m.token; return this.loop(); }
       if (!token) return; if (m.k === 'quit') { this.room.leave(token, ws, true); return ws.close(1000); }
       this.room.on(token, m);
     });

@@ -3,6 +3,7 @@ const { Cup: U } = require('../public/cup.js');
 const { Arena } = require('./arena.js'), { Courts } = require('../public/court.js');
 const BOTS = ['Оля', 'Макс', 'Ігор', 'Катя', 'Діма', 'Лєна', 'Юра', 'Соня', 'Роман'];
 const PACE = 0.8, BUILD = 60000, INTRO = 2500, r2 = (v) => Math.round(v * 100) / 100;
+const int = (v, a, b) => Number.isInteger(v) && v >= a && v <= b;
 const clean = (s) => String(s || '').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f<>{}&"'`]/g, '').replace(/\s+/g, ' ').trim().slice(0, 10) || 'Гравець';
 const cleanTitle = (s) => String(s || '').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f<>{}&"`]/g, '').replace(/\s+/g, ' ').trim().slice(0, 24);
 
@@ -16,7 +17,7 @@ class Room {
   online(p) { return !p.bot && this.conn.has(p.token); }
   host() { const p = this.d.ps.find((q) => this.online(q)); return p ? p.id : -1; }
 
-  join(token, name, c, side) {
+  join(token, name, c, side, rt, rk) {
     const d = this.d; let p = d.ps.find((q) => q.token === token); name = clean(name);
     if (!p) {
       if (d.phase === 'final' && !d.duo) return 'Турнір уже закінчився. Створіть нове лобі.';
@@ -24,9 +25,10 @@ class Room {
       else { p = d.ps.find((q) => q.bot); if (!p) return 'Усі місця зайняті живими гравцями'; p.ready = d.phase !== 'build'; } // турнір іде: новий гравець сідає замість бота
       p.token = token; p.bot = false; p.name = this.unique(name, p);
     } else if (d.phase === 'lobby') p.name = this.unique(name, p);
-    p.side = side ? 1 : 0; const old = this.conn.get(token); if (old && old !== c) this.send(old, { k: 'bye', t: 'Гру відкрито на іншому пристрої чи вкладці' });
+    p.side = side ? 1 : 0; this.rate(p, rt, rk); const old = this.conn.get(token); if (old && old !== c) this.send(old, { k: 'bye', t: 'Гру відкрито на іншому пристрої чи вкладці' });
     this.conn.set(token, c); this.touch(); this.seatHuman(p, true); this.state(); this.sendMatch(p); this.save(d); return null;
   }
+  rate(p, rt, rk) { p.rt = int(rt, 0, 5000) ? rt : 300; p.rk = int(rk, 0, 6) ? rk : 0; } // рейтинг рахує телефон, сервер лише показує його іншим
   unique(name, me) { let n = name, i = 2; while (this.d.ps.some((q) => q !== me && q.name === n)) n = name.slice(0, 8) + ' ' + i++; return n; }
   leave(token, c, quit) {
     if (this.conn.get(token) !== c) return; this.conn.delete(token); const d = this.d, p = d.ps.find((q) => q.token === token); if (!p) return;
@@ -41,8 +43,9 @@ class Room {
     const d = this.d, p = d.ps.find((q) => q.token === token); if (!p) return; const boss = p.id === this.host();
     if (m.k === 'mv' || m.k === 'arm' || m.k === 'srv') { const g = this.ms.find((x) => x.who.includes(p.id)); if (!g || d.phase !== 'play') return; const i = g.who.indexOf(p.id); if (m.k === 'srv') { if (g.server === g.ps[i]) g.serveTo(+m.x, +m.y, !!m.g); } else if (m.k === 'arm') g.arm(i, +m.x, +m.y, m.l); else { const t = this.now(); g.move(i, +m.x, +m.y, (t - (p.mt || t - 70)) / 1000); p.mt = t; } return; }
     this.touch();
-    if (m.k === 'set' && boss && d.phase === 'lobby') { if (d.duo && [5, 7, 11].includes(m.to)) d.to = m.to; if (!d.duo && [4, 8].includes(m.n) && m.n >= d.ps.length) d.n = m.n; if ([8, 12, 16].includes(m.pts)) d.pts = m.pts; if ([0, 1, 2].includes(m.skill)) d.skill = m.skill; if (U.GIFT.includes(m.gift)) d.gift = m.gift; if (U.GAIN.includes(m.gain)) d.gain = m.gain; if (m.court === '' || Courts.valid(m.court)) d.court = m.court; if (typeof m.title === 'string') d.title = cleanTitle(m.title); }
+    if (m.k === 'set' && boss && d.phase === 'lobby') { if (d.duo && [5, 7, 11].includes(m.to)) d.to = m.to; if (!d.duo && [4, 8].includes(m.n) && m.n >= d.ps.length) d.n = m.n; if ([8, 12, 16].includes(m.pts)) d.pts = m.pts; if (int(m.skill, 0, U.SKILL.length - 1)) d.skill = m.skill; if (int(m.gift, 0, U.GIFT)) d.gift = m.gift; if (int(m.gain, 0, U.GAIN)) d.gain = m.gain; if (m.court === '' || Courts.valid(m.court)) d.court = m.court; if (typeof m.title === 'string') d.title = cleanTitle(m.title); }
     else if (m.k === 'seat' && d.duo && d.phase === 'lobby') { if (![0, 1, 2, 3].includes(m.i)) return; const o = d.ps.find((q) => q.seat === m.i); if (!o || !this.online(o)) { if (o) o.seat = -1; p.seat = m.i; } }
+    else if (m.k === 'rt') this.rate(p, m.rt, m.rk);
     else if (m.k === 'more' && d.duo && boss && d.phase === 'final') { d.round = 0; d.res = null; this.begin(); } // реванш: ті самі місця й прокачка
     else if (m.k === 'start' && boss && d.phase === 'lobby') this.start();
     else if (m.k === 'lv' && d.phase === 'build' && !p.ready && p.gift && m.lv) { // перевіряємо, що очок рівно стільки, скільки дали
@@ -90,13 +93,13 @@ class Room {
     if (this.ms.every((m) => m.phase === 'over')) this.finish();
   }
   finish() {
-    const d = this.d; d.res = this.ms.map((m) => ({ c: m.c, s: [...m.score] })); for (const r of d.res) U.settle(d.ps, r.c, r.s); this.ms = []; d.round++;
+    const d = this.d; d.res = this.ms.map((m) => ({ c: m.c, s: [...m.score] })); for (const r of d.res) U.settle(d.ps, r.c, r.s); this.ms = []; d.round++; d.done = (d.done || 0) + 1;
     if (d.duo || d.round >= U.rounds(d.n)) d.phase = 'final'; else this.build(d.gain); this.touch(); this.state(); this.save(d);
   }
   state() {
     const d = this.d; if (!d) return; const host = this.host(), left = Math.max(0, d.until - this.now());
-    const ps = d.ps.map((p) => ({ id: p.id, name: p.name, bot: !!p.bot, on: this.online(p), pts: p.pts, wins: p.wins, ready: p.ready, lv: p.lv, seat: p.seat ?? -1 }));
-    for (const p of d.ps) if (this.online(p)) this.send(this.conn.get(p.token), { k: 'room', duo: d.duo ? 1 : 0, to: d.to, n: d.n, pts: d.pts, skill: d.skill, gift: d.gift, gain: d.gain, court: d.court || '', title: d.title || '', phase: d.phase, round: d.round, res: d.res, left, host, me: p.id, free: p.free || 0, floor: p.floor || p.lv, ps });
+    const ps = d.ps.map((p) => ({ id: p.id, name: p.name, bot: !!p.bot, on: this.online(p), pts: p.pts, wins: p.wins, ready: p.ready, lv: p.lv, seat: p.seat ?? -1, rt: p.bot ? U.SKILL[d.skill].elo : p.rt ?? 300, rk: p.bot ? d.skill + 1 : p.rk || 0 }));
+    for (const p of d.ps) if (this.online(p)) this.send(this.conn.get(p.token), { k: 'room', done: d.done || 0, duo: d.duo ? 1 : 0, to: d.to, n: d.n, pts: d.pts, skill: d.skill, gift: d.gift, gain: d.gain, court: d.court || '', title: d.title || '', phase: d.phase, round: d.round, res: d.res, left, host, me: p.id, free: p.free || 0, floor: p.floor || p.lv, ps });
   }
 }
 module.exports = { Room, clean };

@@ -1,0 +1,5 @@
+// Рейтинг: хто на якому ранзі зупиняється. Запуск: node test/rank.js
+const { Rank: K } = require('../public/rank.js'), A = require('assert');
+const elo = [100, 300, 500, 700, 900, 1100];
+for (const real of [0, 1, 2, 3, 4, 5]) { let top = [0, 0, 0, 0, 0, 0, 0]; for (let g = 0; g < 200; g++) { const d = K.fresh(); for (let i = 0; i < 150; i++) { const b = Math.max(0, K.of(d.r) - 1), p = 1 / (1 + 10 ** ((elo[b] - elo[real]) / 400)); K.apply(d, elo[b], [elo[b], elo[b]], Math.random() < p ? 1 : 0); } top[K.tier(d)]++; } const hit = top[real + 1] + (top[real] || 0) + (top[real + 2] || 0); console.log(`сила «${K.NAMES[real + 1]}»: після 150 матчів ${top.map((n, i) => n && K.NAMES[i] + ' ' + n / 2 + '%').filter(Boolean).join(', ')}`); A(hit > 180); }
+{ const d = K.fresh(); for (let i = 0; i < 4; i++) K.apply(d, 300, [300, 300], 1); A.equal(K.tier(d), 0); const x = K.apply(d, 300, [300, 300], 1); A(x.now > 0 && x.was === 0); d.r = 1000; const e = K.apply(d, 100, [100, 100], 1); A(e.d === 1); d.r = 3; K.apply(d, 300, [300, 300], 0); A(d.r >= 0); console.log('відбір, слабкі суперники, нуль: гаразд'); }

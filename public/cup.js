@@ -8,13 +8,20 @@
   };
   const MAX = 6, START = 4, base = () => ({ pow: 1, acc: 1, spd: 1 });
   // налаштування турніру: скільки очок розкидати на старті (15 = усе на максимум) і скільки додавати після раунду
-  const GIFT = [0, 4, 5, 10, 15], GAIN = [0, 1, 2, 3, 5];
+  const GIFT = 15, GAIN = 5; // найбільше, що можна вибрати
   const KEYS = Object.keys(STAT), val = (k, l) => STAT[k].v[l - 1];
   // гравець-людина: точні правила двох кіл
   const human = (l) => ({ speed: 3.75 + 0.13 * (l.spd - 1), react: 0.2, reach: val('spd', l.spd), acc: val('acc', l.acc) / 0.55, pow: val('pow', l.pow), hv: Math.max(0, val('pow', l.pow) - 1) });
   // бот має ті самі рівні, але грає через власні рішення: складність змінює реакцію й помилки у виборі
-  const SKILL = [{ name: 'Легкі', react: 0.5, noise: 1.6, sp: 0 }, { name: 'Середні', react: 0.42, noise: 1.2, sp: 0.15 }, { name: 'Сильні', react: 0.32, noise: 0.8, sp: 0.3 }];
-  const bot = (l, sk) => ({ speed: 2.95 + 0.08 * (l.spd - 1) + SKILL[sk].sp, react: SKILL[sk].react, reach: 0.92 + 0.045 * (l.spd - 1), acc: [1.4, 1.2, 1.02, 0.88, 0.76, 0.66][l.acc - 1], pow: 0.86 + 0.06 * (l.pow - 1), hv: 0.1 * (l.pow - 1), noise: SKILL[sk].noise });
+  // ранги, спільні для ботів і гравців. sp: додаток до швидкості, k: множник розкиду, rk: ширше дістає, pw: сильніший удар, trick: частка хитрих ударів, elo: сила для рейтингу
+  const SKILL = [
+    { name: 'Бронза', react: 0.5, noise: 1.6, sp: 0, k: 1, rk: 0, pw: 0, elo: 100 },
+    { name: 'Срібло', react: 0.4, noise: 1.2, sp: 0.2, k: 0.97, rk: 0, pw: 0, elo: 300 },
+    { name: 'Золото', react: 0.32, noise: 0.85, sp: 0.34, k: 0.93, rk: 0.01, pw: 0.01, elo: 500 },
+    { name: 'Платина', react: 0.27, noise: 0.68, sp: 0.45, k: 0.87, rk: 0.025, pw: 0.03, elo: 700, trick: { back: 0.05 } },
+    { name: 'Діамант', react: 0.225, noise: 0.53, sp: 0.56, k: 0.81, rk: 0.04, pw: 0.05, elo: 900, trick: { back: 0.08 } },
+    { name: 'Майстер', react: 0.18, noise: 0.4, sp: 0.7, k: 0.74, rk: 0.06, pw: 0.075, elo: 1100, trick: { back: 0.1 } }];
+  const bot = (l, sk) => { const s = SKILL[sk]; return { speed: 2.95 + 0.08 * (l.spd - 1) + s.sp, react: s.react, reach: 0.92 + 0.045 * (l.spd - 1) + s.rk, acc: [1.4, 1.2, 1.02, 0.88, 0.76, 0.66][l.acc - 1] * s.k, pow: 0.86 + 0.06 * (l.pow - 1) + s.pw, hv: 0.1 * (l.pow - 1) + s.pw, noise: s.noise, trick: s.trick }; };
   // дати n очок: вертає, скільки лишилось розкидати. Якщо вистачає на все, піднімає все саме
   const space = (lv) => KEYS.reduce((a, k) => a + MAX - lv[k], 0);
   function give(lv, n) { if (n < space(lv)) return n; KEYS.forEach((k) => (lv[k] = MAX)); return 0; }
