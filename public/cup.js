@@ -18,6 +18,9 @@
   // дати n очок: вертає, скільки лишилось розкидати. Якщо вистачає на все, піднімає все саме
   const space = (lv) => KEYS.reduce((a, k) => a + MAX - lv[k], 0);
   function give(lv, n) { if (n < space(lv)) return n; KEYS.forEach((k) => (lv[k] = MAX)); return 0; }
+  // суперник із кампанії: вміння q плавно від 0 (новачок) до 1 (профі)
+  const mixd = (a, b, q) => a + (b - a) * q;
+  const foe = (l, q, trick) => ({ ...bot(l, 0), speed: 2.8 + 0.08 * (l.spd - 1) + 0.45 * q, react: Math.max(0.12, mixd(0.6, 0.22, q)), noise: Math.max(0.4, mixd(1.8, 0.7, q)), trick });
   // бот розкидає очки за своїм характером
   function botSpend(p, n, rnd) { for (; n > 0; n--) { const ks = KEYS.filter((k) => p.lv[k] < MAX); if (!ks.length) return; const w = ks.map((k) => (k === p.like ? 2.2 : 1)); let t = rnd() * w.reduce((a, b) => a + b, 0), i = 0; while (i < ks.length - 1 && (t -= w[i]) > 0) i++; p.lv[ks[i]]++; } }
   // Американо: з кожним у парі рівно раз
@@ -28,5 +31,5 @@
   }
   const settle = (ps, c, s) => c.forEach((t, i) => t.forEach((id) => { ps[id].pts += s[i]; if (s[i] > s[1 - i]) ps[id].wins++; }));
   const table = (ps) => [...ps].sort((a, b) => b.pts - a.pts || b.wins - a.wins || a.id - b.id);
-  root.Cup = { STAT, KEYS, MAX, START, GIFT, GAIN, space, give, SKILL, base, val, human, bot, botSpend, rounds, schedule, settle, table };
+  root.Cup = { STAT, KEYS, MAX, START, GIFT, GAIN, space, give, SKILL, base, val, human, bot, foe, botSpend, rounds, schedule, settle, table };
 })(typeof window === 'undefined' ? module.exports : window);

@@ -170,7 +170,10 @@
     left() { return this.plan && this.phase === 'fly' ? this.plan.t - this.t : Infinity; }
     contact() { const pl = this.plan, q = pl.q ?? Math.max(0.3, quality(pl) * (1 - this.heavy * 0.7)); /* сильний удар важче прийняти */ return { p: pl.p, from: { x: pl.pos.x, y: pl.pos.y, z: pl.pos.z }, q, r: spread(pl.p, q) }; }
     strike() {
-      const c = this.contact(), p = c.p, f = this.fx[p.team], foes = this.team(1 - p.team), rnd = this.rnd; let { q, r } = c; const back = this.aimed && this.aimed.back, viaGlass = back && depth(p) > BACK; if (viaGlass) r *= 1.35; else if (back) r *= 1.2; if (this.human(p) && this.tr && this.tr.cut && at(this.tr, this.t).b) r *= 1.3; // зрізаний м'яч важче повернути точно
+      const c = this.contact(), p = c.p, f = this.fx[p.team], foes = this.team(1 - p.team), rnd = this.rnd; let { q, r } = c;
+      // улюблений удар суперника з кампанії
+      if (p.trick && !this.aimed && !this.human(p) && q > 0.45) { const u = rnd(), k = p.trick, t = aim(p, c.from, q, foes, rnd, p.noise); if (u < (k.back || 0)) this.aimed = { ...t, back: true }; else if (u < (k.back || 0) + (k.lob || 0)) this.aimed = { x: t.x, y: side(1 - p.team, 7.6), lob: true }; }
+      const back = this.aimed && this.aimed.back, viaGlass = back && depth(p) > BACK; if (viaGlass) r *= 1.35; else if (back) r *= 1.2; if (this.human(p) && this.tr && this.tr.cut && at(this.tr, this.t).b) r *= 1.3; // зрізаний м'яч важче повернути точно
       const high = !!this.aimed && !back && depth(p) < 5 && over(c.from.z, depth(p)); if (high) this.aimed = { ...this.aimed, y: side(1 - p.team, Math.min(8, Math.abs(this.aimed.y - N))) }; // біля сітки м'яч над головою завжди забиваємо, хоч би як далеко цілились
       if (f.sniper) { q = 1; r = 0.12; } 
       if (back) this.aimed = { ...this.aimed, y: side(1 - p.team, viaGlass ? clamp(Math.abs(this.aimed.y - N), 5, 8) : SLICE) };
