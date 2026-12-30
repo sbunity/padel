@@ -1,9 +1,9 @@
 // Кампанія: дані без помилок, складність росте плавно. Повна таблиця: node test/camp.js 200
 const { Camp: K } = require('../public/camp.js'), { Cup: U } = require('../public/cup.js'), { Court: C } = require('../public/engine.js'), { Courts } = require('../public/court.js'); let bad = 0; const N = +process.argv[2] || 0, err = (...a) => { bad++; console.log('ПОМИЛКА', ...a); };
 for (const c of K.CLUBS) if (!Courts.valid(c.court)) err('корт', c.name);
-for (const g of K.GAMES) { const s = new Set([...g.a, g.b, 0]); if (s.size !== 4 || [...s].some((i) => i > 7)) err('персонажі', g.t); if (g.task.s === 'slice' && g.i < 5) err('слайс ще закритий', g.t); if (/undefined/.test(K.text(g.task))) err('текст', g.t); }
+for (const g of K.GAMES) { const s = new Set([...g.a, g.b, 0]); if (s.size !== 4 || [...s].some((i) => i > 7)) err('персонажі', g.t); if (/undefined/.test(K.text(g.task))) err('текст', g.t); }
 const d = K.fresh(); for (const g of K.GAMES) { if (K.next(d) !== g.i || !K.open(d, g.i)) err('порядок', g.i, K.next(d)); if (K.free(d) !== Math.max(0, g.i ? 1 : 0)) err('очки', g.i, K.free(d)); if (K.free(d)) d.lv[['spd', 'acc', 'pow'][g.i % 3]]++; d.stars[g.i] = 3; } if (K.next(d) !== null || K.free(d) !== 1) err('кінець');
-const poor = K.fresh(); for (let i = 0; i < 5; i++) poor.stars[i] = 1; if (K.clubOpen(poor, 1) || !K.has(poor, 'slice') || K.has(K.fresh(), 'slice')) err('ворота');
+const poor = K.fresh(); for (let i = 0; i < 5; i++) poor.stars[i] = 1; if (K.clubOpen(poor, 1)) err('ворота');
 // «людина»: середній гравець, що іноді запізнюється
 function play(g, lv) {
   const me = 1, st = [K.lv(g.m), null, K.lv(g.l), K.lv(g.l)], m = new C.Match({ to: g.to, tie: !!g.boss, each: st.map((l, i) => (l ? U.foe(l, i ? g.q : g.q + 0.05, i ? g.trick : null) : {})), pilot: me, pilotStats: U.human(lv) }), p = m.pilot, q = K.meter(g.task); let k = 0;

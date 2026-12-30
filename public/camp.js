@@ -8,9 +8,9 @@
       { t: 'Удар згори', a: [7, 6], b: 2, q: 0.14, l: [1, 1, 2], m: [1, 2, 1], to: 5, task: { k: 'hit', s: 'smash', n: 2 } },
       { t: 'Не поспішай', a: [3, 1], b: 4, q: 0.3, l: [1, 2, 2], m: [1, 1, 2], to: 5, task: { k: 'long', n: 8 } },
       { t: 'Скло допоможе', a: [2, 5], b: 7, q: 0.4, l: [2, 2, 2], m: [1, 2, 2], to: 5, task: { k: 'hit', s: 'glass', n: 2 } },
-      { t: 'Раду та Іоана', boss: 1, a: [3, 6], names: ['Раду', 'Іоана'], b: 1, q: 0.5, l: [2, 2, 2], m: [2, 2, 2], to: 7, trick: { lob: .4 }, say: 'Лобують майже щоразу. Стій ближче до центру й забивай смешем', task: { k: 'hit', s: 'smash', n: 3 }, gives: 'slice' }] },
+      { t: 'Раду та Іоана', boss: 1, a: [3, 6], names: ['Раду', 'Іоана'], b: 1, q: 0.5, l: [2, 2, 2], m: [2, 2, 2], to: 7, trick: { lob: .4 }, say: 'Лобують майже щоразу. Стій ближче до центру й забивай смешем', task: { k: 'hit', s: 'smash', n: 3 } }] },
     { id: 'sa', name: 'Strategic Arena', court: '3.2.1.1', need: 7, text: 'Суперники грають від скла й підрізають', games: [
-      { t: 'Новий удар', a: [1, 7], b: 5, q: 0.55, l: [2, 2, 3], m: [2, 2, 3], to: 5, task: { k: 'hit', s: 'slice', n: 3 } },
+      { t: 'Підрізай', a: [1, 7], b: 5, q: 0.55, l: [2, 2, 3], m: [2, 2, 3], to: 5, task: { k: 'hit', s: 'slice', n: 3 } },
       { t: 'Тримай рахунок', a: [4, 2], b: 6, q: 0.62, l: [3, 2, 3], m: [2, 3, 3], to: 5, task: { k: 'lose', n: 2 } },
       { t: 'Серія', a: [6, 3], b: 2, q: 0.7, l: [3, 3, 3], m: [3, 3, 3], to: 5, task: { k: 'row', n: 3 } },
       { t: 'Низький м’яч', a: [5, 7], b: 4, q: 0.74, l: [3, 3, 3], m: [3, 3, 3], to: 5, trick: { back: .2 }, task: { k: 'win', s: 'slice', n: 1 } },
@@ -32,7 +32,6 @@
   const clubOpen = (d, k) => !k || !!got(d, k * 5 - 1) && total(d) >= CLUBS[k].need;
   const open = (d, i) => clubOpen(d, GAMES[i].club) && (!GAMES[i].j || !!got(d, i - 1));
   const next = (d) => { const g = GAMES.find((x) => open(d, x.i) && !got(d, x.i)); return g ? g.i : null; };
-  const has = (d, s) => s !== 'slice' || !!got(d, 4); // слайс відкриває перший бос
   // лічильник матчу: події рушія -> виконання завдання
   const NAME = { lob: ['лоб', 'лоби', 'лобів', 'лобом'], smash: ['смеш', 'смеші', 'смешів', 'смешем'], slice: ['слайс', 'слайси', 'слайсів', 'слайсом'], glass: ['удар через скло', 'удари через скло', 'ударів через скло', 'ударом через скло'] };
   const text = (t) => t.k === 'hit' ? `Зроби ${t.n} ${NAME[t.s][t.n === 1 ? 0 : t.n < 5 ? 1 : 2]}` : t.k === 'win' ? `Виграй ${t.n} ${t.n === 1 ? 'очко' : 'очки'} ${NAME[t.s][3]}` : t.k === 'row' ? `Виграй ${t.n} очки поспіль` : t.k === 'lose' ? `Віддай не більше ${t.n} очок` : `Виграй розіграш на ${t.n}+ ударів`;
@@ -49,5 +48,5 @@
   const SHORT = { lob: 'Лоби', smash: 'Смеші', slice: 'Слайси', glass: 'Через скло' };
   const brief = (q) => `${q.t.k === 'hit' ? SHORT[q.t.s] : q.t.k === 'win' ? 'Очки: ' + NAME[q.t.s][3] : q.t.k === 'row' ? 'Серія' : q.t.k === 'lose' ? 'Віддано' : 'Розіграш'} ${q.t.k === 'lose' ? q.n : Math.min(q.n, q.t.n)}/${q.t.n}`;
   const award = (d, i, st) => { const was = got(d, i), now = was | st.reduce((a, v, j) => a | (v ? 1 << j : 0), 0); d.stars[i] = now; return { first: !was && !!now, more: bits(now) - bits(was) }; };
-  root.Camp = { bits, brief, award, CLUBS, GAMES, lv, fresh, got, total, wins, free, clubOpen, open, next, has, text, task, meter, count, done, stars };
+  root.Camp = { bits, brief, award, CLUBS, GAMES, lv, fresh, got, total, wins, free, clubOpen, open, next, text, task, meter, count, done, stars };
 })(typeof window === 'undefined' ? module.exports : window);
