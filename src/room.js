@@ -3,6 +3,7 @@ const { Cup: U } = require('../public/cup.js');
 const { Arena } = require('./arena.js'), { Courts } = require('../public/court.js');
 const BOTS = ['Оля', 'Макс', 'Ігор', 'Катя', 'Діма', 'Лєна', 'Юра', 'Соня', 'Роман'];
 const PACE = 0.8, BUILD = 60000, INTRO = 2500, r2 = (v) => Math.round(v * 100) / 100;
+const EMO = ['vamos', 'heart', 'clap', 'net', 'slam', 'hips'];
 const int = (v, a, b) => Number.isInteger(v) && v >= a && v <= b;
 const clean = (s) => String(s || '').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f<>{}&"'`]/g, '').replace(/\s+/g, ' ').trim().slice(0, 10) || 'Гравець';
 const cleanTitle = (s) => String(s || '').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f<>{}&"`]/g, '').replace(/\s+/g, ' ').trim().slice(0, 24);
@@ -42,6 +43,10 @@ class Room {
   on(token, m) {
     const d = this.d, p = d.ps.find((q) => q.token === token); if (!p) return; const boss = p.id === this.host();
     if (m.k === 'mv' || m.k === 'arm' || m.k === 'srv') { const g = this.ms.find((x) => x.who.includes(p.id)); if (!g || d.phase !== 'play') return; const i = g.who.indexOf(p.id); if (m.k === 'srv') { if (g.server === g.ps[i]) g.serveTo(+m.x, +m.y, !!m.g); } else if (m.k === 'arm') g.arm(i, +m.x, +m.y, m.l); else { const t = this.now(); g.move(i, +m.x, +m.y, (t - (p.mt || t - 70)) / 1000); p.mt = t; } return; }
+    if (m.k === 'emo') { // емоція після очка: одна за розіграш, кидок ракетки раз на три очки
+      const g = this.ms.find((x) => x.who.includes(p.id)); if (!g || d.phase !== 'play' || !EMO.includes(m.e) || (g.phase !== 'dead' && g.phase !== 'ready')) return; const n = g.score[0] + g.score[1]; g.em ??= {}; const e = (g.em[p.id] ??= { last: 0, net: -9 }); if (!n || e.last === n || (m.e === 'net' && n - e.net < 3)) return;
+      e.last = n; if (m.e === 'net') e.net = n; if (g.held(g.ps[g.who.indexOf(p.id)]) || g.phase === 'dead') g.wait = Math.max(g.wait, 1.3); for (const i of g.who) { const q = d.ps[i]; if (q !== p && this.online(q)) this.send(this.conn.get(q.token), { k: 'emo', i: g.who.indexOf(p.id), e: m.e }); } return;
+    }
     this.touch();
     if (m.k === 'set' && boss && d.phase === 'lobby') { if (d.duo && [5, 7, 11].includes(m.to)) d.to = m.to; if (!d.duo && [4, 8].includes(m.n) && m.n >= d.ps.length) d.n = m.n; if ([8, 12, 16].includes(m.pts)) d.pts = m.pts; if (int(m.skill, 0, U.SKILL.length - 1)) d.skill = m.skill; if (int(m.gift, 0, U.GIFT)) d.gift = m.gift; if (int(m.gain, 0, U.GAIN)) d.gain = m.gain; if (m.court === '' || Courts.valid(m.court)) d.court = m.court; if (typeof m.title === 'string') d.title = cleanTitle(m.title); }
     else if (m.k === 'seat' && d.duo && d.phase === 'lobby') { if (![0, 1, 2, 3].includes(m.i)) return; const o = d.ps.find((q) => q.seat === m.i); if (!o || !this.online(o)) { if (o) o.seat = -1; p.seat = m.i; } }

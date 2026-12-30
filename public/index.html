@@ -50,7 +50,7 @@ h1{font-size:34px}h2{font-size:18px}
 <main id="home" class="view">
   <div class="poster"><button id="mute"></button><h1>Капучино Падел</h1><p>Американо, але смачніше: щораунду новий напарник, очки в кожного свої.</p><svg id="art" viewBox="17 122 356 316" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Четверо гравців на падел-корті, навколо глядачі"></svg></div>
   <div class="sheet" style="border-radius:0"><button id="rank"></button>
-    <div class="end"><button class="main" id="goCamp"><span>Iași Cup</span><small id="campAt"></small></button><button class="main" id="friends">Грати з друзями</button><div class="pair"><button class="main quiet" id="create">Гра з ботами</button><button class="main quiet" id="train">Тренування</button></div><div id="resume" hidden><button class="main quiet" id="rGo">Продовжити турнір</button><button class="main quiet" id="rDel" aria-label="Видалити збережений турнір">✕</button></div><p class="dim" style="text-align:center">Версія 0.16.0</p></div></div>
+    <div class="end"><button class="main" id="goCamp"><span>Iași Cup</span><small id="campAt"></small></button><button class="main" id="friends">Грати з друзями</button><div class="pair"><button class="main quiet" id="create">Гра з ботами</button><button class="main quiet" id="train">Тренування</button></div><div id="resume" hidden><button class="main quiet" id="rGo">Продовжити турнір</button><button class="main quiet" id="rDel" aria-label="Видалити збережений турнір">✕</button></div><p class="dim" style="text-align:center">Версія 0.17.0</p></div></div>
 </main>
 
 <style>
@@ -74,7 +74,7 @@ details{background:#fff;border:3px solid var(--soft);border-radius:16px;padding:
     <div><h2>Ранг ботів</h2><div class="opt" id="o-skill"></div></div>
     <label><b>Твоє ім’я</b><input id="name" maxlength="10" autocomplete="off" placeholder="Ти"></label>
     <div><h2>Як бити</h2><div class="opt" id="o-hit"></div><p class="dim" id="hitTip" style="margin-top:8px"></p></div>
-    <details><summary>Керування</summary><p>Грати з боку</p><div class="opt" id="o-side"></div><p>Джойстик під пальцем</p><div class="opt" id="o-joy"></div><div class="sens"></div><p>Пауза перед ударом</p><div class="opt" id="o-pause"></div></details>
+    <details><summary>Керування</summary><p>Грати з боку</p><div class="opt" id="o-side"></div><p>Джойстик під пальцем</p><div class="opt" id="o-joy"></div><div class="sens"></div><p>Емоції інших гравців</p><div class="opt" id="o-emo"></div><p>Пауза перед ударом</p><div class="opt" id="o-pause"></div></details>
     <div class="end"><p class="dim" id="len" style="text-align:center"></p><button class="main" id="toBuild">Далі: мій гравець</button></div></div>
 </main>
 
@@ -100,6 +100,8 @@ details{background:#fff;border:3px solid var(--soft);border-radius:16px;padding:
 .pop{position:fixed;inset:0;z-index:8;background:rgb(6 12 15/.66);display:grid;place-items:center;padding:16px;overflow:auto}.pop[hidden]{display:none}.pop section{background:var(--paper);color:var(--ink);border-radius:24px;padding:20px 18px 18px;width:min(100%,380px);display:grid;gap:12px}.pop h2{font-size:24px}#lList{list-style:none;margin:0;padding:0;display:grid;gap:5px}#lList li{display:flex;align-items:center;gap:10px;font-weight:700;background:#fff;border:2px solid transparent;border-radius:12px;padding:6px 10px}#lList li.me{border-color:var(--me);background:#fbe6df}#lList .bdg{width:28px!important;height:28px!important}#lList small{margin-left:auto;font-size:14px;font-weight:400;color:#46565d}
 .rr{display:flex;align-items:center;justify-content:center;gap:8px;font-weight:700;margin-top:12px}.rr[hidden]{display:none}.rr .bdg{width:26px!important;height:26px!important}.rr.up{background:var(--ball);color:var(--ink);border-radius:14px;padding:8px 14px;width:max-content;max-width:100%;margin:12px auto 0}
 .sl{display:grid;grid-template-columns:1fr;margin-top:2px}.sl output{font-weight:700;color:#a8431f;order:-1}#o-skill,#q-skill,#d-skill{grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr))}#o-skill .bdg,#q-skill .bdg,#d-skill .bdg{display:block!important;width:24px!important;height:24px!important;margin:0 auto 2px}
+#emo{position:absolute;left:50%;transform:translateX(-50%);z-index:3;display:flex;gap:6px;animation:emoIn .18s}#emo[hidden]{display:none}@keyframes emoIn{from{opacity:0;translate:0 14px}}#emo button{width:70px;min-height:62px;padding:5px 2px 4px;border-radius:16px;background:rgb(6 12 15/.86);color:#fff;border:2px solid rgb(255 255 255/.28);font-size:12px;font-weight:700;line-height:1.1;touch-action:none}#emo.good button{border-color:var(--ball)}#emo.bad button{border-color:var(--me)}#emo svg{display:block;width:32px;height:32px;margin:0 auto 2px}
+.gain{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:8px;font-size:14px;font-weight:700}.gain span{background:#22323a;border-radius:10px;padding:4px 10px}.gain .p b{color:var(--ball)}.gain .m b{color:#f2a48c}.rr+.pb{max-width:260px;margin:10px auto 0;background:#22323a}.pb i{transition:width .9s cubic-bezier(.2,.8,.2,1)}#rank.open{border-color:var(--ball);background:#f4fbd0}
 .mode em{font-style:normal}.mSet{width:100%;background:#fff;border:3px solid var(--soft);padding:9px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;line-height:1.35}.mSet b,.mSet small{display:block}.mSet small{font-size:14px;color:#46565d}.mSet span{flex:1}.mSet em{flex:none;font-style:normal;font-weight:700;font-size:15px;color:#a8431f}
 .ct{position:relative;height:clamp(326px,50dvh,430px);margin:0 16px 14px;background:var(--c,#2d6ebb);border:4px solid rgb(255 255 255/.55);border-radius:6px;padding:38px 0;display:grid;grid-template:1fr 1fr/1fr 1fr;--w:rgb(255 255 255/.72)}
 .ct::before{content:'';position:absolute;left:0;right:0;top:36px;bottom:36px;border:solid var(--w);border-width:3px 0;background:linear-gradient(var(--w),var(--w)) center/3px 100% no-repeat}.ct::after{content:'';position:absolute;left:-12px;right:-12px;top:calc(50% - 6px);height:12px;background:linear-gradient(#fff 4px,#0b1519 4px)}
@@ -127,8 +129,8 @@ details{background:#fff;border:3px solid var(--soft);border-radius:16px;padding:
     <div class="end"><button class="main" id="dGo"></button></div></div>
 </main>
 <main id="dEnd" class="view" hidden>
-  <div style="padding:34px 16px 22px;text-align:center"><h1 id="fT" style="font-size:30px"></h1><div class="big" id="fS" style="font-size:72px;margin-top:10px"></div><div class="rr" id="fR"></div></div>
-  <div class="sheet"><div class="duel2" id="fW"></div><div class="end"><button class="main" id="fMore">Реванш</button><button class="main quiet" id="fSeat">Змінити місця або прокачку</button><button class="main quiet" id="fOut">Вийти</button></div></div>
+  <div style="padding:34px 16px 22px;text-align:center"><h1 id="fT" style="font-size:30px"></h1><div class="big" id="fS" style="font-size:72px;margin-top:10px"></div><div id="fR"></div></div>
+  <div class="sheet"><div class="duel2" id="fW"></div><div class="end"><button class="main lime" id="fUp" hidden></button><button class="main" id="fMore">Реванш</button><button class="main quiet" id="fSeat">Змінити місця або прокачку</button><button class="main quiet" id="fOut">Вийти</button></div></div>
 </main>
 
 <style>
@@ -143,7 +145,7 @@ details{background:#fff;border:3px solid var(--soft);border-radius:16px;padding:
   <div id="pBar"><h2>Готові набори</h2><div class="chips" id="k-sets"></div><h2>Колір</h2><div class="chips" id="k-0"></div><h2>Покриття</h2><div class="chips" id="k-1"></div><h2>Сітка</h2><div class="chips" id="k-2"></div><h2>Лінії</h2><div class="chips" id="k-3"></div></div>
 </main>
 <div id="toast" role="status" hidden></div>
-<div id="ladder" class="pop" hidden><section role="dialog" aria-modal="true" aria-label="Ранги"><h2>Ранги</h2><p class="dim" id="lTop"></p><ul id="lList"></ul><p class="dim">Рахуються матчі 2×2 і кожен раунд американо, з ботами й друзями. За перемогу над сильнішими дають більше. Iași Cup і тренування на ранг не впливають, недограні матчі теж.</p><button class="main" id="lOk">Зрозуміло</button></section></div>
+<div id="ladder" class="pop" hidden><section role="dialog" aria-modal="true" aria-label="Ранги"><h2>Ранги</h2><p class="dim" id="lTop"></p><button class="main lime" id="lUp" hidden></button><ul id="lList"></ul><p class="dim">У кожному рангу три сходинки, далі матч за підвищення. Більше очок дають за сильніших суперників, розгром, камбек і серію з трьох перемог. Після підвищення перші три поразки ранг не заберуть. Iași Cup, тренування й недограні матчі не рахуються.</p><button class="main" id="lOk">Зрозуміло</button></section></div>
 <div id="vol" hidden><section role="dialog" aria-modal="true" aria-label="Гучність"><h2>Гучність</h2><div id="vRows"></div><div class="two"><button class="main quiet" id="vOff"></button><button class="main" id="vOk">Готово</button></div></section></div>
 
 <style>
@@ -193,7 +195,7 @@ details{background:#fff;border:3px solid var(--soft);border-radius:16px;padding:
   <div id="pad"><p id="tip"></p></div>
   <div id="sens" hidden><div class="sens"></div><p class="dim" id="sensP"></p><button class="main" id="tuned">Готово</button></div>
   <div id="ask" role="dialog" aria-modal="true" aria-labelledby="askT" hidden><div><h2 id="askT">Вийти з турніру?</h2><p>Якщо зберегти, цей раунд почнеться з 0:0.</p><button class="main" id="aStay">Грати далі</button><button class="main quiet" id="aKeep">Зберегти на потім</button><button class="main quiet" id="aEnd">Завершити турнір</button></div></div>
-  <div id="joy" aria-hidden="true"><i></i></div><div id="hit" aria-hidden="true">Удар</div><div id="trace" hidden></div>
+  <div id="emo" hidden></div><div id="joy" aria-hidden="true"><i></i></div><div id="hit" aria-hidden="true">Удар</div><div id="trace" hidden></div>
   <div id="coach" hidden><div class="dots"></div><h2></h2><p></p><button id="tSkip">Пропустити</button></div><svg id="hand" aria-hidden="true" hidden></svg>
 </main>
 
@@ -233,7 +235,7 @@ td:nth-child(n+3),th:nth-child(n+3){text-align:right}tr.you>*{background:var(--m
 .next{background:var(--court);color:#fff;border-radius:16px;padding:11px 14px;display:grid;grid-template-columns:1fr 4px 1fr;gap:12px;align-items:center;font-weight:700}.next i{background:#fff;height:42px}.next div:last-child{text-align:right}
 </style>
 <main id="table" class="view" hidden>
-  <div id="res"><p class="lite" id="rN" style="font-weight:700"></p><h1 id="rT"></h1><div class="big" id="rS"></div><p class="lite" id="rX"></p><div class="rr" id="tR"></div></div>
+  <div id="res"><p class="lite" id="rN" style="font-weight:700"></p><h1 id="rT"></h1><div class="big" id="rS"></div><p class="lite" id="rX"></p><div id="tR"></div></div>
   <div class="sheet"><table><thead><tr><th scope="col" style="width:16%">Місце</th><th scope="col">Гравець</th><th scope="col">Перемоги</th><th scope="col">Очки</th></tr></thead><tbody id="rows"></tbody></table><p class="dim" id="oth"></p><div id="nx"></div><div class="end"><button class="main" id="cont"></button></div></div>
 </main>
 
@@ -261,7 +263,7 @@ function view() { v3 = !!V && set.v3 === 1; $('game').classList.toggle('v3', v3)
 function flat2(why) { set.v3 = 2; mem.put('padel-cup-set', set); view(); toast(why); }
 function load3() { if (V || load3.on || set.v3 !== 1) return; load3.on = 1; const e = document.createElement('script'); e.src = '3d.js'; e.onload = () => setTimeout(() => { try { V = View3D.create($('gl'), { level: mem.get('padel-q2') || 0, quality: (l) => mem.put('padel-q2', l), slow: () => { if (!window.__keep3d) flat2('Телефону важко з 3D, увімкнув 2D'); } }); view(); } catch { V = null; load3.bad = 1; if (m) toast('3D тут не працює, граємо у 2D'); } }, 30); e.onerror = () => { load3.on = 0; }; document.head.append(e); }
 let doorGo = null, sw = null, ME = 0, link = null, code = '', T = null, aimSent = 0, S = null, m = null, m2 = null, scale = 1, hold = 0, armed = false, lastD = 9, wasNear = false, sent = null, drag = null, shake = 0, aimAt = null, joy = null, hitId = null, aimId = null, keys = {}, tags = [], hot = null, joyR = 1, pause = 0;
-const set = { to: 7, dg: 5, /* матч 2×2: до скількох і прокачка */ n: 4, pts: 8, skill: 1, gift: 4, gain: 1, side: 1, joy: 1, pause: 0, hit: 0, swS: 3, joyS: 3, inv: 1, /* слайс убік: 1 куди свайп, 2 навпаки, як рогатка */ v3: 1, vm: 100, vs: 100, off: false, /* гучність музики й звуків */ cam: 43, court: '', name: '' };
+const set = { emo: 1, to: 7, dg: 5, /* матч 2×2: до скількох і прокачка */ n: 4, pts: 8, skill: 1, gift: 4, gain: 1, side: 1, joy: 1, pause: 0, hit: 0, swS: 3, joyS: 3, inv: 1, /* слайс убік: 1 куди свайп, 2 навпаки, як рогатка */ v3: 1, vm: 100, vs: 100, off: false, /* гучність музики й звуків */ cam: 43, court: '', name: '' };
 const mem = { get: (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, put: (k, v) => { try { v ? localStorage.setItem(k, JSON.stringify(v)) : localStorage.removeItem(k); } catch {} } };
 { const o = mem.get('padel-cup-set') || {}; if (o.vm == null && o.mus) { o.vm = [0, 62, 100][o.mus - 1]; o.vs = [0, 62, 100][(o.snd || 3) - 1]; } for (const k of ['mus', 'snd', 'was']) delete o[k]; Object.assign(set, o); } // раніше гучність мала три кнопки
 const esc = (t) => String(t).replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';');
@@ -270,7 +272,7 @@ const s2 = (x, y, z) => { const q = pr(x, y, z); return q.x.toFixed(1) + ' ' + q
 const poly = (...a) => a.map((q) => s2(...q)).join(' '), line = (a, b) => `M${s2(...a)}L${s2(...b)}`;
 function drawCourt() {
   if (!m.skin) { if (tut) tut.look ||= Courts.pick('', R); const c = tut ? tut.look : m.net ? m.look : (S.look = Courts.pick(S.court, R, S.look)); m.skin = Courts.look(c); } // оформлення корту: вибране для турніру або випадкове
-  $('sens').hidden = $('ask').hidden = true; load3(); view();
+  $('sens').hidden = $('ask').hidden = true; emoHide(); emoNet = -9; load3(); view();
   $('court').innerHTML = `${Look.bg(m.skin)}${Look.board(tut && tut.free ? '∞' : m.score.join(' : '))}<g id="fence" fill="none" stroke="#e8f3f7" stroke-width=".8" opacity="0">${Look.fence}</g><g id="free"></g><g id="marks"></g><g id="shG"></g>`; $('court2').innerHTML = `<g id="netG">${Look.net(m.skin)}</g>`; $('court3').innerHTML = `<g id="names"></g><g id="aimG"></g><g id="nearG">${Look.near}</g><g id="tags"></g>`; fit();
   hot = m.ps.map((p) => { const id = m.who[p.id], n = document.createElementNS('http://www.w3.org/2000/svg', 'g'), t = S.ps[id].name, w = t.length * 7.6 + 14, me = p === m.pilot; n.innerHTML = `<rect x="${-w / 2}" y="-9" width="${w}" height="18" rx="9" fill="${me ? '#d9f24b' : '#070d10'}" fill-opacity="${me ? 1 : .7}"/><text y="4.5" text-anchor="middle" font-family="Rubik,sans-serif" font-weight="700" font-size="13" fill="${me ? '#10181b' : '#fff'}">${esc(t)}</text>`; $('names').append(n); return { n, front: !!p.team, turned: false, ph: R() * 6, rot: 0, id, pre: 0, lx: p.x, ly: p.y, vx: 0, vy: 0 }; });
 }
@@ -301,7 +303,7 @@ function draw(dt) {
   rattle = Math.max(0, rattle - dt * 2.5); $('fence').setAttribute('opacity', (rattle * .8).toFixed(2)); $('fence').setAttribute('transform', `translate(${(Math.sin(rattle * 45) * rattle * 4).toFixed(1)} 0)`);
   shake = Math.max(0, shake - dt * 2); $('netG').setAttribute('transform', `translate(0 ${(Math.sin(shake * 40) * shake * 5).toFixed(1)})`);
   if (m.phase === 'fly') trail.push([q.x, q.y]); else trail.length = 0; if (trail.length > 9) trail.shift();
-  if (v3) V.update(dt, { men: m.ps.map((p, i) => { const h = hot[i]; return { x: p.x, y: p.y, v: h.v, vx: h.vx, vy: h.vy, ph: h.ph, pre: h.pre, swing: p.swing, kind: p.kind, rot: h.rot }; }), ball: b, fly: m.phase === 'fly', smash: m.type === 'smash', slice: m.type === 'slice', rattle, shake });
+  if (v3) V.update(dt, { men: m.ps.map((p, i) => { const h = hot[i]; return { x: p.x, y: p.y, v: h.v, vx: h.vx, vy: h.vy, ph: h.ph, pre: h.pre, swing: p.swing, kind: p.kind, rot: h.rot, emo: h.emo }; }), ball: b, fly: m.phase === 'fly', smash: m.type === 'smash', slice: m.type === 'slice', rattle, shake });
   // 2D: хто ближче до нас, той малюється зверху; усе далі за сітку йде на задній шар
   if (!v3) for (const l of layers) l.clear();
   if (!v3) for (const [y, i] of [...m.ps.map((p, i) => [p.y, i]), [b.y, -1]].sort((a, c) => a[0] - c[0])) { const l = layers[y < 10 ? 0 : 1]; if (i < 0) l.ball(q.x, q.y, (5 + Math.min(5, b.z) * .7) * q.k, trail, m.type === 'smash', m.type === 'slice'); else l.man(hot[i].id, m.ps[i].team ? 'them' : 'us', hot[i].f, ...hot[i].at); }
@@ -375,7 +377,7 @@ const OPT = {
   to: [[5, '5'], [7, '7'], [11, '11']],
   n: [[4, '4 гравці<small>1 корт, 3 раунди</small>'], [8, '8 гравців<small>2 корти, 7 раундів</small>']], pts: [[8, '8'], [12, '12'], [16, '16']], skill: U.SKILL.map((s, i) => [i, bdg(i + 1) + s.name]),
   hit: [[0, 'Кнопка<small>затисни й тягни</small>'], [1, 'Свайп<small>один рух</small>']],
-  side: [[0, 'Зліва'], [1, 'Справа']], joy: [[0, 'Лівим'], [1, 'Правим']], pause: [[0, 'Без паузи'], [.5, '½ с у всіх'], [1, '1 с у всіх']],
+  emo: [[1, 'Показувати'], [0, 'Сховати']], side: [[0, 'Зліва'], [1, 'Справа']], joy: [[0, 'Лівим'], [1, 'Правим']], pause: [[0, 'Без паузи'], [.5, '½ с у всіх'], [1, '1 с у всіх']],
 };
 // ---------- редактор корту ----------
 let cupTitle = '', pk = null; // pk: {code, shown, back, done}: код порожній, коли корт щораунду випадковий
@@ -415,17 +417,17 @@ function lobby() {
 }
 $('name').oninput = () => { set.name = $('name').value.trim(); lobby(); };
 document.querySelectorAll('[data-go]').forEach((b) => (b.onclick = home));
-function solo() {
+function solo(o) {
   const duo = mode === 'duo'; ME = 0;
-  S = { duo, to: set.to, court: set.court, title: duo ? '' : cupTitle, n: duo ? 4 : set.n, pts: set.pts, skill: set.skill, gift: duo ? set.dg : set.gift, gain: set.gain, round: 0, phase: 'build', free: 0, ps: NAMES.slice(0, duo ? 4 : set.n).map((name, id) => ({ id, name: id ? name : set.name || name, pts: 0, wins: 0, lv: U.base(), like: U.KEYS[Math.floor(R() * 3)] })) };
-  S.ps.slice(1).forEach((p) => U.botSpend(p, S.gift, R)); S.floor = { ...S.ps[0].lv }; S.free = U.give(S.ps[0].lv, S.gift); save(); duo && !S.free ? begin() : build();
+  S = { duo, to: set.to, court: set.court, title: duo ? '' : cupTitle, n: duo ? 4 : set.n, pts: set.pts, skill: set.skill, gift: duo ? set.dg : set.gift, gain: set.gain, round: 0, phase: 'build', free: 0, ...(o && o.promo ? o : null), ps: NAMES.slice(0, o && o.promo ? 4 : duo ? 4 : set.n).map((name, id) => ({ id, name: id ? name : set.name || name, pts: 0, wins: 0, lv: U.base(), like: U.KEYS[Math.floor(R() * 3)] })) };
+  S.ps.slice(1).forEach((p) => U.botSpend(p, S.gift, R)); S.floor = { ...S.ps[0].lv }; S.free = U.give(S.ps[0].lv, S.gift); save(); S.duo && !S.free ? begin() : build();
 }
 
 // ---------- прокачка: обидва кола видно наживо ----------
 let ballT = 0;
 function build() {
   const lv = S.ps[ME].lv, first = !S.round, room = U.KEYS.some((k) => lv[k] < U.MAX);
-  $('bT').textContent = first ? 'Твій гравець' : `Перед раундом ${S.round + 1}`; $('bL').textContent = S.free ? `Очок: ${S.free}` : !room ? 'Усе на максимумі' : U.KEYS.some((k) => lv[k] > S.floor[k]) ? 'Усе роздано' : 'Без очок';
+  $('bT').textContent = S.promo ? upText() : first ? 'Твій гравець' : `Перед раундом ${S.round + 1}`; $('bL').textContent = S.free ? `Очок: ${S.free}` : !room ? 'Усе на максимумі' : U.KEYS.some((k) => lv[k] > S.floor[k]) ? 'Усе роздано' : 'Без очок';
   $('stats').innerHTML = U.KEYS.map((k) => { const o = U.STAT[k]; return `<div class="stat"><button id="m-${k}" data-k="${k}" data-d="-1" aria-label="Забрати очко: ${o.name}" ${room && lv[k] > S.floor[k] ? '' : 'disabled'}>−</button><div><b>${o.name}: ${lv[k]}</b><p>${o.text}</p><div class="bars">${[1, 2, 3, 4, 5, 6].map((i) => `<i class="${i > lv[k] ? '' : i > S.floor[k] ? 'new' : 'on'}"></i>`).join('')}</div></div><button class="plus" id="p-${k}" data-k="${k}" data-d="1" aria-label="Додати очко: ${o.name}" ${S.free && lv[k] < U.MAX ? '' : 'disabled'}>+</button></div>`; }).join('');
   if (inCamp()) { $('bT').textContent = 'Прокачка'; $('ready').disabled = false; $('ready').textContent = 'Готово'; } const wait = !inCamp() && S.free && room; $('ready').disabled = !!wait; if (!inCamp()) $('ready').textContent = wait ? 'Розкидай усі очки' : S.duo ? 'На корт' : `На корт, раунд ${S.round + 1} з ${U.rounds(S.n)}`;
   const f = 27, a = U.val('spd', lv.spd) * f, b = U.val('acc', lv.acc) * f;
@@ -448,11 +450,11 @@ function begin() {
   aimAt = joy = hitId = sent = aimId = drag = sw = null; armed = wasNear = false; hold = 0; tags = []; trail.length = 0; keys = {};
   drawCourt(); score(); show('game'); $('game').classList.add('play'); rest(); say(`Ти + ${S.ps[mate].name}`);
 }
-const score = () => { if (tut && tut.d) { $('sc').textContent = tut.d.t; $('lvl').innerHTML = `Розминка<br>Вправа ${tut.i + 1} з ${DRILLS().length}`; return; } if (tut && tut.free) { $('sc').textContent = '∞'; $('lvl').innerHTML = `Вільна гра<br>Боти: ${U.SKILL[S.skill].name.toLowerCase()}`; return; } $('sc').textContent = m.score.join(' : '); if ($('led')) $('led').textContent = m.score.join(' : '); if (inCamp()) { const g = Camp.GAMES[S.camp]; $('lvl').innerHTML = `${g.boss ? 'До 7, різниця 2' : `До ${g.to} очок`}<br>${Camp.done(S.q) ? '★ ' : ''}${Camp.brief(S.q)}`; return; } if (S.duo) { $('lvl').innerHTML = `Матч 2×2<br>До ${S.to} очок`; return; } $('lvl').innerHTML = `${tut ? 'Тай-брейк' : `Раунд ${S.round + 1} з ${U.rounds(S.n)}`}<br>${m2 ? `Корт 2: ${m2.score.join(':')}` : m.other ? `Інший корт: ${m.other.join(':')}` : tut ? 'До 7, різниця 2' : `До ${S.pts} очок`}`; };
+const score = () => { if (tut && tut.d) { $('sc').textContent = tut.d.t; $('lvl').innerHTML = `Розминка<br>Вправа ${tut.i + 1} з ${DRILLS().length}`; return; } if (tut && tut.free) { $('sc').textContent = '∞'; $('lvl').innerHTML = `Вільна гра<br>Боти: ${U.SKILL[S.skill].name.toLowerCase()}`; return; } $('sc').textContent = m.score.join(' : '); if ($('led')) $('led').textContent = m.score.join(' : '); if (inCamp()) { const g = Camp.GAMES[S.camp]; $('lvl').innerHTML = `${g.boss ? 'До 7, різниця 2' : `До ${g.to} очок`}<br>${Camp.done(S.q) ? '★ ' : ''}${Camp.brief(S.q)}`; return; } if (S.duo) { $('lvl').innerHTML = `${S.promo ? upText() : 'Матч 2×2'}<br>До ${S.to} очок`; return; } $('lvl').innerHTML = `${tut ? 'Тай-брейк' : `Раунд ${S.round + 1} з ${U.rounds(S.n)}`}<br>${m2 ? `Корт 2: ${m2.score.join(':')}` : m.other ? `Інший корт: ${m.other.join(':')}` : tut ? 'До 7, різниця 2' : `До ${S.pts} очок`}`; };
 $('back').onclick = () => { if (tut) return tutorQuit(); if (link) return quit(); $('sens').hidden = true; askFor(inCamp() || S.duo); $('ask').hidden = false; $('aStay').focus({ preventScroll: true }); };
-const askFor = (c) => { $('askT').textContent = c ? 'Вийти з матчу?' : 'Вийти з турніру?'; $('askT').nextElementSibling.textContent = c ? S.duo ? 'Рахунок цього матчу не збережеться.' : 'Рахунок цього матчу не збережеться, зірки й прокачка лишаться.' : 'Якщо зберегти, цей раунд почнеться з 0:0.'; $('aKeep').hidden = c; $('aEnd').textContent = S.duo ? 'Вийти на головну' : c ? 'Вийти до Iași Cup' : 'Завершити турнір'; };
+const askFor = (c) => { $('askT').textContent = c ? 'Вийти з матчу?' : 'Вийти з турніру?'; $('askT').nextElementSibling.textContent = c ? S.promo ? 'Матч за підвищення зарахується як поразка: мінус 25 очок.' : S.duo ? 'Рахунок цього матчу не збережеться.' : 'Рахунок цього матчу не збережеться, зірки й прокачка лишаться.' : 'Якщо зберегти, цей раунд почнеться з 0:0.'; $('aKeep').hidden = c; $('aEnd').textContent = S.duo ? 'Вийти на головну' : c ? 'Вийти до Iași Cup' : 'Завершити турнір'; };
 // вихід із турніру проти ботів: завершити, зберегти чи грати далі
-$('aStay').onclick = () => ($('ask').hidden = true); $('aKeep').onclick = () => { $('ask').hidden = true; S.phase = 'build'; save(); home(); }; $('aEnd').onclick = () => { $('ask').hidden = true; if (inCamp()) { m = null; return camp(S.camp); } const d = S.duo; S = null; if (!d) save(); home(); };
+$('aStay').onclick = () => ($('ask').hidden = true); $('aKeep').onclick = () => { $('ask').hidden = true; S.phase = 'build'; save(); home(); }; $('aEnd').onclick = () => { $('ask').hidden = true; if (inCamp()) { m = null; return camp(S.camp); } const d = S.duo; if (S.promo) { const e = U.SKILL[S.skill].elo; rated(e, [e, e], 0, 1, { promo: true }); } S = null; if (!d) save(); home(); };
 // «Удар» можна натиснути, щойно м'яч летить до тебе
 const mayArm = () => m && m.phase === 'fly' && !hold && !armed && m.last && m.last.team && !m.tr.fault, canArm = () => mayArm() && (m.mine || m.reachable() || m.late()); // свайп приймаємо й на м'яч напарника: раптом він летить повз тебе
 let early = null; // свайп трохи раніше за удар суперника: {a, t}
@@ -468,7 +470,7 @@ function shoot(to) { const c = m.pilotContact(); hold = 0; armed = false; aimAt 
 
 function finish() {
   Sound.end(m.score[0] > m.score[1]);
-  if (tut) return tutorDone(); if (inCamp()) return campDone(); { const e = U.SKILL[S.skill].elo; rated(e, [e, e], ...m.score); } if (S.duo) { S.res = { s: [...m.score], c: [m.who.slice(0, 2), m.who.slice(2)] }; m = m2 = null; return duoEnd(); }
+  if (tut) return tutorDone(); if (inCamp()) return campDone(); { const e = U.SKILL[S.skill].elo; rated(e, [e, e], ...m.score, { promo: S.promo }); } if (S.duo) { S.res = { s: [...m.score], c: [m.who.slice(0, 2), m.who.slice(2)] }; m = m2 = null; return duoEnd(); }
   if (m2) { let k = 0; m2.beat = 0; while (m2.phase !== 'over' && k++ < 200000) m2.step(1 / 60); U.settle(S.ps, m2.c, m2.score); }
   const cs = U.schedule(S.n, S.round), nm = (t) => t.map((i) => S.ps[i].name).join(' + '); U.settle(S.ps, cs[0], m.score);
   S.res = { s: m.score, o: m2 ? `Корт 2: ${nm(m2.c[0])} ${m2.score[0]} : ${m2.score[1]} ${nm(m2.c[1])}` : '' }; S.round++; S.phase = 'table'; m = m2 = null; save(); table();
@@ -490,6 +492,32 @@ function table() {
 // ---------- події ----------
 // таблички з іменем стоять там, де напис: опускаємо напис під борт, доки їх тримають
 let lowT = 0; const lowSay = (q) => { clearTimeout(lowT); $('say').style.top = q ? Math.round(q.y - $('box').offsetTop) + 'px' : ''; if (q) lowT = setTimeout(lowSay, q.ms); };
+// ---------- емоції між розіграшами ----------
+const ic = (d, x = '') => `<svg viewBox="0 0 32 32" fill="none" stroke="#fff" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${x}<path d="${d}"/></svg>`, RK = (t, c = '#f2b233') => `<g transform="${t}"><ellipse cx="0" cy="-6" rx="5" ry="6.500" fill="${c}" stroke="#fff" stroke-width="1.800"/><path d="M0 1v7" stroke="#fff" stroke-width="3"/></g>`;
+const EMO = {
+  vamos: { t: 'Vamos!', say: 'Vamos!', end: 1.9, i: ic('M7 16V11a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v7a4 4 0 0 1-4 4H11a4 4 0 0 1-4-4v-2h9a2.500 2.500 0 0 0 0-5M16 8v3M20.500 8v7M11 22v6M21 22v6M4 5l2 2M28 5l-2 2M16 2v2') },
+  heart: { t: 'Дякую!', say: '', end: 1.9, i: ic('', '<path d="M16 27C6 20 4 15 4 11a6 6 0 0 1 12-2 6 6 0 0 1 12 2c0 4-2 9-12 16Z" fill="#ff4d6d" stroke="#fff" stroke-width="2"/>') },
+  clap: { t: 'Красиво', say: 'Красиво!', end: 1.8, i: ic('M22 12l4-3M24 18h4M20 7l2-4', RK('translate(12 17) rotate(-20) scale(1.350)')) },
+  net: { t: 'У сітку', say: 'Ракетка в сітку!', end: 2.4, hit: .96, i: ic('M3 12h26M3 28V12M29 28V12M9 12v16M16 12v16M23 12v16M3 18h26M3 24h26', '').replace('</svg>', RK('translate(19 10) rotate(60) scale(1.150)') + '</svg>') },
+  slam: { t: 'Об землю', say: 'Ррр!', end: 1.9, hit: .6, i: ic('M4 28h24M8 23l-3-3M24 23l3-3', RK('translate(16 15) rotate(180) scale(1.250)')) },
+  hips: { t: 'Та як?!', say: 'Та як так?!', end: 2.1, i: ic('M16 12v9M16 21l-3 8M16 21l3 8M16 13L9 17l5 4M16 13l7 4-5 4', '<circle cx="16" cy="6" r="3.400"/>') } };
+let emoT = 0, emoNet = -9; const played = () => m.score[0] + m.score[1];
+function emoPlay(i, n) { const h = hot && hot[i], p = m.ps[i]; if (!h || !EMO[n]) return; h.emo = { n, t: 0 }; if (EMO[n].say || !v3) tags.push({ p, text: EMO[n].say || '♥ Дякую!', life: 1.3 }); if (n === 'vamos') Sound.play('good', .5); if (n === 'net') Sound.play('whoosh', .8); }
+function emoShow(ok) {
+  const net = played() - emoNet < 3, L = ok ? ['vamos', 'heart', 'clap'] : ['net', 'slam', 'hips', 'clap']; $('emo').className = ok ? 'good' : 'bad'; $('emo').innerHTML = L.map((n) => `<button data-e="${n}" ${n === 'net' && net ? 'disabled' : ''}>${EMO[n].i}${EMO[n].t}</button>`).join(''); $('emo').style.bottom = $('pad').clientHeight + 4 + 'px'; $('emo').hidden = false; emoT = 1;
+}
+const emoHide = () => { if (emoT) { emoT = 0; $('emo').hidden = true; } };
+$('emo').addEventListener('pointerdown', (e) => { const b = e.target.closest('button'); if (!b || b.disabled || !m || !emoT) return; e.preventDefault(); e.stopPropagation(); const n = b.dataset.e; emoHide(); emoPlay(m.pilot.id, n); if (n === 'net') { emoNet = played(); m.throws = (m.throws || 0) + 1; if (m.throws === 3) setTimeout(() => m && say('Суддя показує жовту картку за ракетку!', 'bad'), 1500); } if (m.net) link && link.send({ k: 'emo', e: n }); else m.wait = Math.max(m.wait, m.phase === 'dead' ? 1.3 : .9); });
+// бот відповідає на очко: що нижчий ранг, то більше емоцій. Вибір рахуємо з рахунку, щоб у друзів на екранах було однаково
+function emoPoint(ok, e) {
+  if (tut && tut.d) return; emoShow(ok); if (!set.emo) return; const M = m, k = [.55, .5, .4, .32, .25, .16][S.skill] || .4, nice = e.why === 'win' && (m.type === 'smash' || (e.hits || m.hits || 0) > 9);
+  m.ps.forEach((p, i) => { if (p === m.pilot || (m.net && !S.ps[m.who[i]].bot)) return; const h = Math.sin((m.who[i] + 1) * 78.233 + played() * 37.719 + (nice ? 5 : 0)) * 43758.545, u = h - Math.floor(h); if (u > k) return; const q = u / k, won = (p.team === 0) === ok, mine = p === e.p;
+    const n = won ? (e.why === 'win' && !mine && q < .5 ? 'heart' : 'vamos') : nice && q < .5 ? 'clap' : q < .12 && S.skill < 3 ? 'net' : q < .4 ? 'slam' : 'hips'; setTimeout(() => m === M && m.phase !== 'fly' && m.phase !== 'over' && emoPlay(i, n), 250 + 300 * u); });
+}
+function emoStep(dt) { if (emoT && (emoT += dt) > 3.2) emoHide(); if (emoT && m.phase !== 'dead' && m.phase !== 'ready' || emoT && m.phase === 'ready' && serving() && sw) emoHide();
+  hot.forEach((h, i) => { const e = h.emo; if (!e) return; const o = EMO[e.n], a = e.t; e.t += dt; if (m.phase === 'fly' && e.t < o.end - .25) e.t = o.end - .25; if (e.t >= o.end) { h.emo = null; return; }
+    if (o.hit && a < o.hit && e.t >= o.hit) { if (e.n === 'net') { shake = 1; Sound.play('net', 1); Sound.ooh(.8); } else { Sound.play('bounce', 1, 0, .7); Sound.play('hit', .5, 0, .6); } } if (e.n === 'clap') for (let k = 0; k < 5; k++) { const q = .32 + k * .28; if (a < q && e.t >= q) Sound.play('soft', .45, m.ps[i].x / 9, 1.35); } });
+}
 function events() {
   for (const e of m.ev.splice(0)) {
     if (tut && tut.d) tutorEvent(e); if (inCamp()) campEvent(e);
@@ -498,7 +526,7 @@ function events() {
     if (e.e === 'stop') tags.push({ p: e.p, text: '…', life: pause });
     if (e.e === 'fault') { if (e.why === 'mesh') Sound.play('mesh', .6); Sound.ooh(.45); say((e.p.team ? 'Їхня подача' : e.p === m.pilot ? 'Твоя подача' : 'Наша подача') + (e.why === 'mesh' ? ' в бокову сітку. ' : ' не влучила. ') + 'Ще раз!', e.p.team ? 'good' : 'bad'); }
     if (e.e === 'hit' && set.hit) { const q = early; early = null; if (q && e.p.team && performance.now() - q.t < 500 && !(tut && tut.d) && mayArm()) { press(true); aimAt = q.a; } } // свайпнув на мить раніше: удар уже готовий
-    if (e.e === 'point') { if (e.why === 'net') shake = 1; if (v3) { V.cheer(); if (e.why === 'win') lowSay(V.plates(S.ps[m.who[e.p.id]].name, e.p.team)); } const ok = !e.w, they = e.p.team; score(); const h = e.hits || m.hits || 0; if (e.why === 'net') Sound.play('net', .8, 0); if (e.why === 'glass') Sound.play('glass', .8);
+    if (e.e === 'point') { if (e.why === 'net') shake = 1; if (v3) { V.cheer(); if (e.why === 'win') lowSay(V.plates(S.ps[m.who[e.p.id]].name, e.p.team)); } const ok = !e.w, they = e.p.team; m.low = Math.max(m.low || 0, m.score[1] - m.score[0]); score(); emoPoint(ok, e); const h = e.hits || m.hits || 0; if (e.why === 'net') Sound.play('net', .8, 0); if (e.why === 'glass') Sound.play('glass', .8);
       if (e.why === 'win') Sound.cheer(Math.min(1, .25 + h * .05 + (m.type === 'smash' ? .35 : 0)), ok); else { Sound.ooh(ok ? .5 : .7); if (h > 5 || ok) setTimeout(() => Sound.claps(h > 5 ? .5 : .32), 350); } if (ok) Sound.play('good', .8);
       say(e.why === 'mesh' ? (they ? 'Їхня друга подача в бокову сітку' : 'Друга подача в бокову сітку') : e.why === 'glass' ? (they ? 'Вони одразу в скло' : 'Наш м’яч одразу в скло') : e.why === 'net' ? (they ? 'Вони в сітку' : 'Наш м’яч у сітку') : e.why === 'out' ? (they ? 'Вони в аут' : 'Наш м’яч в аут') : ok ? 'Очко! Не добігли' : m.mine ? (wasNear ? 'Ти був поруч, але не вдарив' : 'Не дотягнувся: тінь пройшла повз коло') : 'Напарник не дістав', ok ? 'good' : 'bad'); }
     if (e.e === 'over') return finish();
@@ -592,18 +620,26 @@ function frame(t) {
   let k = m.net ? 0 : dt * scale; while (k > 0) { const s = Math.min(k, 1 / 90); m.step(s); if (m2 && m2.phase !== 'over') { m2.step(s); if (m2.ev.some((e) => e.e === 'point')) score(); m2.ev.length = 0; } k -= 1 / 90; if (armed) { catchBall(); if (hold) break; } }
   const b = $('hit'), c = hold || armed ? 'wait' : m.phase === 'fly' && m.last.team && (inRing() || m.reachable()) ? 'on' : ''; if (b.className !== c) b.className = c;
   const tip = serving() ? 'Тягни від кружечка й відпусти' : set.hit ? (armed ? 'Можна свайпнути ще раз' : deep() ? 'Вниз: через скло' : 'Вниз: слайс') : hold || armed ? 'Тягни, куди бити' : joyR ? 'Справа бігаєш, зліва б’єш' : 'Зліва бігаєш, справа б’єш'; if ($('tip').textContent !== tip) $('tip').textContent = tip;
-  events(); if (!m) return; if (tut) tutor(dt); if (!m) return; draw(dt * Math.max(scale, .2)); drawPilot(); if (v3) V.render(wait);
+  events(); if (!m) return; emoStep(dt * .8); if (tut) tutor(dt); if (!m) return; draw(dt * Math.max(scale, .2)); drawPilot(); if (v3) V.render(wait);
 }
 // ---------- ранг ----------
-const RD = Object.assign(Rank.fresh(), mem.get('padel-rank') || {}); let lastR = null; const rankSave = () => mem.put('padel-rank', RD);
-const left = (n) => `${n} ${n === 1 ? 'матч' : n < 5 ? 'матчі' : 'матчів'}`;
-function rated(mate, foes, a, b) { lastR = Rank.apply(RD, mate, foes, a > b ? 1 : a === b ? .5 : 0); RD.on = null; rankSave(); if (link) link.send({ k: 'rt', rt: RD.r, rk: Rank.tier(RD) }); }
-function rankLine(id) { const e = $(id), x = lastR; e.hidden = !x; if (!x) return; const sign = x.d > 0 ? `+${x.d}` : String(x.d).replace('-', '−'), up = x.now > x.was; e.className = 'rr' + (up ? ' up' : ''); e.innerHTML = bdg(x.now) + `<span>${up ? `Новий ранг: ${Rank.NAMES[x.now]}!` : x.now ? `${Rank.NAMES[x.now]}, ${RD.r} (${sign})` : `Ще ${left(x.left)} до рангу`}</span>`; }
-function rankCard() {
-  const t = Rank.tier(RD), next = t && t < 6 ? t * Rank.STEP - RD.r : 0, k = t ? t === 6 ? 1 : (RD.r % Rank.STEP) / Rank.STEP : RD.n / Rank.PLACE; $('rank').style.setProperty('--rc', Rank.COLOR[t]);
-  $('rank').innerHTML = `${bdg(t)}<span><b>${Rank.NAMES[t]}</b><i class="pb"><i style="width:${Math.max(3, k * 100)}%"></i></i><small>${!t ? `Зіграй ще ${left(Rank.PLACE - RD.n)}, щоб отримати ранг` : t === 6 ? `Рейтинг ${RD.r}, вище нікуди` : `Рейтинг ${RD.r}, до наступного ${next}`}</small></span>`;
-  $('lTop').textContent = RD.n ? `Рейтинг ${RD.r}. Матчів: ${RD.n}, перемог: ${RD.w}.` : `Перші ${Rank.PLACE} матчів визначать твій ранг.`; $('lList').innerHTML = [6, 5, 4, 3, 2, 1, 0].map((i) => `<li class="${i === t ? 'me' : ''}">${bdg(i)}${Rank.NAMES[i]}<small>${i ? `від ${(i - 1) * Rank.STEP}` : `перші ${Rank.PLACE} матчів`}</small></li>`).join('');
+const RD = Rank.load(mem.get('padel-rank')); let lastR = null; const rankSave = () => mem.put('padel-rank', RD);
+const left = (n) => `${n} ${n === 1 ? 'матч' : n < 5 ? 'матчі' : 'матчів'}`, upText = () => `Матч за ${Rank.ACC[RD.t + 1]}`;
+function rated(mate, foes, a, b, o) { const from = Rank.step(RD).k; lastR = Rank.apply(RD, mate, foes, a > b ? 1 : a === b ? .5 : 0, { my: a, their: b, low: m && m.low || 0, ...o }); lastR.from = lastR.before === lastR.after ? from : lastR.d > 0 ? 0 : 1; RD.on = null; rankSave(); if (link) link.send({ k: 'rt', rt: RD.r, rk: Rank.tier(RD) }); }
+// підсумок під рахунком: звідки взялись очки й куди поповзла смужка
+function rankLine(id) {
+  const e = $(id), x = lastR; e.hidden = !x; if (!x) return; const sg = (n) => (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n), up = x.now > x.was, down = x.now < x.was, s = Rank.step(RD);
+  e.innerHTML = `<div class="rr ${up ? 'up' : ''}">${bdg(x.now)}<span>${up ? `Новий ранг: ${Rank.NAMES[x.now]}!` : down ? `Ранг впав: ${x.after}` : x.now ? `${x.after}, ${RD.r}` : `Ще ${left(x.left)} до рангу`}</span></div><i class="pb" style="--rc:${Rank.COLOR[x.now]}"><i style="width:${x.from * 100}%"></i></i>${x.now || !x.left ? `<div class="gain">${x.rows.map(([n, v]) => `<span class="${v > 0 ? 'p' : 'm'}">${n} <b>${sg(v)}</b></span>`).join('')}${x.saved ? '<span>Захист рангу спрацював</span>' : x.open ? `<span class="p"><b>Відкрито ${upText().toLowerCase().replace(/за .*/, 'за ' + Rank.ACC[RD.t + 1])}</b></span>` : ''}</div>` : ''}`;
+  setTimeout(() => { const b = e.querySelector('.pb i'); if (b) b.style.width = Math.max(3, s.k * 100) + '%'; }, 350);
 }
+function rankCard() {
+  const s = Rank.step(RD), t = s.t, open = Rank.promo(RD); $('rank').style.setProperty('--rc', Rank.COLOR[t]); $('rank').className = open ? 'open' : '';
+  $('rank').innerHTML = `${bdg(t)}<span><b>${Rank.title(RD)}</b><i class="pb"><i style="width:${Math.max(3, s.k * 100)}%"></i></i><small>${!t ? `Зіграй ще ${left(Rank.PLACE - RD.n)}, щоб отримати ранг` : open ? `${upText()} відкрито, тисни!` : t === Rank.TOP ? `Рейтинг ${RD.r}, вище нікуди` : `Ще ${points(s.left)} до ${s.i === 2 ? 'матчу за ' + Rank.ACC[t + 1] : Rank.NAMES[t] + ' ' + ['II', 'I'][s.i]}`}</small></span>`;
+  $('lTop').textContent = RD.n ? `Рейтинг ${RD.r}. Матчів: ${RD.n}, перемог: ${RD.w}${RD.st > 1 ? `, серія: ${RD.st}` : ''}.${t && RD.sh ? ` Захист: ще ${RD.sh} ${RD.sh === 1 ? 'поразка' : 'поразки'}.` : ''}` : `Перші ${Rank.PLACE} матчів визначать твій ранг.`; $('lUp').hidden = !open; $('lUp').textContent = upText(); $('lList').innerHTML = [6, 5, 4, 3, 2, 1, 0].map((i) => `<li class="${i === t ? 'me' : ''}">${bdg(i)}${i === t ? Rank.title(RD) : Rank.NAMES[i]}<small>${i ? `від ${(i - 1) * Rank.STEP}` : `перші ${Rank.PLACE} матчів`}</small></li>`).join('');
+}
+// матч за підвищення: до 7, усі роздають 10 очок, боти й напарник на ранг вищі
+function promoGo() { if (!Rank.promo(RD)) return; $('ladder').hidden = true; solo({ duo: true, promo: true, n: 4, to: 7, skill: RD.t, gift: 10, court: '', title: upText() }); toast('Напарник і суперники на ранг вищі. До 7 очок.', 4500); }
+$('lUp').onclick = $('fUp').onclick = promoGo;
 $('rank').onclick = () => { $('ladder').hidden = false; $('lOk').focus({ preventScroll: true }); }; $('lOk').onclick = () => ($('ladder').hidden = true); $('ladder').onclick = (e) => { if (e.target === $('ladder')) $('ladder').hidden = true; };
 // ---------- гра з друзями ----------
 let room = null, seenRes = 0;
@@ -619,6 +655,7 @@ function quit() { pend = null; if (link) link.close(true); link = null; m = null
 function got(d) {
   if (d.k === 'room') { room = d; toast(''); if (pend) { const q = pend; pend = null; if (host() && d.phase === 'lobby') { link.send({ k: 'set', ...q }); Object.assign(d, q); } } sync(); }
   else if (d.k === 'match') { if (!d.over) { RD.on = `${code}:${room.done}`; rankSave(); lastR = null; } tut = null; coach(); toast(''); joyR = set.joy; pause = 0; m2 = null; m = new NetMatch(d, () => link ? link.now() : Date.now()); aimAt = joy = hitId = sent = aimId = drag = sw = null; armed = wasNear = false; hold = 0; tags = []; trail.length = 0; keys = {}; T = { mv: 0, aim: 0 }; drawCourt(); score(); show('game'); $('game').classList.add('play'); rest(); const mate = S.ps[m.who[1 - m.pilot.id]]; say(`Ти + ${mate.name}`); }
+  else if (d.k === 'emo' && m && m.net) { if (set.emo) emoPlay(m.ix(d.i), d.e); }
   else if (d.k === 's' && m) { const o = m.other && m.other.join(); m.snap(d); if (m.other && m.other.join() !== o) score(); if (d.over && m.phase !== 'over') { m.phase = 'over'; if (room.n === 8) say('Чекаємо на інший корт'); } }
 }
 // сервер каже, де ми зараз: лобі, прокачка, гра чи фінал
@@ -680,11 +717,11 @@ $('dGo').onclick = () => link && link.send({ k: 'start' }); $('dLeave').onclick 
 $('dPick').onclick = () => room && pickCourt(room.court, 'duo', (c) => { set.court = c; if (link) link.send({ k: 'set', court: c }); }, true);
 function duoEnd() {
   const c = link ? room.res[0] : S.res, a = c.c[0].includes(ME) ? 0 : 1, [x, y] = S.res.s, boss = !link || host();
-  $('fT').textContent = x > y ? 'Ви виграли матч!' : 'Матч програно'; $('fS').textContent = `${x} : ${y}`;
+  $('fT').textContent = x > y ? S.promo ? 'Підвищення!' : 'Ви виграли матч!' : S.promo ? 'Поки не вийшло' : 'Матч програно'; $('fS').textContent = `${x} : ${y}`;
   $('fW').innerHTML = [a, 1 - a].map((t) => `<div>${c.c[t].map((i) => face(i)).join('')}<p>${c.c[t].map((i) => (i === ME ? 'Ти' : esc(S.ps[i].name) + (S.ps[i].bot ? ' (бот)' : ''))).join('<br>')}</p></div>`).join('');
-  rankLine('fR'); $('fMore').disabled = !boss; $('fMore').textContent = boss ? 'Реванш' : `Реванш може почати ${room.ps[room.host] ? room.ps[room.host].name : 'господар'}`; $('fSeat').hidden = !boss; $('fSeat').textContent = link ? 'Змінити місця або прокачку' : 'Змінити налаштування'; if ($('dEnd').hidden) show('dEnd');
+  rankLine('fR'); $('fUp').hidden = !!link || !Rank.promo(RD); $('fUp').textContent = upText(); $('fMore').hidden = !link && !!S.promo; $('fMore').disabled = !boss; $('fMore').textContent = boss ? 'Реванш' : `Реванш може почати ${room.ps[room.host] ? room.ps[room.host].name : 'господар'}`; $('fSeat').hidden = !boss; $('fSeat').textContent = S.promo ? 'Грати далі' : link ? 'Змінити місця або прокачку' : 'Змінити налаштування'; if ($('dEnd').hidden) show('dEnd');
 }
-$('fMore').onclick = () => (link ? link.send({ k: 'more' }) : begin()); $('fSeat').onclick = () => { if (link) return link.send({ k: 'again' }); pal = false; mode = 'duo'; lobby(); show('lobby'); };
+$('fMore').onclick = () => (link ? link.send({ k: 'more' }) : begin()); $('fSeat').onclick = () => { if (link) return link.send({ k: 'again' }); pal = false; mode = 'duo'; if (S.promo) return modes(false); lobby(); show('lobby'); };
 // ---------- кампанія: дані й правила в camp.js ----------
 const CD = Object.assign(Camp.fresh(), mem.get('padel-camp') || {}), campSave = () => mem.put('padel-camp', CD); let campSel = null;
 const STAR = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.500l2.600 5.600 6.100.700-4.500 4.200 1.200 6L10 15l-5.400 3 1.200-6L1.300 7.800l6.100-.700Z"/></svg>', LOCK = '<svg viewBox="0 0 22 22" aria-hidden="true"><path d="M6 9V7a5 5 0 0 1 10 0v2h1.500v10h-13V9Zm2.500 0h5V7a2.500 2.500 0 0 0-5 0Z"/></svg>', TROPHY = '<svg viewBox="0 0 22 22" aria-hidden="true"><path d="M5 2h12v2h3v3a4 4 0 0 1-4 4 5 5 0 0 1-3.500 2.900V17H16v3H6v-3h3.500v-3.100A5 5 0 0 1 6 11a4 4 0 0 1-4-4V4h3Zm0 4H4v1a2 2 0 0 0 1 1.700ZM17 6v2.700A2 2 0 0 0 18 7V6Z"/></svg>';

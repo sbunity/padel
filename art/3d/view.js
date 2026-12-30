@@ -2,7 +2,7 @@
 // Збірка: python3 art/3d/build.py (esbuild → public/3d.js). Гра кличе View3D.create(місце)
 import * as T from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { makePlayer, runPose, idlePose, hitPose, blend, apply } from './fig.js';
+import { makePlayer, runPose, idlePose, hitPose, blend, apply, emoPose, EMO } from './fig.js';
 import { LEVELS, makeQuality } from './quality.js';
 function create(host, o = {}) {
 const R = ((s) => () => (s = (s * 16807) % 2147483647) / 2147483647)(77);
@@ -72,13 +72,27 @@ function bake(root, skip) { root.updateMatrixWorld(true); const inv = root.matri
 // ---------- гравці ----------
 const near = (a, b) => { let d = (b - a) % 6.2832; if (d > Math.PI) d -= 6.2832; if (d < -Math.PI) d += 6.2832; return d; }, pool = {}; let men = [];
 function figure(id, team) { const k = team + id; if (pool[k]) return pool[k]; const J = makePlayer(id, team), joints = new Set(Object.values(J)); joints.delete(J.root); for (const g of [J.root, ...joints]) bake(g, (n) => n !== g && joints.has(n)); const b = new T.Mesh(disc, new T.MeshBasicMaterial({ color: '#04090c', transparent: true, opacity: .32, depthWrite: false })); b.rotation.x = -Math.PI / 2; b.scale.set(.42, .32, 1); b.renderOrder = 1; S.add(b); S.add(J.root); return (pool[k] = { J, b, run: 0, yaw: null }); }
-function squad(list) { for (const k in pool) pool[k].J.root.visible = pool[k].b.visible = false; men = list.map(([id, team]) => { const q = figure(id, team ? 'them' : 'us'); q.team = team; q.yaw = team ? Math.PI : 0; q.J.root.visible = q.b.visible = true; return q; }); }
+// ракетка, що вилетіла з руки: летить у сітку або відскакує від землі, потім знову в руці. t0 мить кидка
+const HIT = { net: [.44, .96], slam: [.48, 1.22] }, hold = (q) => { const r = q.J.racket; if (r.parent !== q.J.wR) { q.J.wR.add(r); r.position.copy(q.r0); r.quaternion.copy(q.q0); r.scale.setScalar(1); } q.fly = null; };
+const A = new T.Vector3(), B = new T.Vector3(), QA = new T.Quaternion(), UPX = new T.Vector3(1, 0, 0), UPY = new T.Vector3(0, 1, 0);
+function toss(q, e) {
+  const r = q.J.racket, [t0, t1] = HIT[e.n], sg = q.team ? 1 : -1; q.r0 ||= r.position.clone(); q.q0 ||= r.quaternion.clone(); if (e.t < t0 || e.n === 'slam' && e.t > t1) { if (q.fly) hold(q); return; }
+  if (!q.fly) { q.J.root.updateMatrixWorld(true); S.attach(r); q.fly = { a: r.position.clone(), q: r.quaternion.clone() }; } const f = q.fly, u = Math.min(1, (e.t - t0) / (t1 - t0));
+  if (e.n === 'slam') { const g = .16, up = u < g ? 0 : (u - g) / (1 - g), w = Math.min(1, u / g), fx = -Math.sin(q.yaw) * .4 * (u < g ? w : 1 - up), fz = -Math.cos(q.yaw) * .4 * (u < g ? w : 1 - up); r.position.set(f.a.x + fx, u < g ? f.a.y + (.08 - f.a.y) * w * w : .08 + .75 * up + Math.sin(up * Math.PI) * 1.05, f.a.z + fz); r.quaternion.copy(f.q).multiply(QA.setFromAxisAngle(UPX, w * .9 + up * 6.283 * 2)); return; }
+  B.set(Math.max(-4.6, Math.min(4.6, f.a.x * .8)), .55, -sg * .16); if (u < 1) { r.position.lerpVectors(f.a, B, u); r.position.y += Math.sin(u * Math.PI) * (.25 + Math.abs(f.a.z) * .09); r.quaternion.copy(f.q).multiply(QA.setFromAxisAngle(UPX, u * 6.283 * 2.5)); r.scale.setScalar(1 + .5 * u); }
+  else { const v = Math.min(1, (e.t - t1) / .3), k = v * v; r.position.set(B.x + .1 * v, .55 - .49 * k + (v === 1 ? 0 : Math.sin(v * 3.14) * .05), B.z - sg * .45 * v); QA.setFromAxisAngle(UPX, -Math.PI / 2); r.quaternion.copy(f.q).slerp(QA, v); const o = Math.max(0, (e.t - 2.1) / .22); r.scale.setScalar(Math.max(.001, 1.5 * (1 - o))); if (o >= 1) hold(q); }
+}
+// сердечка над головою
+const hearts = [...Array(6)].map(() => { const h = new T.Shape(); h.moveTo(0, -.5); h.bezierCurveTo(-.9, .05, -.55, .62, 0, .26); h.bezierCurveTo(.55, .62, .9, .05, 0, -.5); const m = new T.Mesh(new T.ShapeGeometry(h, 10), new T.MeshBasicMaterial({ color: '#ff4d6d', transparent: true, side: T.DoubleSide, toneMapped: false, fog: false })); m.visible = false; m.userData.live = true; S.add(m); return m; });
+function squad(list) { for (const k in pool) if (pool[k].fly) hold(pool[k]); for (const k in pool) pool[k].J.root.visible = pool[k].b.visible = false; men = list.map(([id, team]) => { const q = figure(id, team ? 'them' : 'us'); q.team = team; q.yaw = team ? Math.PI : 0; q.J.root.visible = q.b.visible = true; return q; }); }
 // a: { men: [{x, y, v, vx, vy, ph, pre, swing, kind, rot}], ball, fly, smash, rattle, shake }
 function update(dt, a) { calm = !a.fly;
-  a.men.forEach((p, i) => { const q = men[i]; q.run += ((p.v > .5 ? Math.min(1, p.v / 2.6) : 0) - q.run) * Math.min(1, dt * 11); const base = q.team ? Math.PI : 0, hit = p.swing > 0 || p.pre > 0, u = p.swing > 0 ? .42 + (1 - p.swing) * .58 : p.pre * .42;
-    let yaw = base; if (q.run > .3 && !hit) yaw = base + near(base, Math.atan2(-p.vx, -p.vy)) * .62; q.yaw += near(q.yaw, yaw) * Math.min(1, dt * 9);
+  a.men.forEach((p, i) => { const q = men[i]; q.run += ((p.v > .5 ? Math.min(1, p.v / 2.6) : 0) - q.run) * Math.min(1, dt * 11); const base = q.team ? Math.PI : 0, em = p.emo && p.emo.t < EMO[p.emo.n].end ? p.emo : null, hit = p.swing > 0 || p.pre > 0, u = p.swing > 0 ? .42 + (1 - p.swing) * .58 : p.pre * .42;
+    let yaw = base; if (q.run > .3 && !hit) yaw = base + near(base, Math.atan2(-p.vx, -p.vy)) * .62; if (em && q.run < .4) { const w = EMO[em.n].turn, o = a.men[i ^ 1]; yaw = w === 'mate' ? Math.atan2(p.x - o.x, p.y - o.y) : q.team ? base - .4 * (w ? 1 : 0) : w * 3.1; } q.yaw += near(q.yaw, yaw) * Math.min(1, dt * 9);
     let pose = blend(idlePose(p.ph), runPose(p.ph), q.run); if (hit) { const h = hitPose(p.kind || 'swing', u), w = Math.min(1, Math.min(u, 1 - u) * 7 + .15); if (q.run > .3) { h.hR = pose.hR; h.kR = pose.kR; h.hL = pose.hL; h.kL = pose.kL; h.y = pose.y; } pose = blend(pose, h, w); }
-    apply(q.J, pose); const o = q.J.root; o.position.x = p.x; o.position.z = p.y - 10; o.rotation.y = q.yaw + p.rot * Math.PI; q.b.position.set(p.x, .009, p.y - 10); });
+    if (em && !hit) { const e = emoPose(em.n, em.t), w = Math.min(1, em.t / .14, (EMO[em.n].end - em.t) / .25), g = blend(pose, e, 1 - q.run); e.hR = g.hR; e.kR = g.kR; e.hL = g.hL; e.kL = g.kL; e.y = g.y; pose = blend(pose, e, Math.max(0, w)); }
+    apply(q.J, pose); const o = q.J.root; o.position.x = p.x; o.position.z = p.y - 10; o.rotation.y = q.yaw + p.rot * Math.PI; q.b.position.set(p.x, .009, p.y - 10); if (em && !hit && HIT[em.n]) toss(q, em); else if (q.fly) hold(q); });
+  { const i = a.men.findIndex((p) => p.emo && p.emo.n === 'heart' && p.emo.t < 1.9), p = a.men[i]; hearts.forEach((h, k) => { const u = p ? (p.emo.t - .3 - k * .2) / .9 : -1; h.visible = u > 0 && u < 1; if (!h.visible) return; const o = a.men[i ^ 1], w = Math.min(1, u * 1.3); h.position.set(p.x + (o.x - p.x) * w * .8 + Math.sin(k * 2 + u * 5) * .18, 2.25 + Math.sin(u * 3.14) * .7, p.y - 10 + (o.y - p.y) * w * .8); h.quaternion.copy(cam.quaternion); h.scale.setScalar(.62 * Math.min(1, u * 6)); h.material.opacity = Math.min(1, (1 - u) * 4); }); }
   const b = a.ball; ball.position.set(b.x, Math.max(.145, b.z), b.y - 10); shade.visible = true; shade.position.x = b.x; shade.position.z = b.y - 10; shade.scale.setScalar(.17 + Math.min(4, b.z) * .02); shade.material.opacity = b.z > 2.7 ? .4 : .75;
   if (a.fly) { trail.unshift(ball.position.clone()); if (trail.length > TN) trail.pop(); } else trail.length = 0; tail.material.color.set(a.smash ? '#ff8a5e' : a.slice ? '#ffffff' : '#ecff6a'); tail.o0 ??= tail.material.opacity; tail.material.opacity = a.slice ? .8 : tail.o0; const at = tgeo.attributes.position; for (let i = 0; i < TN; i++) { const p = trail[Math.min(i, trail.length - 1)] || ball.position, w = (a.slice ? .17 : .13) * (1 - i / TN); at.setXYZ(i * 2, p.x - w, p.y, p.z); at.setXYZ(i * 2 + 1, p.x + w, p.y, p.z); } at.needsUpdate = true;
   sides.forEach((s, i) => { s.position.x = (i ? 5.03 : -5.03) + (b.x > 0 === !!i ? Math.sin(a.rattle * 45) * a.rattle * .07 : 0); }); netG.position.z = Math.sin(a.shake * 40) * a.shake * .06;
