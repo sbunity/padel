@@ -27,9 +27,9 @@ export class Lobby extends DurableObject {
       setTimeout(run, this.room.d && this.room.d.phase === 'play' ? 33 : 400); }; run();
   }
   async fetch(req) {
-    const fresh = new URL(req.url).searchParams.get('new') === '1', [client, ws] = Object.values(new WebSocketPair()); ws.accept();
+    const q = new URL(req.url).searchParams, fresh = q.get('new') === '1', [client, ws] = Object.values(new WebSocketPair()); ws.accept();
     const no = (t) => { ws.send(JSON.stringify({ k: 'no', t })); ws.close(1000); return new Response(null, { status: 101, webSocket: client }); };
-    if (!this.room.d) { if (this.saved) { this.room.restore(this.saved); this.saved = null; } else if (fresh) this.room.create(); else return no('Лобі не знайдено. Можливо, його вже закрито.'); } else if (fresh) return no('retry');
+    if (!this.room.d) { if (this.saved) { this.room.restore(this.saved); this.saved = null; } else if (fresh) this.room.create(q.get('duo') === '1'); else return no('Лобі не знайдено. Можливо, його вже закрито.'); } else if (fresh) return no('retry');
     let token = null, budget = 90, stamp = Date.now();
     ws.addEventListener('message', (e) => {
       const t = Date.now(); budget = Math.min(90, budget + (t - stamp) * 0.05); stamp = t; if (--budget < 0 || typeof e.data !== 'string' || e.data.length > 400) return; // не більше ~50 повідомлень на секунду

@@ -50,8 +50,8 @@ h1{font-size:34px}h2{font-size:18px}
 <main id="home" class="view">
   <div class="poster"><button id="mute"></button><h1>Капучино Падел</h1><p>Американо, але смачніше: щораунду новий напарник, очки в кожного свої.</p><svg id="art" viewBox="17 122 356 316" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Четверо гравців на падел-корті, навколо глядачі"></svg></div>
   <div class="sheet" style="border-radius:0"><h2>Як це працює</h2>
-    <ol><li>Виграй Iași Cup: три клуби, п’ятнадцять матчів, прокачка з нуля.</li><li>Або збери друзів на американо: щораунду новий напарник, очки в кожного свої.</li><li>Прокачуй силу, точність і швидкість.</li></ol>
-    <div class="end"><button class="main" id="goCamp"><span>Iași Cup</span><small id="campAt"></small></button><button class="main" id="friends">Грати з друзями</button><div class="pair"><button class="main quiet" id="create">Турнір з ботами</button><button class="main quiet" id="train">Тренування</button></div><div id="resume" hidden><button class="main quiet" id="rGo">Продовжити турнір</button><button class="main quiet" id="rDel" aria-label="Видалити збережений турнір">✕</button></div><p class="dim" style="text-align:center">Версія 0.14.5</p></div></div>
+    <ol><li>Виграй Iași Cup: три клуби, п’ятнадцять матчів, прокачка з нуля.</li><li>Або поклич друзів: матч 2×2 чи турнір американо.</li><li>Прокачуй силу, точність і швидкість.</li></ol>
+    <div class="end"><button class="main" id="goCamp"><span>Iași Cup</span><small id="campAt"></small></button><button class="main" id="friends">Грати з друзями</button><div class="pair"><button class="main quiet" id="create">Турнір з ботами</button><button class="main quiet" id="train">Тренування</button></div><div id="resume" hidden><button class="main quiet" id="rGo">Продовжити турнір</button><button class="main quiet" id="rDel" aria-label="Видалити збережений турнір">✕</button></div><p class="dim" style="text-align:center">Версія 0.15.0</p></div></div>
 </main>
 
 <style>
@@ -93,13 +93,45 @@ details{background:#fff;border:3px solid var(--soft);border-radius:16px;padding:
 </main>
 
 <style>
+.mode{padding:0;border:4px solid var(--soft);border-radius:24px;background:#fff;overflow:hidden;text-align:left;display:block;width:100%}.mode[aria-pressed=true]{border-color:var(--me)}.mode>svg{display:block;width:100%;height:clamp(96px,17dvh,148px)}.mode span{display:block;padding:10px 16px 14px;font-size:15px;line-height:1.35}.mode b{display:block;font:600 23px/1.2 Oswald,Rubik,sans-serif;margin-bottom:3px}
+.ct{position:relative;height:clamp(326px,50dvh,430px);margin:0 16px 14px;background:var(--c,#2d6ebb);border:4px solid rgb(255 255 255/.55);border-radius:6px;padding:38px 0;display:grid;grid-template:1fr 1fr/1fr 1fr;--w:rgb(255 255 255/.72)}
+.ct::before{content:'';position:absolute;left:0;right:0;top:36px;bottom:36px;border:solid var(--w);border-width:3px 0;background:linear-gradient(var(--w),var(--w)) center/3px 100% no-repeat}.ct::after{content:'';position:absolute;left:-12px;right:-12px;top:calc(50% - 6px);height:12px;background:linear-gradient(#fff 4px,#0b1519 4px)}
+.ct p{position:absolute;left:50%;transform:translateX(-50%);z-index:1;font-size:14px;font-weight:700;border-radius:10px;padding:3px 12px;background:var(--ink)}.ct p:first-child{top:4px}.ct p:nth-child(2){bottom:4px;background:var(--me);color:var(--ink)}
+.sp{position:relative;z-index:1;background:none;color:#fff;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-weight:700;font-size:15px}.sp:disabled{opacity:1}.sp i{width:clamp(70px,11dvh,88px);aspect-ratio:1;border-radius:50%;border:3px dashed #fff;background:rgb(8 20 30/.5);display:grid;place-items:center;overflow:hidden}.sp i svg{width:100%;height:100%}.sp u{text-decoration:none;background:rgb(8 20 30/.78);border-radius:9px;padding:2px 10px;max-width:100%;white-space:nowrap}
+.sp.on i{border:4px solid #fff;background:#174a80}.sp.on.t1 i{background:#b9492b}.sp.on i svg{align-self:end;height:92%}.sp.me i{border-color:var(--ball)}.sp.me u{background:var(--ball);color:var(--ink)}.sp.off{opacity:.6}
+#dSum{display:grid;font-size:14px;font-weight:400;line-height:1.4;flex:1;padding:8px 0}#duo summary b{color:#a8431f;font-size:15px}#duo details>div{margin-top:12px}
+.duel2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.duel2 div{background:#174a80;color:#fff;border-radius:20px;padding:12px 8px;text-align:center;font-weight:700}.duel2 div:first-child{background:#b9492b}.duel2 svg{width:48%;height:70px}.duel2 p{line-height:1.35}
+</style>
+<main id="mode" class="view" hidden>
+  <div class="head"><button class="back" data-go="home">Назад</button><h1>Грати з друзями</h1></div>
+  <div class="sheet">
+    <button class="mode" id="mDuo"><svg viewBox="0 0 350 148" preserveAspectRatio="xMidYMid slice" style="background:#2d6ebb" aria-hidden="true"><path d="M20 14H330V134H20ZM20 74H330" fill="none" stroke="#fff" stroke-width="3" opacity=".7"/><path d="M175 0V148" stroke="#0b1519" stroke-width="9"/><path d="M173 0V148" stroke="#fff" stroke-width="3"/><g stroke="#fff" stroke-width="4"><g fill="#ea7352"><circle cx="98" cy="44" r="21"/><circle cx="98" cy="104" r="21"/></g><circle cx="252" cy="44" r="21" fill="#174a80"/><circle cx="252" cy="104" r="21" fill="#0d2f55" stroke-width="3" stroke-dasharray="6 5"/><path d="M252 95V113M243 104H261" stroke-linecap="round"/></g></svg><span><b>Матч 2×2</b>Один матч. Кожен сам обирає, з ким грати й проти кого. Порожні місця займуть боти.</span></button>
+    <button class="mode" id="mCup"><svg viewBox="0 0 350 148" preserveAspectRatio="xMidYMid slice" style="background:#6e1f33" aria-hidden="true"><path d="M34 118H316" stroke="#fff" stroke-width="3" opacity=".6"/><path d="M60 118V88H102V118ZM124 118V58H166V118ZM188 118V74H230V118ZM252 118V98H294V118Z" fill="#fff" opacity=".9"/><g stroke="#fff" stroke-width="3"><circle cx="81" cy="70" r="13" fill="#5b7fd0"/><circle cx="145" cy="40" r="13" fill="#d9f24b"/><circle cx="209" cy="56" r="13" fill="#ea7352"/><circle cx="273" cy="80" r="13" fill="#3f8557"/></g></svg><span><b>Американо</b>Турнір на 4 або 8 гравців. Щораунду новий напарник, очки в кожного свої.</span></button>
+    <label><b>Твоє ім’я</b><input id="mName" class="txt" maxlength="10" autocomplete="off" placeholder="Як тебе звати"></label>
+    <div class="end"><button class="main quiet" id="mTune">Керування</button><button class="main" id="mGo"></button></div></div>
+</main>
+<main id="duo" class="view" hidden>
+  <div class="head"><button class="back" id="dLeave">Вийти</button><h1>Матч 2×2</h1><span class="left" id="dN"></span></div>
+  <div class="ct" id="dCt"><p>Команда 2</p><p>Команда 1</p><button class="sp" id="sp2"></button><button class="sp" id="sp3"></button><button class="sp t1" id="sp0"></button><button class="sp t1" id="sp1"></button></div>
+  <div class="sheet" style="gap:12px"><p id="dHint" style="font-weight:500"></p>
+    <div class="share"><output id="dLink"></output><button id="dCopy">Покликати</button></div>
+    <details id="dSet"><summary><span id="dSum"></span><b>Змінити</b></summary><div><h2>До скількох очок</h2><div class="opt" id="d-to"></div></div><div><h2>Прокачка перед матчем</h2><div class="opt" id="d-gift"></div><p class="dim">Очки сили, точності й швидкості, порівну кожному. «Без» означає, що всі новачки, «Уся» означає, що в усіх максимум.</p></div><div><h2>Боти на порожніх місцях</h2><div class="opt" id="d-skill"></div></div><div><h2>Корт</h2><button class="pickBtn" id="dPick"><i></i><span></span><b>Змінити</b></button></div></details>
+    <p class="dim" id="dInfo"></p>
+    <div class="end"><button class="main" id="dGo"></button></div></div>
+</main>
+<main id="dEnd" class="view" hidden>
+  <div style="padding:34px 16px 22px;text-align:center"><h1 id="fT" style="font-size:30px"></h1><div class="big" id="fS" style="font-size:72px;margin-top:10px"></div></div>
+  <div class="sheet"><div class="duel2" id="fW"></div><div class="end"><button class="main" id="fMore">Реванш</button><button class="main quiet" id="fSeat">Змінити місця або прокачку</button><button class="main quiet" id="fOut">Вийти</button></div></div>
+</main>
+
+<style>
 #pick{height:100%;background:#0b1519}#pShow{flex:1;min-height:0;position:relative;overflow:hidden}#pShow canvas{display:block;position:absolute;inset:0}#pShow svg{position:absolute;inset:0;width:100%;height:100%}
 #pBar{flex:none;max-height:50%;overflow:auto;padding:4px 0 14px}#pBar h2{font-size:14px;color:var(--mute);margin:8px 14px 5px}.chips{display:flex;gap:6px;overflow-x:auto;padding:0 14px 3px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
 .chips button{flex:none;background:#22323a;color:#fff;border:2px solid transparent;border-radius:12px;padding:0 13px;font-size:14px;font-weight:700;display:flex;align-items:center;gap:8px;white-space:nowrap}.chips button[aria-pressed=true]{border-color:var(--ball)}.chips i{width:20px;height:20px;border-radius:6px;border:1px solid rgb(255 255 255/.4)}
 #pDone{background:var(--ball);color:var(--ink);font-weight:700;padding:0 18px}
 </style>
 <main id="pick" class="view" hidden>
-  <div class="head"><h1>Корт для турніру</h1><button class="back" id="pDone">Готово</button></div>
+  <div class="head"><h1>Вибір корту</h1><button class="back" id="pDone">Готово</button></div>
   <div id="pShow" aria-hidden="true"></div>
   <div id="pBar"><h2>Готові набори</h2><div class="chips" id="k-sets"></div><h2>Колір</h2><div class="chips" id="k-0"></div><h2>Покриття</h2><div class="chips" id="k-1"></div><h2>Сітка</h2><div class="chips" id="k-2"></div><h2>Лінії</h2><div class="chips" id="k-3"></div></div>
 </main>
@@ -292,7 +324,7 @@ const say = (t = '', c = '') => { if ($('say').textContent !== t) $('say').textC
 
 
 // ---------- екрани ----------
-const show = (id) => { for (const v of ['home', 'lobby', 'room', 'build', 'game', 'table', 'tutor', 'pick', 'camp', 'cEnd']) $(v).hidden = v !== id; scrollTo(0, 0); };
+const show = (id) => { for (const v of ['home', 'lobby', 'room', 'build', 'game', 'table', 'tutor', 'pick', 'camp', 'cEnd', 'mode', 'duo', 'dEnd']) $(v).hidden = v !== id; scrollTo(0, 0); };
 const inCamp = () => !!S && S.camp != null && !tut;
 const save = () => { if (!link && !inCamp()) mem.put('padel-cup-1', S); };
 const toast = (t, ms = 3500) => { $('toast').textContent = t; $('toast').hidden = !t; clearTimeout(toast.t); if (t && ms) toast.t = setTimeout(() => ($('toast').hidden = true), ms); };
@@ -333,7 +365,7 @@ const pickLabel = (b, code) => { const c = Courts.look(code); b.querySelector('s
 function pickCourt(code, back, done) { pk = { code, shown: Courts.valid(code) ? code : Courts.sets[0][1], back, done, t: 0 }; load3(); show('pick'); drawPick(); }
 function drawPick() {
   const cur = pk.shown.split('.'), chip = (el, list, on, go) => { el.innerHTML = list.map((l, i) => `<button aria-pressed="${on(i)}">${l}</button>`).join(''); [...el.children].forEach((b, i) => (b.onclick = () => { const x = el.scrollLeft; go(i); drawPick(); el.scrollLeft = x; el.children[i].focus({ preventScroll: true }); })); };
-  chip($('k-sets'), ['Щораунду інший', ...Courts.sets.map((x) => x[0])], (i) => (i ? pk.code === Courts.sets[i - 1][1] : !pk.code), (i) => { if (i) pk.code = pk.shown = Courts.sets[i - 1][1]; else pk.code = ''; });
+  chip($('k-sets'), [pk.back === 'duo' ? 'Щоразу інший' : 'Щораунду інший', ...Courts.sets.map((x) => x[0])], (i) => (i ? pk.code === Courts.sets[i - 1][1] : !pk.code), (i) => { if (i) pk.code = pk.shown = Courts.sets[i - 1][1]; else pk.code = ''; });
   [Courts.color, Courts.tex, Courts.net, Courts.lines].forEach((L, k) => chip($('k-' + k), L.map((l) => (k ? '' : `<i style="background:${l[2]}"></i>`) + l[0]), (i) => !!pk.code && +cur[k] === i, (i) => { cur[k] = i; pk.code = pk.shown = cur.join('.'); }));
   const c = Courts.look(pk.shown); if (pk.on) V.style(c); else $('pShow').innerHTML = `<svg viewBox="17 138 356 466">${Look.bg(c)}${Look.net(c)}</svg>`;
 }
@@ -371,7 +403,7 @@ function build() {
   const lv = S.ps[ME].lv, first = !S.round, room = U.KEYS.some((k) => lv[k] < U.MAX);
   $('bT').textContent = first ? 'Твій гравець' : `Перед раундом ${S.round + 1}`; $('bL').textContent = S.free ? `Очок: ${S.free}` : !room ? 'Усе на максимумі' : U.KEYS.some((k) => lv[k] > S.floor[k]) ? 'Усе роздано' : 'Без очок';
   $('stats').innerHTML = U.KEYS.map((k) => { const o = U.STAT[k]; return `<div class="stat"><button id="m-${k}" data-k="${k}" data-d="-1" aria-label="Забрати очко: ${o.name}" ${room && lv[k] > S.floor[k] ? '' : 'disabled'}>−</button><div><b>${o.name}: ${lv[k]}</b><p>${o.text}</p><div class="bars">${[1, 2, 3, 4, 5, 6].map((i) => `<i class="${i > lv[k] ? '' : i > S.floor[k] ? 'new' : 'on'}"></i>`).join('')}</div></div><button class="plus" id="p-${k}" data-k="${k}" data-d="1" aria-label="Додати очко: ${o.name}" ${S.free && lv[k] < U.MAX ? '' : 'disabled'}>+</button></div>`; }).join('');
-  if (inCamp()) { $('bT').textContent = 'Прокачка'; $('ready').disabled = false; $('ready').textContent = 'Готово'; } const wait = !inCamp() && S.free && room; $('ready').disabled = !!wait; if (!inCamp()) $('ready').textContent = wait ? 'Розкидай усі очки' : `На корт, раунд ${S.round + 1} з ${U.rounds(S.n)}`;
+  if (inCamp()) { $('bT').textContent = 'Прокачка'; $('ready').disabled = false; $('ready').textContent = 'Готово'; } const wait = !inCamp() && S.free && room; $('ready').disabled = !!wait; if (!inCamp()) $('ready').textContent = wait ? 'Розкидай усі очки' : S.duo ? 'На корт' : `На корт, раунд ${S.round + 1} з ${U.rounds(S.n)}`;
   const f = 27, a = U.val('spd', lv.spd) * f, b = U.val('acc', lv.acc) * f;
   $('field').innerHTML = `<rect width="390" height="230" fill="#566f80"/><path d="M0 28H390M0 206H390M195 0V230" stroke="#fff" stroke-width="3" opacity=".55"/><ellipse cx="98" cy="164" rx="${a * 1.35}" ry="${a * .95}" fill="#d9f24b" fill-opacity=".35" stroke="#d9f24b" stroke-width="4"/><g transform="translate(98 178) scale(1.45)">${body(ME, 'us', 44)}</g><ellipse cx="300" cy="104" rx="${b * 1.35}" ry="${b * .95}" fill="#ea7352" fill-opacity=".6" stroke="#fff" stroke-width="3"/><circle cx="300" cy="104" r="3" fill="#fff"/><circle id="demo" r="8" fill="#d9f24b" stroke="#10181b" stroke-width="2"/><text x="98" y="221" text-anchor="middle" font-family="Rubik,sans-serif" font-weight="700" font-size="14" fill="#fff">дістанеш м’яч</text><text x="300" y="221" text-anchor="middle" font-family="Rubik,sans-serif" font-weight="700" font-size="14" fill="#fff">сюди впаде удар</text>`;
   if (link) { const w = S.ps.filter((p) => !p.bot && p.on && !p.ready && p.id !== ME).map((p) => p.name), me = S.ps[ME]; if (me.ready) { $('ready').disabled = true; $('ready').textContent = w.length ? `Чекаємо: ${w.join(', ')}` : 'Починаємо…'; document.querySelectorAll('#stats button').forEach((x) => (x.disabled = true)); } }
@@ -392,7 +424,7 @@ function begin() {
   aimAt = joy = hitId = sent = aimId = drag = sw = null; armed = wasNear = false; hold = 0; tags = []; trail.length = 0; keys = {};
   drawCourt(); score(); show('game'); $('game').classList.add('play'); rest(); say(`Ти + ${S.ps[mate].name}`);
 }
-const score = () => { if (tut && tut.d) { $('sc').textContent = tut.d.t; $('lvl').innerHTML = `Розминка<br>Вправа ${tut.i + 1} з ${DRILLS().length}`; return; } if (tut && tut.free) { $('sc').textContent = '∞'; $('lvl').innerHTML = `Вільна гра<br>Боти: ${U.SKILL[S.skill].name.toLowerCase()}`; return; } $('sc').textContent = m.score.join(' : '); if ($('led')) $('led').textContent = m.score.join(' : '); if (inCamp()) { const g = Camp.GAMES[S.camp]; $('lvl').innerHTML = `${g.boss ? 'До 7, різниця 2' : `До ${g.to} очок`}<br>${Camp.done(S.q) ? '★ ' : ''}${Camp.brief(S.q)}`; return; } $('lvl').innerHTML = `${tut ? 'Тай-брейк' : `Раунд ${S.round + 1} з ${U.rounds(S.n)}`}<br>${m2 ? `Корт 2: ${m2.score.join(':')}` : m.other ? `Інший корт: ${m.other.join(':')}` : tut ? 'До 7, різниця 2' : `До ${S.pts} очок`}`; };
+const score = () => { if (tut && tut.d) { $('sc').textContent = tut.d.t; $('lvl').innerHTML = `Розминка<br>Вправа ${tut.i + 1} з ${DRILLS().length}`; return; } if (tut && tut.free) { $('sc').textContent = '∞'; $('lvl').innerHTML = `Вільна гра<br>Боти: ${U.SKILL[S.skill].name.toLowerCase()}`; return; } $('sc').textContent = m.score.join(' : '); if ($('led')) $('led').textContent = m.score.join(' : '); if (inCamp()) { const g = Camp.GAMES[S.camp]; $('lvl').innerHTML = `${g.boss ? 'До 7, різниця 2' : `До ${g.to} очок`}<br>${Camp.done(S.q) ? '★ ' : ''}${Camp.brief(S.q)}`; return; } if (S.duo) { $('lvl').innerHTML = `Матч 2×2<br>До ${S.to} очок`; return; } $('lvl').innerHTML = `${tut ? 'Тай-брейк' : `Раунд ${S.round + 1} з ${U.rounds(S.n)}`}<br>${m2 ? `Корт 2: ${m2.score.join(':')}` : m.other ? `Інший корт: ${m.other.join(':')}` : tut ? 'До 7, різниця 2' : `До ${S.pts} очок`}`; };
 $('back').onclick = () => { if (tut) return tutorQuit(); if (link) return quit(); $('sens').hidden = true; askFor(inCamp()); $('ask').hidden = false; $('aStay').focus({ preventScroll: true }); };
 const askFor = (c) => { $('askT').textContent = c ? 'Вийти з матчу?' : 'Вийти з турніру?'; $('askT').nextElementSibling.textContent = c ? 'Рахунок цього матчу не збережеться, зірки й прокачка лишаться.' : 'Якщо зберегти, цей раунд почнеться з 0:0.'; $('aKeep').hidden = c; $('aEnd').textContent = c ? 'Вийти до Iași Cup' : 'Завершити турнір'; };
 // вихід із турніру проти ботів: завершити, зберегти чи грати далі
@@ -543,11 +575,11 @@ let room = null, seenRes = 0;
 const host = () => room && room.host === room.me;
 const token = (() => { let t = mem.get('padel-token'); if (!t) { t = crypto.randomUUID ? crypto.randomUUID() : Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join(''); mem.put('padel-token', t); } return t; })();
 const url = () => `${location.origin}/?t=${code}`;
-function connect(c, fresh) {
+function connect(c, fresh, duo) {
   code = c; room = null; seenRes = 0; if (link) link.close(); mem.put('padel-last', c); history.replaceState(null, '', '/?t=' + c); toast('Підключаюся…', 0);
-  link = new Link(c, { fresh, hello: () => ({ token, name: set.name, side: set.side }), on: got, lost: () => toast('Зв’язок зник, підключаюся…', 0), fail: (t) => { link = null; if (t === 'retry') return create(); toast(t, 6000); history.replaceState(null, '', '/'); home(); } });
+  link = new Link(c, { fresh, duo, hello: () => ({ token, name: set.name, side: set.side }), on: got, lost: () => toast('Зв’язок зник, підключаюся…', 0), fail: (t) => { link = null; if (t === 'retry') return create(duo); toast(t, 6000); history.replaceState(null, '', '/'); home(); } });
 }
-const create = () => connect(Array.from(crypto.getRandomValues(new Uint32Array(5)), (n) => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[n % 32]).join(''), true);
+const create = (duo) => connect(Array.from(crypto.getRandomValues(new Uint32Array(5)), (n) => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[n % 32]).join(''), true, duo === true);
 function quit() { if (link) link.close(true); link = null; m = null; S = null; room = null; history.replaceState(null, '', '/'); toast(''); home(); }
 function got(d) {
   if (d.k === 'room') { room = d; toast(''); sync(); }
@@ -558,10 +590,10 @@ function got(d) {
 function sync() {
   const d = room, keep = S && link && S.round === d.round && S.phase === 'build' && d.phase === 'build' && S.ps[ME] && !d.ps[d.me].ready; ME = d.me;
   const said = keep && S.ps[ME].ready, mineLv = keep ? S.ps[ME].lv : null, free = keep ? S.free : d.free;
-  S = { court: d.court, title: d.title, n: d.n, pts: d.pts, skill: d.skill, gift: d.gift, gain: d.gain, round: d.round, phase: d.phase, free, floor: d.floor, ps: d.ps.map((p) => ({ ...p, lv: { ...p.lv } })) }; if (mineLv) S.ps[ME].lv = mineLv; if (said) S.ps[ME].ready = true; S.until = performance.now() + d.left;
+  S = { duo: !!d.duo, to: d.to, court: d.court, title: d.title, n: d.n, pts: d.pts, skill: d.skill, gift: d.gift, gain: d.gain, round: d.round, phase: d.phase, free, floor: d.floor, ps: d.ps.map((p) => ({ ...p, lv: { ...p.lv } })) }; if (mineLv) S.ps[ME].lv = mineLv; if (said) S.ps[ME].ready = true; S.until = performance.now() + d.left;
   if (d.res) { const c = d.res.find((x) => x.c.flat().includes(ME)), a = c.c[0].includes(ME), nm = (t) => t.map((i) => S.ps[i].name).join(' + '), o = d.res.find((x) => x !== c); S.res = { s: a ? c.s : [c.s[1], c.s[0]], o: o ? `Інший корт: ${nm(o.c[0])} ${o.s[0]} : ${o.s[1]} ${nm(o.c[1])}` : '' }; }
-  if (d.phase === 'lobby') { m = null; seenRes = 0; return lounge(); }
-  if (d.phase === 'play') return; if (m && d.res) { const c = d.res.find((x) => x.c.flat().includes(ME)), a = c && c.c[0].includes(ME) ? 0 : 1; if (c) { const won = c.s[a] > c.s[1 - a]; Sound.end(won); } } m = null;
+  if (d.phase === 'lobby') { m = null; seenRes = 0; return d.duo ? duoRoom() : lounge(); }
+  if (d.phase === 'play') return; if (m && d.res) { const c = d.res.find((x) => x.c.flat().includes(ME)), a = c && c.c[0].includes(ME) ? 0 : 1; if (c) { const won = c.s[a] > c.s[1 - a]; Sound.end(won); } } m = null; if (d.duo && d.phase === 'final') return duoEnd();
   if (d.phase === 'final' || (d.round > 0 && seenRes < d.round)) return table(); build();
 }
 function lounge() {
@@ -574,13 +606,41 @@ function lounge() {
   $('rStart').hidden = !boss; if (pk && pk.back === 'room') return; if ($('room').hidden) show('room');
 }
 $('rStart').onclick = () => link && link.send({ k: 'start' }); $('leave').onclick = quit;
-$('copy').onclick = async () => { const t = 'Граємо в падел! Заходь у лобі:'; if (navigator.share && matchMedia('(pointer:coarse)').matches) { try { await navigator.share({ text: t, url: url() }); return; } catch (e) { if (e.name === 'AbortError') return; } } try { await navigator.clipboard.writeText(url()); toast('Посилання скопійовано'); } catch { const g = getSelection(); g.selectAllChildren($('link')); toast('Скопіюй виділене посилання'); } };
+const invite = async (t, id) => { if (navigator.share && matchMedia('(pointer:coarse)').matches) { try { await navigator.share({ text: t, url: url() }); return; } catch (e) { if (e.name === 'AbortError') return; } } try { await navigator.clipboard.writeText(url()); toast('Посилання скопійовано'); } catch { const g = getSelection(); g.selectAllChildren($(id)); toast('Скопіюй виділене посилання'); } }; $('copy').onclick = () => invite('Граємо в падел! Заходь у лобі:', 'link');
 // перед входом питаємо ім'я й керування: той самий екран, що й для ботів, але без вибору лобі
 function door(go, title) { doorGo = go; lobby(); show('lobby'); $('lobby').querySelector('h1').textContent = title; for (const k of CUP) $('o-' + k).parentElement.hidden = true; $('cupSet').hidden = true; $('seats').parentElement.hidden = true; $('len').textContent = 'Так тебе побачать друзі'; $('toBuild').textContent = 'Увійти в лобі'; doorGo = go; $('name').placeholder = 'Як тебе звати'; $('name').focus({ preventScroll: true }); }
 const solo = $('toBuild').onclick;
 $('toBuild').onclick = () => { if (!doorGo) return solo(); if (!set.name) { toast('Напиши ім’я, щоб друзі тебе впізнали'); return $('name').focus(); } const g = doorGo; doorGo = null; g(); };
 $('create').onclick = () => { afterTut = 'create'; if (!mem.get('padel-tut')) return tutorShow(false, true); doorGo = null; $('lobby').querySelector('h1').textContent = 'Гра з ботами'; for (const k of CUP) $('o-' + k).parentElement.hidden = false; $('cupSet').hidden = false; $('seats').parentElement.hidden = false; $('toBuild').textContent = 'Далі: мій гравець'; lobby(); show('lobby'); };
-$('friends').onclick = () => door(create, 'Нове лобі');
+// ---------- матч 2×2: місця на корті ----------
+const DUO = { to: [[5, '5'], [7, '7'], [11, '11']], gift: [[0, 'Без'], [5, '5 очок'], [10, '10 очок'], [15, 'Уся']], skill: OPT.skill }; let mode = 'duo';
+const duoText = (d) => [`До ${d.to} очок`, d.gift ? d.gift === 15 ? 'прокачка вся' : `прокачка: по ${d.gift} очок` : 'без прокачки'].join(', ') + `<br>Боти ${U.SKILL[d.skill].name.toLowerCase()}, корт: ${d.court ? Courts.name(d.court).toLowerCase() : 'щоразу інший'}`;
+function modes() { for (const [b, k] of [['mDuo', 'duo'], ['mCup', 'cup']]) $(b).setAttribute('aria-pressed', mode === k); $('mGo').textContent = mode === 'duo' ? 'Створити матч 2×2' : 'Створити американо'; if (document.activeElement !== $('mName')) $('mName').value = set.name; if ($('mode').hidden) show('mode'); }
+const make = () => create(mode === 'duo');
+$('friends').onclick = modes; $('mDuo').onclick = () => { mode = 'duo'; modes(); }; $('mCup').onclick = () => { mode = 'cup'; modes(); };
+$('mName').oninput = () => { set.name = $('mName').value.trim(); mem.put('padel-cup-set', set); }; $('mTune').onclick = () => door(make, 'Керування');
+$('mGo').onclick = () => { if (!set.name) { toast('Напиши ім’я, щоб друзі тебе впізнали'); return $('mName').focus(); } make(); };
+function duoRoom() {
+  const d = room, boss = host(), me = d.ps[d.me], on = d.ps.filter((p) => p.on), bots = 4 - on.length, lost = on.filter((p) => p.seat < 0 && p !== me).map((p) => p.name), boss1 = d.ps[d.host] ? d.ps[d.host].name : 'господар';
+  $('dN').textContent = `${on.length} з 4`; $('dCt').style.setProperty('--c', d.court ? Courts.look(d.court).seen : '#2d6ebb');
+  for (let i = 0; i < 4; i++) { const b = $('sp' + i), p = d.ps.find((q) => q.seat === i), mine = p === me, t = i < 2; b.className = `sp ${t ? 't1' : ''} ${p ? 'on' : ''} ${mine ? 'me' : ''} ${p && !p.on ? 'off' : ''}`; b.disabled = !!p && p.on; b.setAttribute('aria-label', p ? `${mine ? 'Ти' : p.name}, команда ${t ? 1 : 2}` : `Стати на вільне місце, команда ${t ? 1 : 2}`);
+    b.innerHTML = `<i>${p ? face(p.id) : '<svg viewBox="0 0 78 78" aria-hidden="true"><path d="M39 26V52M26 39H52" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg>'}</i><u>${p ? mine ? 'Ти' : p.on ? esc(p.name) : 'Не в мережі' : 'Стати сюди'}</u>`; }
+  $('dHint').textContent = me.seat < 0 ? `${boss1} кличе тебе грати. Обери вільне місце: разом чи проти.` : lost.length ? `Ще обирають місце: ${lost.join(', ')}` : bots ? 'Порожні місця займуть боти. Натисни інший плюсик, щоб пересісти.' : 'Усі місця зайняті. Можна починати!';
+  $('dLink').textContent = url().replace(/^https?:\/\//, ''); $('dSet').hidden = !boss; $('dInfo').hidden = boss; $('dSum').innerHTML = $('dInfo').innerHTML = duoText(d);
+  if (boss) { pickLabel($('dPick'), d.court); if (!d.court) $('dPick').querySelector('span').textContent = 'Щоразу інший'; for (const k in DUO) { $('d-' + k).innerHTML = DUO[k].map(([v, t]) => `<button aria-pressed="${d[k] === v}">${t}</button>`).join(''); [...$('d-' + k).children].forEach((b, i) => (b.onclick = () => link && link.send({ k: 'set', [k]: DUO[k][i][0] }))); } }
+  $('dGo').disabled = !boss; $('dGo').textContent = boss ? bots ? `Почати з ботами: ${bots}` : 'Почати матч' : me.seat < 0 ? 'Обери місце на корті' : `Чекаємо, поки почне ${boss1}`;
+  if (pk && pk.back === 'duo') return; if ($('duo').hidden) show('duo');
+}
+for (let i = 0; i < 4; i++) $('sp' + i).onclick = () => link && link.send({ k: 'seat', i });
+$('dGo').onclick = () => link && link.send({ k: 'start' }); $('dLeave').onclick = $('fOut').onclick = quit; $('dCopy').onclick = () => invite('Граємо в падел 2×2! Обирай місце на корті:', 'dLink');
+$('dPick').onclick = () => room && pickCourt(room.court, 'duo', (c) => link && link.send({ k: 'set', court: c }));
+function duoEnd() {
+  const c = room.res[0], a = c.c[0].includes(ME) ? 0 : 1, [x, y] = S.res.s, boss = host();
+  $('fT').textContent = x > y ? 'Ви виграли матч!' : 'Матч програно'; $('fS').textContent = `${x} : ${y}`;
+  $('fW').innerHTML = [a, 1 - a].map((t) => `<div>${c.c[t].map((i) => face(i)).join('')}<p>${c.c[t].map((i) => (i === ME ? 'Ти' : esc(S.ps[i].name) + (S.ps[i].bot ? ' (бот)' : ''))).join('<br>')}</p></div>`).join('');
+  $('fMore').disabled = !boss; $('fMore').textContent = boss ? 'Реванш' : `Реванш може почати ${room.ps[room.host] ? room.ps[room.host].name : 'господар'}`; $('fSeat').hidden = !boss; if ($('dEnd').hidden) show('dEnd');
+}
+$('fMore').onclick = () => link && link.send({ k: 'more' }); $('fSeat').onclick = () => link && link.send({ k: 'again' });
 // ---------- кампанія: дані й правила в camp.js ----------
 const CD = Object.assign(Camp.fresh(), mem.get('padel-camp') || {}), campSave = () => mem.put('padel-camp', CD); let campSel = null;
 const STAR = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.500l2.600 5.600 6.100.700-4.500 4.200 1.200 6L10 15l-5.400 3 1.200-6L1.300 7.800l6.100-.700Z"/></svg>', LOCK = '<svg viewBox="0 0 22 22" aria-hidden="true"><path d="M6 9V7a5 5 0 0 1 10 0v2h1.500v10h-13V9Zm2.500 0h5V7a2.500 2.500 0 0 0-5 0Z"/></svg>', TROPHY = '<svg viewBox="0 0 22 22" aria-hidden="true"><path d="M5 2h12v2h3v3a4 4 0 0 1-4 4 5 5 0 0 1-3.500 2.900V17H16v3H6v-3h3.500v-3.100A5 5 0 0 1 6 11a4 4 0 0 1-4-4V4h3Zm0 4H4v1a2 2 0 0 0 1 1.700ZM17 6v2.700A2 2 0 0 0 18 7V6Z"/></svg>';

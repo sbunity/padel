@@ -56,7 +56,7 @@
   class Link {
     constructor(code, o) { this.code = code; this.o = o; this.off = 0; this.pings = []; this.tries = 0; this.dead = false; this.fresh = !!o.fresh; this.open(); }
     open() {
-      const ws = (this.ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws?room=${this.code}${this.fresh ? '&new=1' : ''}`));
+      const ws = (this.ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws?room=${this.code}${this.fresh ? '&new=1' + (this.o.duo ? '&duo=1' : '') : ''}`));
       ws.onopen = () => { this.send({ k: 'join', ...this.o.hello() }); for (const d of [0, 250, 600, 1200]) setTimeout(() => this.ping(), d); };
       ws.onmessage = (e) => { let m; try { m = JSON.parse(e.data); } catch { return; } this.heard = Date.now(); if (m.k === 'pong') return this.pong(m); if (m.k === 'no' || m.k === 'bye') { this.dead = true; return this.o.fail(m.t); } this.tries = 0; this.fresh = false; this.o.on(m); };
       ws.onclose = () => { if (this.dead || ws !== this.ws) return; this.o.lost(); this.timer = setTimeout(() => this.open(), Math.min(4000, 400 * 2 ** this.tries++)); };

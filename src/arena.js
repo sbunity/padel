@@ -7,7 +7,7 @@ const SLACK = 0.2; // поблажка на затримку мережі, ме�
 
 class Arena extends C.Match {
   // each: характеристики чотирьох; human: [bool x4]
-  constructor(o) { super({ sum: o.sum, each: o.each, rnd: o.rnd }); this.ps.forEach((p, i) => { p.human = !!(o.human && o.human[i]); p.armed = null; }); this.owner = null; this.ev = []; this.next(); this.ps.forEach((p) => { p.x = p.tx; p.y = p.ty; }); }
+  constructor(o) { super({ sum: o.sum, to: o.to, each: o.each, rnd: o.rnd }); this.ps.forEach((p, i) => { p.human = !!(o.human && o.human[i]); p.armed = null; }); this.owner = null; this.ev = []; this.next(); this.ps.forEach((p) => { p.x = p.tx; p.y = p.ty; }); }
   next() { super.next(); if (!this.ps[0] || this.ps[0].armed === undefined) return; this.ps.forEach((p) => (p.armed = null)); this.owner = null; this.ev.push(this.nextEvent()); }
   nextEvent() { return { e: 'next', tx: this.ps.map((p) => [r3(p.tx), r3(p.ty)]), s: this.server.id, r: this.second ? 1 : 0 }; }
   hasHuman(t) { return this.ps.some((p) => p.team === t && p.human); }
@@ -45,7 +45,7 @@ class Arena extends C.Match {
     this.clock += dt; const fly = this.phase === 'fly';
     for (const p of this.ps) { if (p.human) continue; if (fly && this.t < p.react && p.team !== this.last.team) continue; const dx = p.tx - p.x, dy = p.ty - p.y, d = Math.hypot(dx, dy), v = Math.min(d, (fly ? p.speed : 5.5) * dt); if (d > 0.001) { p.x += dx / d * v; p.y += dy / d * v; } }
     if (this.phase === 'ready') return this.ready(dt);
-    if (this.phase === 'dead') { if ((this.wait -= dt) <= 0) { if (this.score[0] + this.score[1] >= this.sum) this.phase = 'over'; else this.next(); } return; }
+    if (this.phase === 'dead') { if ((this.wait -= dt) <= 0) { if (this.sum ? this.score[0] + this.score[1] >= this.sum : Math.max(...this.score) >= this.to) this.phase = 'over'; else this.next(); } return; }
     if (!fly) return;
     this.t += dt; const end = this.ended(); if (end) { this.ev.push({ ...end, i: this.last.id, sc: [...this.score] }); return; } if (this.meshed()) { this.hit.o = this.owner ? this.owner.id : -1; this.hit.g = this.guide; this.ev.push({ e: 'mesh', o: this.hit.o, g: this.guide }); }
     for (const p of this.ps) if (p.human) { const n = this.near(p), s = p.spot; if (n) p.spot = { tr: this.tr, t: this.t, b: s && s.tr === this.tr && s.b.d < n.d ? s.b : n }; }
