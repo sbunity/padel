@@ -32,7 +32,7 @@
     snap(s) { s.p.forEach((q, i) => { const p = this.ps[this.ix(i)]; if (p === this.pilot) return; [p.nx, p.ny] = this.xy(q); p.flip = this.flip ? !q[2] : !!q[2]; }); if (s.o) this.other = s.o; for (const e of s.ev || []) this.apply(e); }
     ball() {
       if (!this.tr || this.phase === 'ready') return { x: this.server.x + 0.5, y: this.server.y, z: 1 };
-      const q = { ...C.at(this.tr, Math.min(this.t, this.tr.end)) }; if (this.blend) for (const k of ['x', 'y', 'z']) q[k] = q[k] + this.blend[k] * this.blend.a; q.z = Math.max(0, q.z); return q;
+      const q = { ...C.at(this.tr, Math.min(this.t, this.tr.rest || this.tr.end)) }; if (this.blend) for (const k of ['x', 'y', 'z']) q[k] = q[k] + this.blend[k] * this.blend.a; q.z = Math.max(0, q.z); return q;
     }
     reachable() { const p = this.pilot; if (this.phase !== 'fly' || !this.last || !this.last.team || this.tr.fault) return null; const q = C.at(this.tr, this.t), d = Math.hypot(q.x - p.x, q.y - p.y); return q.y > C.N + 0.2 && q.z < 2.7 && d <= p.reach + (p.extra || 0) ? { d, q } : null; }
     late() { return C.late(this); }
@@ -41,6 +41,7 @@
     hitNow() { this.pilot.flip = this.ball().x < this.pilot.x - 0.2; const s = this.late(); this.freeze = { t: s ? s.t : this.t, until: performance.now() + 350 }; }
     step(dt) {
       if (this.phase === 'fly') { const t = this.since(); if (this.freeze && performance.now() < this.freeze.until) this.t = this.freeze.t; else { this.freeze = null; this.t = t; C.watch(this); } }
+      else if (this.phase === 'dead' && this.tr && this.tr.fault === 'net') this.t = this.since(); // м'яч сповзає під сітку
       if (this.blend && (this.blend.a -= dt * 7) <= 0) this.blend = null;
       for (const p of this.ps) {
         const ox = p.x, oy = p.y;

@@ -16,12 +16,12 @@
       const wy = from.y > N ? L - 0.1 : 0.1, n = Math.max(1, Math.round(w.t / DT)), a = []; for (let i = 0; i < n; i++) { const u = i / n; a.push({ t: i * DT, x: from.x + (w.x - from.x) * u, y: from.y + (wy - from.y) * u, z: from.z + (w.z - from.z) * u, b: 0 }); }
       const r = path({ x: w.x, y: wy, z: w.z }, to, T, false, null, j), k = n * DT; return { ...r, wall: k, mesh: r.mesh && r.mesh + k, pts: a.concat(r.pts.map((q) => ({ ...q, t: q.t + k }))), end: r.end + k, land: r.land && { ...r.land, t: r.land.t + k }, glass: r.glass && r.glass + k };
     }
+    if (net) return netted(from, to, T);
     const pts = []; let x = from.x, y = from.y, z = from.z, vx = (to.x - x) / T, vy = (to.y - y) / T, vz = (g * T * T / 2 - z) / T, t = 0, b = 0, land = null, glass = null, mesh = 0;
     for (; t < 6; t += DT) {
       pts.push({ t, x, y, z, b });
       const py = y;
       x += vx * DT; y += vy * DT; z += vz * DT - g * DT * DT / 2; vz -= g * DT;
-      if (net && (py - N) * (y - N) <= 0) { pts.push({ t: t + DT, x, y: N + Math.sign(py - N) * .15, z: .5, b }); return { pts, end: t + DT, fault: 'net' }; }
       if (!b && (y < 0 || y > L) && z > 0) { pts.push({ t: t + DT, x, y: clamp(y, 0, L), z, b }); return { pts, end: t + DT, fault: 'glass' }; }
       if (z <= 0) {
         b++; z = 0; if (b === 1) { land = { x, y, t }; if (Math.abs(x) > W || y < 0 || y > L) return { pts, land, end: t, fault: 'out' }; }
@@ -34,6 +34,13 @@
         else { vx *= -0.55; if (j) { vx *= 1 + j.b * 0.3; vy += j.a * KICK; vz += j.b * 0.5; } mesh = mesh || t + DT; } } // металева сітка нерівна: м'яч відлітає трохи не туди
     }
     return { pts, land, glass, mesh, end: t };
+  }
+  // удар у сітку: низька дуга, що справді влучає в сітку, а потім м'яч падає під неї. end: дотик, rest: м'яч ліг
+  function netted(from, to, T) {
+    const D = Math.max(.05, Math.abs(N - from.y) - .08), sg = Math.sign(N - from.y) || 1, tn = Math.max(.06, Math.min(T * D / Math.max(.1, Math.abs(to.y - from.y)), D / 14 + .08)), u = D / Math.max(D, Math.abs(to.y - from.y)), xn = from.x + (to.x - from.x) * u, zn = .5 + .3 * Math.abs(Math.sin(to.x * 3 + to.y)), v = (zn - from.z + g * tn * tn / 2) / tn, pts = [];
+    for (let t = 0; t < tn; t += DT) { const k = t / tn; pts.push({ t, x: from.x + (xn - from.x) * k, y: from.y + sg * D * k, z: Math.max(.05, from.z + v * t - g * t * t / 2), b: 0 }); }
+    const end = pts.length * DT; let t = end, x = xn, y = N - sg * .08, z = zn, vz = 0; for (let n = 0; n < 3 && t < end + 1.2; t += DT) { pts.push({ t, x, y, z, b: 0 }); y -= sg * .7 * DT; vz -= g * DT; z += vz * DT; if (z <= .05) { z = .05; vz = -vz * .45; n++; } }
+    return { pts, end, rest: pts[pts.length - 1].t, fault: 'net' };
   }
   // чи зачепить така подача бокову сітку після відскоку (якщо летить точно в ціль)
   const risky = (f, to) => { const a = { x: f.x, y: f.y, z: 1 }; return !!path(a, to, clear(a, to, 1.05), false).mesh; };
@@ -191,7 +198,7 @@
       this.t += dt; const end = this.ended(); if (end) { this.ev.push({ ...end, p: this.last, type: this.type, hits: this.hits }); return; } this.meshed(); if (this.pilot) watch(this); if (this.blend && (this.blend.a -= dt * 9) <= 0) this.blend = null;
       if (this.plan && this.t >= this.plan.t) { if (!this.beat) return this.strike(); this.stop = this.beat; this.ev.push({ e: 'stop', p: this.plan.p }); return; }
     }
-    ball() { if (this.blend && this.phase === 'fly') { const q = at(this.tr, Math.min(this.t, this.tr.end)), k = this.blend; return { x: q.x + k.x * k.a, y: q.y + k.y * k.a, z: Math.max(0, q.z + k.z * k.a), b: q.b }; } return this.tr && this.phase !== 'ready' ? at(this.tr, Math.min(this.t, this.tr.end)) : { x: this.server.x + 0.5, y: this.server.y, z: 1 }; }
+    ball() { if (this.blend && this.phase === 'fly') { const q = at(this.tr, Math.min(this.t, this.tr.rest || this.tr.end)), k = this.blend; return { x: q.x + k.x * k.a, y: q.y + k.y * k.a, z: Math.max(0, q.z + k.z * k.a), b: q.b }; } return this.tr && this.phase !== 'ready' ? at(this.tr, Math.min(this.t, this.tr.rest || this.tr.end)) : { x: this.server.x + 0.5, y: this.server.y, z: 1 }; }
     // чи врятує ривок м'яч, до якого зараз не встигають
     saveable(t) { return this.phase === 'fly' && !this.missed && !this.plan && !this.tr.fault && this.last.team !== t && !!plan(this.tr, this.team(t), Math.max(this.t, 0.01), 1.7); }
     // чи є зараз удар, який суперники точно не дістануть
