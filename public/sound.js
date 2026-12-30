@@ -1,7 +1,7 @@
 // Програвач звуків: удари обчислює synth.js у фоні, музика й живі оплески лежать у snd/*.mp3
 (function (root) {
-  let cx = null, out, mus, fx, crowd, on = false, scene = 'menu', mix = { mus: 3, snd: 3 }; const B = {}, last = {}, live = new Set();
-  const LEVEL = [0, .38, 1], LOOP = 30, now = () => cx.currentTime, to = (p, v, t = .3) => { p.cancelScheduledValues(now()); p.setTargetAtTime(v, now(), t / 3); };
+  let cx = null, out, mus, fx, crowd, on = false, scene = 'menu', mix = { mus: 1, snd: 1 }; const B = {}, last = {}, live = new Set();
+  const LOOP = 30, now = () => cx.currentTime, to = (p, v, t = .3) => { p.cancelScheduledValues(now()); p.setTargetAtTime(v, now(), t / 3); };
   const node = (v, d) => { const g = cx.createGain(); g.gain.value = v; g.connect(d); return g; };
   function start() {
     if (cx) return; const AC = root.AudioContext || root.webkitAudioContext; if (!AC) return; try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch {} // не перебиваємо музику, яку людина слухає сама
@@ -14,10 +14,10 @@
   }
   // у файлі петля на 30 с і ще трохи її початку, тому шва не чути
   function music() { const s = cx.createBufferSource(); s.buffer = B.music; s.loop = true; s.loopStart = .1; s.loopEnd = .1 + LOOP; s.connect(mus); s.start(); on = true; }
-  function levels() { if (cx) { to(mus.gain, LEVEL[mix.mus - 1] * { menu: .7, wait: .5, rally: .36 }[scene], .6); to(fx.gain, LEVEL[mix.snd - 1], .05); } }
+  function levels() { if (cx) { to(mus.gain, mix.mus ** 2 * { menu: .7, wait: .5, rally: .36 }[scene], scene === 'menu' ? .15 : .6); to(fx.gain, mix.snd ** 2, .05); } }
   // v гучність, x бік (-1..1), r висота (1 звичайна), min найменша пауза між однаковими звуками
   function play(n, v = 1, x = 0, r = 1, d, min = .03) {
-    if (!cx || !B[n] || mix.snd < 2 || cx.state !== 'running') return; const t = now(); if (t - (last[n] || -9) < min) return; last[n] = t;
+    if (!cx || !B[n] || !mix.snd || cx.state !== 'running') return; const t = now(); if (t - (last[n] || -9) < min) return; last[n] = t;
     const s = cx.createBufferSource(), g = node(v, d || fx); s.buffer = B[n]; s.playbackRate.value = r;
     if (x && cx.createStereoPanner) { const p = cx.createStereoPanner(); p.pan.value = Math.max(-1, Math.min(1, x)); s.connect(p); p.connect(g); } else s.connect(g);
     s.start(); s.onended = () => { g.disconnect(); live.delete(g); }; return g;
@@ -28,7 +28,7 @@
   for (const e of ['pointerup', 'touchend', 'click', 'keydown']) root.addEventListener(e, wake, { capture: true, passive: true });
   document.addEventListener('visibilitychange', () => { if (cx) document.hidden ? cx.suspend().catch(() => {}) : cx.resume().catch(() => {}); });
   root.Sound = {
-    play, set(m, s) { mix = { mus: m, snd: s }; levels(); }, scene(s) { if (s !== scene) { scene = s; if (cx && s === 'rally') quiet(1.2); levels(); } },
+    play, /* гучність 0..1, на слух рівномірна */ set(m, s) { mix = { mus: m, snd: s }; levels(); }, scene(s) { if (s !== scene) { scene = s; if (cx && s === 'rally') quiet(1.2); levels(); } },
     // p: хто б'є (y 0..20, ближчий гучніший)
     hit(type, p) { const v = .5 + p.y / 40, x = p.x / 9; if (type === 'smash') { play('whoosh', v, x, 1.1); play('smash', v * 1.1, x, vary()); } else if (type === 'slice') { play('whoosh', v * .5, x, 1.5); play('soft', v, x, vary()); } else play({ soft: 'soft', lob: 'lob', glass: 'hit' }[type] || 'hit', v, x, vary() * (p.team ? .96 : 1)); },
     at(n, b, v = 1) { play(n, v * (.45 + b.y / 36), b.x / 7, vary()); },
