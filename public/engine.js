@@ -24,6 +24,7 @@
       const py = y;
       x += vx * DT; y += vy * DT; z += vz * DT - g * DT * DT / 2; vz -= g * DT;
       if (!b && (y < 0 || y > L) && z > 0) { pts.push({ t: t + DT, x, y: clamp(y, 0, L), z, b }); return { pts, end: t + DT, fault: 'glass' }; }
+      if (!b && Math.abs(x) > W && z > 0) { const far = Math.abs(y - N) > MESH; pts.push({ t: t + DT, x: clamp(x, -W, W), y, z, b }); return { pts, end: t + DT, fault: z > 4 ? 'out' : far && z < 3 ? 'glass' : 'side' }; } // одразу в бокове скло чи бокову сітку
       if (z <= 0) {
         b++; z = 0; if (b === 1) { land = { x, y, t }; if (Math.abs(x) > W || y < 0 || y > L) return { pts, land, end: t, fault: 'out' }; }
         if (b === 2) { pts.push({ t: t + DT, x, y, z: 0, b }); return { pts, land, glass, mesh, end: t + DT }; }
@@ -174,7 +175,7 @@
       // улюблений удар суперника з кампанії
       if (p.trick && !this.aimed && !this.human(p) && q > 0.45) { const u = rnd(), k = p.trick, t = aim(p, c.from, q, foes, rnd, p.noise); if (u < (k.back || 0)) this.aimed = { ...t, back: true }; else if (u < (k.back || 0) + (k.lob || 0)) this.aimed = { x: t.x, y: side(1 - p.team, 7.6), lob: true }; }
       const back = this.aimed && this.aimed.back, viaGlass = back && depth(p) > BACK; if (viaGlass) r *= 1.35; else if (back) r *= 1.2; if (this.human(p) && this.tr && this.tr.cut && at(this.tr, this.t).b) r *= 1.3; // зрізаний м'яч важче повернути точно
-      const high = !!this.aimed && !back && depth(p) < 5 && over(c.from.z, depth(p)); if (high) this.aimed = { ...this.aimed, y: side(1 - p.team, Math.min(8, Math.abs(this.aimed.y - N))) }; // біля сітки м'яч над головою завжди забиваємо, хоч би як далеко цілились
+      const high = !!this.aimed && !back && depth(p) < 5 && over(c.from.z, depth(p)); if (high) this.aimed = { ...this.aimed, y: side(1 - p.team, ((d) => (d > 9.3 ? d : Math.min(8, d)))(Math.abs(this.aimed.y - N))) }; // біля сітки м'яч над головою забиваємо; надто сильний смеш летить у скло
       if (f.sniper) { q = 1; r = 0.12; } 
       if (back) this.aimed = { ...this.aimed, y: side(1 - p.team, viaGlass ? clamp(Math.abs(this.aimed.y - N), 5, 8) : SLICE) };
       let to0 = this.aimed || aim(p, c.from, q, foes, rnd, f.sniper ? 0 : p.noise), s = high ? { type: 'smash', T: Math.hypot(this.aimed.x - c.from.x, this.aimed.y - c.from.y) / (19 * p.pow) } : this.aimed && this.aimed.lob ? { type: 'lob', T: LOB } : viaGlass ? { type: 'glass', T: GLASS_T } : back ? { type: 'slice', T: Math.hypot(this.aimed.x - c.from.x, this.aimed.y - c.from.y) / (12 * (0.8 + 0.2 * p.pow)) } : shot(p, c.from, to0, q, this.aimed && this.aimed.flat ? [] : foes); // короткий і середній летять низько, довгий свайп завжди перекидає
