@@ -51,7 +51,7 @@ h1{font-size:34px}h2{font-size:18px}
   <div class="poster"><button id="mute"></button><h1>Капучино Падел</h1><p>Американо, але смачніше: щораунду новий напарник, очки в кожного свої.</p><svg id="art" viewBox="17 122 356 316" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Четверо гравців на падел-корті, навколо глядачі"></svg></div>
   <div class="sheet" style="border-radius:0"><h2>Як це працює</h2>
     <ol><li>Створи лобі й скинь друзям посилання. Порожні місця займуть боти.</li><li>Розкидай очки між силою, точністю та швидкістю.</li><li>Зіграй з кожним у парі рівно раз.</li><li>Після раунду отримуй нові очки прокачки. Скільки їх, вирішує той, хто створює турнір.</li></ol>
-    <div class="end"><button class="main" id="friends">Грати з друзями</button><button class="main quiet" id="create">Грати з ботами</button><button class="main quiet" id="train">Тренування</button><div id="resume" hidden><button class="main quiet" id="rGo">Продовжити турнір</button><button class="main quiet" id="rDel" aria-label="Видалити збережений турнір">✕</button></div><p class="dim" style="text-align:center">Версія 0.13.0</p></div></div>
+    <div class="end"><button class="main" id="friends">Грати з друзями</button><button class="main quiet" id="create">Грати з ботами</button><button class="main quiet" id="train">Тренування</button><div id="resume" hidden><button class="main quiet" id="rGo">Продовжити турнір</button><button class="main quiet" id="rDel" aria-label="Видалити збережений турнір">✕</button></div><p class="dim" style="text-align:center">Версія 0.13.1</p></div></div>
 </main>
 
 <style>
@@ -162,7 +162,7 @@ details{background:#fff;border:3px solid var(--soft);border-radius:16px;padding:
 </style>
 <main id="tutor" class="view" hidden>
   <div class="top"><svg id="tArt" viewBox="17 122 356 300" preserveAspectRatio="xMidYMin slice" aria-hidden="true"></svg><div id="tScore" class="big">5 : 5</div></div>
-  <div class="sheet"><h1 id="tT"></h1><p class="dim" id="tP" style="font-size:15px"></p><ol id="tList"></ol><div style="display:grid;gap:8px"><button class="main" id="tGo"></button><button class="main quiet" id="tBack">На головну</button></div></div>
+  <div class="sheet"><h1 id="tT"></h1><p class="dim" id="tP" style="font-size:15px"></p><ol id="tList"></ol><div style="display:grid;gap:8px"><button class="main" id="tGo"></button><button class="main quiet" id="tFree">Вільна гра без рахунку</button><button class="main quiet" id="tBack">На головну</button></div></div>
 </main>
 
 <style>
@@ -208,7 +208,7 @@ const poly = (...a) => a.map((q) => s2(...q)).join(' '), line = (a, b) => `M${s2
 function drawCourt() {
   if (!m.skin) { if (tut) tut.look ||= Courts.pick('', R); const c = tut ? tut.look : m.net ? m.look : (S.look = Courts.pick(S.court, R, S.look)); m.skin = Courts.look(c); } // оформлення корту: вибране для турніру або випадкове
   $('sens').hidden = $('ask').hidden = true; load3(); view();
-  $('court').innerHTML = `${Look.bg(m.skin)}${Look.board(m.score.join(' : '))}<g id="fence" fill="none" stroke="#e8f3f7" stroke-width=".8" opacity="0">${Look.fence}</g><g id="free"></g><g id="marks"></g><g id="shG"></g>`; $('court2').innerHTML = `<g id="netG">${Look.net(m.skin)}</g>`; $('court3').innerHTML = `<g id="names"></g><g id="aimG"></g><g id="nearG">${Look.near}</g><g id="tags"></g>`; fit();
+  $('court').innerHTML = `${Look.bg(m.skin)}${Look.board(tut && tut.free ? '∞' : m.score.join(' : '))}<g id="fence" fill="none" stroke="#e8f3f7" stroke-width=".8" opacity="0">${Look.fence}</g><g id="free"></g><g id="marks"></g><g id="shG"></g>`; $('court2').innerHTML = `<g id="netG">${Look.net(m.skin)}</g>`; $('court3').innerHTML = `<g id="names"></g><g id="aimG"></g><g id="nearG">${Look.near}</g><g id="tags"></g>`; fit();
   hot = m.ps.map((p) => { const id = m.who[p.id], n = document.createElementNS('http://www.w3.org/2000/svg', 'g'), t = S.ps[id].name, w = t.length * 7.6 + 14, me = p === m.pilot; n.innerHTML = `<rect x="${-w / 2}" y="-9" width="${w}" height="18" rx="9" fill="${me ? '#d9f24b' : '#070d10'}" fill-opacity="${me ? 1 : .7}"/><text y="4.5" text-anchor="middle" font-family="Rubik,sans-serif" font-weight="700" font-size="13" fill="${me ? '#10181b' : '#fff'}">${esc(t)}</text>`; $('names').append(n); return { n, front: !!p.team, turned: false, ph: R() * 6, rot: 0, id, pre: 0, lx: p.x, ly: p.y, vx: 0, vy: 0 }; });
 }
 // шари з гравцями займають те саме місце, що й корт
@@ -358,7 +358,7 @@ function begin() {
   aimAt = joy = hitId = sent = aimId = drag = sw = null; armed = wasNear = false; hold = 0; tags = []; trail.length = 0; keys = {};
   drawCourt(); score(); show('game'); $('game').classList.add('play'); rest(); say(`Ти + ${S.ps[mate].name}`);
 }
-const score = () => { if (tut && tut.d) { $('sc').textContent = tut.d.t; $('lvl').innerHTML = `Розминка<br>Вправа ${tut.i + 1} з ${DRILLS().length}`; return; } $('sc').textContent = m.score.join(' : '); if ($('led')) $('led').textContent = m.score.join(' : '); $('lvl').innerHTML = `${tut ? 'Тай-брейк' : `Раунд ${S.round + 1} з ${U.rounds(S.n)}`}<br>${m2 ? `Корт 2: ${m2.score.join(':')}` : m.other ? `Інший корт: ${m.other.join(':')}` : tut ? 'До 7, різниця 2' : `До ${S.pts} очок`}`; };
+const score = () => { if (tut && tut.d) { $('sc').textContent = tut.d.t; $('lvl').innerHTML = `Розминка<br>Вправа ${tut.i + 1} з ${DRILLS().length}`; return; } if (tut && tut.free) { $('sc').textContent = '∞'; $('lvl').innerHTML = `Вільна гра<br>Боти: ${U.SKILL[S.skill].name.toLowerCase()}`; return; } $('sc').textContent = m.score.join(' : '); if ($('led')) $('led').textContent = m.score.join(' : '); $('lvl').innerHTML = `${tut ? 'Тай-брейк' : `Раунд ${S.round + 1} з ${U.rounds(S.n)}`}<br>${m2 ? `Корт 2: ${m2.score.join(':')}` : m.other ? `Інший корт: ${m.other.join(':')}` : tut ? 'До 7, різниця 2' : `До ${S.pts} очок`}`; };
 $('back').onclick = () => { if (tut) return tutorQuit(); if (link) return quit(); $('sens').hidden = true; $('ask').hidden = false; $('aStay').focus({ preventScroll: true }); };
 // вихід із турніру проти ботів: завершити, зберегти чи грати далі
 $('aStay').onclick = () => ($('ask').hidden = true); $('aKeep').onclick = () => { $('ask').hidden = true; S.phase = 'build'; save(); home(); }; $('aEnd').onclick = () => { $('ask').hidden = true; S = null; save(); home(); };
@@ -564,11 +564,15 @@ function tutorShow(done, first) {
   $('tGo').textContent = !done ? 'Почати розминку' : bad < 0 ? 'Грати турнір' : `Повторити: ${L[bad].t.toLowerCase()}`; $('tGo').onclick = () => { if (!done) { tut = { ok: [], i: 0 }; return drill(0, 1); } if (bad < 0) { tut = null; return $('create').onclick(); } tut.only = true; drill(bad, 1); };
   $('tBack').textContent = done ? 'Грати турнір' : first ? 'Пропустити, одразу грати' : 'На головну'; $('tBack').hidden = done && bad < 0; $('tBack').onclick = () => { tut = null; done || first ? $('create').onclick() : home(); }; mem.put('padel-tut', 1); show('tutor');
 }
-function tutorQuit() { tut = null; coach(); home(); }
+function tutorQuit() { const f = tut && tut.free; tut = null; coach(); f ? tutorShow(false) : home(); }
+// вільна гра: ті самі боти, що вибрані для турніру, розіграш за розіграшем, доки не вийдеш
+function freePlay() {
+  tut = { free: true, ok: [] }; tutorMatch({ sum: 1e9 }, set.skill); drawCourt(); score(); show('game'); $('game').classList.add('play'); rest(); coach();
+}
 // новий матч для тренування; своїх трьох ботів беремо однакових
-function tutorMatch(o) {
-  const side = set.side, lv = { pow: 2, acc: 3, spd: 3 }; joyR = set.joy; pause = 0; S = { n: 4, pts: 7, skill: 0, round: 0, phase: 'tut', free: 0, floor: {}, ps: NAMES.slice(0, 4).map((n, id) => ({ id, name: id ? n : set.name || n, lv, pts: 0, wins: 0 })) };
-  m2 = null; m = new C.Match({ ...o, each: [0, 1, 2, 3].map(() => U.bot(lv, 0)), pilot: side, pilotStats: U.human({ ...lv, acc: 4 }) }); m.who = side ? [1, 0, 2, 3] : [0, 1, 2, 3]; m.top = m.pilot.speed;
+function tutorMatch(o, sk = 0) {
+  const side = set.side, lv = { pow: 2, acc: 3, spd: 3 }; joyR = set.joy; pause = 0; S = { n: 4, pts: 7, skill: sk, round: 0, phase: 'tut', free: 0, floor: {}, ps: NAMES.slice(0, 4).map((n, id) => ({ id, name: id ? n : set.name || n, lv, pts: 0, wins: 0 })) };
+  m2 = null; m = new C.Match({ ...o, each: [0, 1, 2, 3].map(() => U.bot(lv, sk)), pilot: side, pilotStats: U.human({ ...lv, acc: 4 }) }); m.who = side ? [1, 0, 2, 3] : [0, 1, 2, 3]; m.top = m.pilot.speed;
   aimAt = joy = hitId = sent = aimId = drag = sw = null; armed = wasNear = false; hold = 0; tags = []; trail.length = 0; keys = {};
 }
 function drill(i, n) {
@@ -613,7 +617,7 @@ function tutorNext(skip) {
   if (tut.only) return tutorShow(true); if (i + 1 < L.length) return drill(i + 1, 1); tut.d = null; tutorMatch({ tie: true, to: 7, score: [5, 5] }); m.serve = 0; m.next(); m.ps.forEach((p) => { p.x = p.tx; p.y = p.ty; }); drawCourt(); score(); show('game'); $('game').classList.add('play'); rest(); coach(); toast('Тай-брейк! Рахунок 5:5, граємо до 7');
 }
 function tutorDone() { tut.s = [...m.score]; tutorShow(true); }
-$('tSkip').onclick = () => tutorNext(true); $('train').onclick = () => tutorShow(false);
+$('tFree').onclick = freePlay; $('tSkip').onclick = () => tutorNext(true); $('train').onclick = () => tutorShow(false);
 let mvT = 0, cd = 0;
 function online(dt) {
   const t = performance.now(), me = m.pilot; mvT += dt;
