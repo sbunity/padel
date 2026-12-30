@@ -23,12 +23,12 @@
       { t: 'Фінал', boss: 1, a: [5, 6], names: ['Андрей', 'Крістіна'], b: 2, q: 1.04, l: [5, 5, 5], m: [5, 5, 5], to: 7, trick: { back: .15, lob: .15 }, say: 'Чемпіони міста вміють усе: лоби, слайси, удари від скла', task: { k: 'hit', s: 'smash', n: 3 } }] },
   ];
   const GAMES = CLUBS.flatMap((c, k) => c.games.map((g, j) => ({ ...g, club: k, j }))); GAMES.forEach((g, i) => (g.i = i));
-  const lv = ([pow, acc, spd]) => ({ pow, acc, spd });
-  const fresh = () => ({ lv: { pow: 1, acc: 1, spd: 1 }, stars: {} });
+  const lv = ([pow, acc, spd]) => ({ pow, acc, rch: spd, spd });
+  const fresh = () => ({ lv: { pow: 1, acc: 1, rch: 1, spd: 1 }, stars: {} });
   // зірки матчу: біти 1 перемога, 2 різниця, 4 завдання. Збираються за кілька спроб
   const bits = (v) => (v & 1) + (v >> 1 & 1) + (v >> 2 & 1), got = (d, i) => d.stars[i] || 0, total = (d) => Object.values(d.stars).reduce((a, b) => a + bits(b), 0), wins = (d) => GAMES.filter((g) => got(d, g.i)).length;
-  // за першу перемогу в кожному матчі одне очко прокачки: на останній виграш якраз усе на максимумі
-  const free = (d) => wins(d) - (d.lv.pow + d.lv.acc + d.lv.spd - 3);
+  // за першу перемогу в матчі одне очко прокачки, за боса два
+  const prize = (g) => (g.boss ? 2 : 1), free = (d) => GAMES.reduce((a, g) => a + (got(d, g.i) ? prize(g) : 0), 0) - (d.lv.pow + d.lv.acc + d.lv.rch + d.lv.spd - 4);
   const clubOpen = (d, k) => !k || !!got(d, k * 5 - 1) && total(d) >= CLUBS[k].need;
   const open = (d, i) => clubOpen(d, GAMES[i].club) && (!GAMES[i].j || !!got(d, i - 1));
   const next = (d) => { const g = GAMES.find((x) => open(d, x.i) && !got(d, x.i)); return g ? g.i : null; };
@@ -48,5 +48,5 @@
   const SHORT = { lob: 'Лоби', smash: 'Смеші', slice: 'Слайси', glass: 'Через скло' };
   const brief = (q) => `${q.t.k === 'hit' ? SHORT[q.t.s] : q.t.k === 'win' ? 'Очки: ' + NAME[q.t.s][3] : q.t.k === 'row' ? 'Серія' : q.t.k === 'lose' ? 'Віддано' : 'Розіграш'} ${q.t.k === 'lose' ? q.n : Math.min(q.n, q.t.n)}/${q.t.n}`;
   const award = (d, i, st) => { const was = got(d, i), now = was | st.reduce((a, v, j) => a | (v ? 1 << j : 0), 0); d.stars[i] = now; return { first: !was && !!now, more: bits(now) - bits(was) }; };
-  root.Camp = { bits, brief, award, CLUBS, GAMES, lv, fresh, got, total, wins, free, clubOpen, open, next, text, task, meter, count, done, stars };
+  root.Camp = { bits, brief, award, CLUBS, GAMES, lv, fresh, got, total, wins, prize, free, clubOpen, open, next, text, task, meter, count, done, stars };
 })(typeof window === 'undefined' ? module.exports : window);

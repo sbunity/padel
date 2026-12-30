@@ -12,7 +12,8 @@ class Room {
   constructor({ send, save, now, rnd }) { this.send = send; this.save = save || (() => {}); this.now = now || Date.now; this.rnd = rnd || Math.random; this.conn = new Map(); this.ms = []; this.d = null; this.seen = 0; }
   // duo: матч 2×2 до d.to очок, кожен сам обирає місце. Місця: 0, 1 ближня пара (зліва, справа), 2, 3 дальня; порожні займають боти
   create(duo) { this.d = { n: 4, pts: 8, skill: 1, gift: U.START, gain: 1, court: '', title: '', phase: 'lobby', round: 0, ps: [], res: null, until: 0 }; if (duo) Object.assign(this.d, { duo: true, to: 7, gift: 5 }); this.touch(); this.save(this.d); }
-  restore(d) { this.d = d; d.gift ??= U.START; d.gain ??= 1; if (d.phase === 'play') this.begin(); } // після перезапуску сервера раунд починається заново
+  restore(d) { this.d = d; d.gift ??= U.START; d.gain ??= 1; for (const p of d.ps) for (const l of [p.lv, p.floor]) if (l) l.rch ??= l.spd; // лобі зі старої версії
+    if (d.phase === 'play') this.begin(); } // після перезапуску сервера раунд починається заново
   touch() { this.seen = this.now(); }
   live() { return this.conn.size > 0; }
   online(p) { return !p.bot && this.conn.has(p.token); }
@@ -62,7 +63,7 @@ class Room {
   }
   start() {
     const d = this.d; d.ps = d.ps.filter((q) => this.online(q)); d.ps.forEach((q, i) => (q.id = i)); if (d.ps.length > d.n) d.n = 8;
-    const free = BOTS.filter((b) => !d.ps.some((p) => p.name === b)); while (d.ps.length < d.n) d.ps.push({ id: d.ps.length, name: free.shift(), bot: true, token: null, pts: 0, wins: 0, side: 1, like: U.KEYS[Math.floor(this.rnd() * 3)] });
+    const free = BOTS.filter((b) => !d.ps.some((p) => p.name === b)); while (d.ps.length < d.n) d.ps.push({ id: d.ps.length, name: free.shift(), bot: true, token: null, pts: 0, wins: 0, side: 1, like: U.KEYS[Math.floor(this.rnd() * U.KEYS.length)] });
     d.ps.forEach((p) => Object.assign(p, { pts: 0, wins: 0, lv: U.base() })); d.round = 0; d.res = null; if (d.duo) this.fill(); this.build(d.gift); if (d.duo && d.ps.every((p) => !p.free)) this.begin(); // розкидати нічого: одразу на корт
   }
   fill() { const d = this.d, free = [0, 1, 2, 3].filter((i) => !d.ps.some((p) => p.seat === i)); for (const p of d.ps) if (!(p.seat >= 0)) p.seat = free.shift(); } // хто не встиг обрати, сідає на вільне, далі боти

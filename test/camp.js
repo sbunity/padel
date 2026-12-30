@@ -2,7 +2,7 @@
 const { Camp: K } = require('../public/camp.js'), { Cup: U } = require('../public/cup.js'), { Court: C } = require('../public/engine.js'), { Courts } = require('../public/court.js'); let bad = 0; const N = +process.argv[2] || 0, err = (...a) => { bad++; console.log('ПОМИЛКА', ...a); };
 for (const c of K.CLUBS) if (!Courts.valid(c.court)) err('корт', c.name);
 for (const g of K.GAMES) { const s = new Set([...g.a, g.b, 0]); if (s.size !== 4 || [...s].some((i) => i > 7)) err('персонажі', g.t); if (/undefined/.test(K.text(g.task))) err('текст', g.t); }
-const d = K.fresh(); for (const g of K.GAMES) { if (K.next(d) !== g.i || !K.open(d, g.i)) err('порядок', g.i, K.next(d)); if (K.free(d) !== Math.max(0, g.i ? 1 : 0)) err('очки', g.i, K.free(d)); if (K.free(d)) d.lv[['spd', 'acc', 'pow'][g.i % 3]]++; d.stars[g.i] = 3; } if (K.next(d) !== null || K.free(d) !== 1) err('кінець');
+const d = K.fresh(); for (const g of K.GAMES) { if (K.next(d) !== g.i || !K.open(d, g.i)) err('порядок', g.i, K.next(d)); if (K.free(d) !== (g.i ? K.prize(K.GAMES[g.i - 1]) : 0)) err('очки', g.i, K.free(d)); for (let k = g.i; K.free(d) > 0; k++) d.lv[['spd', 'acc', 'rch', 'pow'][k % 4]]++; d.stars[g.i] = 3; } if (K.next(d) !== null || K.free(d) !== 2) err('кінець');
 const poor = K.fresh(); for (let i = 0; i < 5; i++) poor.stars[i] = 1; if (K.clubOpen(poor, 1)) err('ворота');
 // «людина»: середній гравець, що іноді запізнюється
 function play(g, lv) {
@@ -12,5 +12,5 @@ function play(g, lv) {
     m.step(1 / 60); for (const e of m.ev.splice(0)) K.count(q, e, p, m); }
   return { s: m.score, st: K.stars(m.score, q), t: m.clock / .8 };
 }
-const L = { pow: 1, acc: 1, spd: 1 }; for (const g of K.GAMES) { const n = N || 6; let w = 0, t = 0, st = [0, 0, 0]; for (let i = 0; i < n; i++) { const r = play(g, L); if (Math.max(...r.s) < g.to) err('не скінчився', g.t); w += r.s[0] > r.s[1]; t += r.t; r.st.forEach((v, j) => (st[j] += v)); } if (N) console.log(`${g.i + 1}. ${g.t}: перемог ${Math.round(100 * w / n)}%, зірки ${st.map((v) => Math.round(100 * v / n) + '%').join(' ')}, ${(t / n / 60).toFixed(1)} хв, я ${Object.values(L).join('-')}`); L[['spd', 'acc', 'pow'][g.i % 3]]++; }
+const L = { pow: 1, acc: 1, rch: 1, spd: 1 }; let nx = 0; for (const g of K.GAMES) { const n = N || 6; let w = 0, t = 0, st = [0, 0, 0]; for (let i = 0; i < n; i++) { const r = play(g, L); if (Math.max(...r.s) < g.to) err('не скінчився', g.t); w += r.s[0] > r.s[1]; t += r.t; r.st.forEach((v, j) => (st[j] += v)); } if (N) console.log(`${g.i + 1}. ${g.t}: перемог ${Math.round(100 * w / n)}%, зірки ${st.map((v) => Math.round(100 * v / n) + '%').join(' ')}, ${(t / n / 60).toFixed(1)} хв, я ${Object.values(L).join('-')}`); for (let k = K.prize(g); k--; ) L[['spd', 'rch', 'acc', 'pow'][nx++ % 4]]++; }
 console.log('кампанія:', bad ? 'ПОМИЛКА ' + bad : 'гаразд', K.GAMES.length, 'матчів'); if (bad) process.exitCode = 1;
